@@ -587,21 +587,92 @@
       filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
     }
     @keyframes mcEnchantGlint {
-      0% { transform: translateX(-140%) rotate(25deg); }
-      100% { transform: translateX(220%) rotate(25deg); }
+      0% { transform: translate(-150%, -20%) rotate(28deg); }
+      100% { transform: translate(230%, 20%) rotate(28deg); }
     }
-    .mc-enchant-glint {
+    @keyframes mcEnchItemFloat {
+      0%, 100% { transform: translateY(0px) rotate(-2deg) scale(1); }
+      50% { transform: translateY(-9px) rotate(2.5deg) scale(1.045); }
+    }
+    @keyframes mcEnchMiniBob {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-3px) scale(1.04); }
+    }
+    @keyframes mcEnchShadowPulse {
+      0%, 100% { transform: scaleX(1) scaleY(1); opacity: 0.6; }
+      50% { transform: scaleX(0.76) scaleY(0.76); opacity: 0.32; }
+    }
+    @keyframes mcEnchGlowPulse {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.72)) drop-shadow(0 0 18px rgba(192, 132, 252, 0.35)) brightness(1.04); }
+      50% { filter: drop-shadow(0 0 15px rgba(216, 180, 254, 0.95)) drop-shadow(0 0 28px rgba(168, 85, 247, 0.62)) brightness(1.16) saturate(1.18); }
+    }
+    @keyframes mcEnchSparkleRise {
+      0% { transform: translateY(14px) scale(0.5); opacity: 0; }
+      25% { opacity: 0.95; }
+      80% { opacity: 0.85; }
+      100% { transform: translateY(-34px) scale(1.1); opacity: 0; }
+    }
+    @keyframes enchStepFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .ench-step-pane {
+      animation: enchStepFadeIn 0.22s ease-out;
+    }
+    .mc-ench-glint-box {
       position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       overflow: hidden;
+      border-radius: 10px;
     }
-    .mc-enchant-glint::after {
+    .mc-ench-glint-box::after {
       content: "";
       position: absolute;
-      inset: -40%;
-      width: 45%;
-      background: linear-gradient(90deg, transparent, rgba(192, 132, 252, 0.32), rgba(232, 121, 249, 0.18), transparent);
-      animation: mcEnchantGlint 3.4s infinite linear;
+      inset: -45%;
+      width: 55%;
+      background: linear-gradient(90deg, transparent 0%, rgba(192, 132, 252, 0.42) 38%, rgba(245, 208, 254, 0.72) 50%, rgba(168, 85, 247, 0.42) 62%, transparent 100%);
+      mix-blend-mode: screen;
+      animation: mcEnchantGlint 2.5s infinite linear;
       pointer-events: none;
+    }
+    .mc-ench-glint-box > img {
+      animation: mcEnchGlowPulse 2.6s ease-in-out infinite;
+    }
+    .mc-ench-mini-float {
+      animation: mcEnchMiniBob 2.4s ease-in-out infinite;
+    }
+    .mc-ench-output-stage {
+      position: relative;
+      background: radial-gradient(circle at 50% 42%, rgba(139, 92, 246, 0.30) 0%, rgba(88, 28, 135, 0.16) 44%, #0b0d14 82%);
+      border: 2px solid rgba(192, 132, 252, 0.50);
+      box-shadow: inset 0 0 32px rgba(139, 92, 246, 0.22), 0 0 36px rgba(139, 92, 246, 0.18);
+      overflow: hidden;
+    }
+    .mc-ench-output-float {
+      animation: mcEnchItemFloat 2.8s ease-in-out infinite;
+    }
+    .mc-ench-output-shadow {
+      width: 78px;
+      height: 16px;
+      border-radius: 9999px;
+      background: radial-gradient(ellipse at center, rgba(168, 85, 247, 0.65) 0%, rgba(0, 0, 0, 0.65) 62%, transparent 100%);
+      animation: mcEnchShadowPulse 2.8s ease-in-out infinite;
+    }
+    .mc-ench-sparkle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: #e9d5ff;
+      box-shadow: 0 0 8px #c084fc, 0 0 14px #a855f7;
+      animation: mcEnchSparkleRise 2.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .mc-tooltip-box {
+      background: rgba(16, 0, 16, 0.94);
+      border: 2px solid #5000ff;
+      box-shadow: inset 0 0 0 2px #25006e, 0 10px 26px rgba(0, 0, 0, 0.65);
     }
     .mc-anvil-slot-box {
       background: #0b0d13;
@@ -609,9 +680,9 @@
       box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.78);
     }
     .mc-anvil-slot-output {
-      background: linear-gradient(145deg, rgba(27, 217, 106, 0.12), #0b0f14);
-      border: 2px solid rgba(27, 217, 106, 0.55);
-      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.65), 0 0 18px rgba(27, 217, 106, 0.15);
+      background: linear-gradient(145deg, rgba(168, 85, 247, 0.16), rgba(27, 217, 106, 0.10), #0b0f14);
+      border: 2px solid rgba(192, 132, 252, 0.55);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.65), 0 0 20px rgba(168, 85, 247, 0.2);
     }
     .skin-checker-bg {
       background-color: #141821;
@@ -2037,114 +2108,155 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- ARAÇ 1: MİNECRAFT ÖRS BÜYÜ HESAPLAYICI (SIFIR EMOJİ, GERÇEK PNG)      -->
+    <!-- ARAÇ 1: MİNECRAFT ADIM ADIM BÜYÜ HESAPLAYICI (SIFIR EMOJİ, PNG'Lİ)    -->
     <!-- ===================================================================== -->
     <div id="toolPanelEnchant" class="space-y-5">
-      <!-- BİLGİ & KULLANIM ŞERİDİ -->
-      <div class="bg-gradient-to-r from-violet-500/12 via-modrinth-card to-emerald-500/10 border border-violet-400/35 rounded-2xl p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-12 h-12 rounded-2xl bg-[#10131a] border border-violet-400/40 flex items-center justify-center shrink-0 shadow-inner">
-            <img src="https://mc.nerothe.com/img/1.21.4/minecraft_anvil.png" alt="Örs" class="w-9 h-9 mc-item-png" onerror="this.onerror=null;this.src='https://minecraft.wiki/images/Anvil_%28N%29_JE3.png'">
+      <!-- 5 ADIMLI İLERLEME ÇUBUĞU -->
+      <div id="enchWizardStepper" class="bg-modrinth-card border border-violet-400/30 rounded-2xl p-2.5 sm:p-3 shadow-xl"></div>
+
+      <!-- ADIM 1: İSTASYON SEÇİMİ (ÖRS MÜ, BÜYÜ MASASI MI?) -->
+      <div id="enchStep1" class="ench-step-pane max-w-4xl mx-auto">
+        <div class="bg-modrinth-card border border-modrinth-border rounded-3xl p-5 sm:p-7 shadow-2xl space-y-6">
+          <div class="text-center max-w-2xl mx-auto space-y-1.5">
+            <span class="inline-block text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-400/40">1. Adım / 5</span>
+            <h3 class="text-lg sm:text-2xl font-black text-white">Örs mü, Büyü Masası mı Kullanacaksınız?</h3>
+            <p class="text-xs sm:text-sm text-gray-400">Önce büyü basacağınız istasyonu seçin; ardından materyal, eşya ve büyüleri sırayla birlikte seçelim.</p>
           </div>
-          <div class="min-w-0">
-            <div class="text-sm sm:text-base font-black text-white flex items-center gap-2 flex-wrap">
-              <span>Örs En Ucuz Büyü Sıralaması Hesaplayıcı</span>
-              <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-violet-500/20 text-violet-200 border border-violet-400/40">Java &amp; Bedrock 1.21+</span>
-            </div>
-            <p class="text-xs text-gray-300 mt-0.5 leading-relaxed">Önce büyülemek istediğiniz eşyayı, sonra büyüleri seçin. Algoritma örs ceza puanını (Prior Work Penalty) dengeleyerek <strong>"Çok Pahalı! (40+ Seviye)"</strong> yazısı çıkmadan en az XP ile birleştirme sırasını çıkarır.</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2 shrink-0 flex-wrap">
-          <div class="inline-flex items-center p-1 bg-modrinth-dark border border-modrinth-border rounded-xl text-[11px] font-bold">
-            <button type="button" id="enchMatNetherite" onclick="setEnchMaterialTier('netherite')" class="px-2.5 py-1.5 rounded-lg bg-violet-500 text-white font-extrabold transition flex items-center gap-1.5">
-              <img src="https://cdn.jsdelivr.net/gh/InventivetalentDev/minecraft-assets@1.21.4/assets/minecraft/textures/item/netherite_ingot.png" alt="Netherite" class="w-3.5 h-3.5 mc-item-png" onerror="this.style.display='none'">
-              <span>Netherite</span>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- SEÇENEK 1: ÖRS -->
+            <button type="button" onclick="selectEnchStation('anvil')" class="mc-inv-slot text-left p-5 sm:p-6 rounded-3xl flex flex-col justify-between gap-4 group">
+              <div class="flex items-start gap-4">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#0d1018] border border-violet-400/40 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
+                  <img src="https://mc.nerothe.com/img/1.21.4/minecraft_anvil.png" alt="Örs" class="w-12 h-12 sm:w-14 sm:h-14 mc-item-png" data-fallbacks="https://cdn.jsdelivr.net/gh/InventivetalentDev/minecraft-assets@1.21.4/assets/minecraft/textures/block/anvil_top.png|https://minecraft.wiki/images/Anvil_%28N%29_JE3.png" data-fb-idx="0" onerror="window.mcTexFallback(this)">
+                </div>
+                <div class="min-w-0 flex-1">
+                  <span class="inline-block text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-modrinth/20 text-modrinth border border-modrinth/40 mb-1.5">EN UCUZ KİTAP SIRALAMASI</span>
+                  <div class="text-base sm:text-lg font-black text-white group-hover:text-violet-200 transition">Örs (Anvil)</div>
+                  <p class="text-xs text-gray-400 mt-1 leading-relaxed">Büyülü kitaplarınızı örste <strong>"Çok Pahalı! (40+ Lv)"</strong> uyarısı çıkmadan en az seviye ve XP ile birleştirme sırasını çıkarır.</p>
+                </div>
+              </div>
+              <div class="space-y-1.5 pt-3 border-t border-white/10 text-[11px] text-gray-300 font-semibold">
+                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-modrinth shrink-0"></span><span>Tüm büyülü kitaplar ve hazine büyüleri (Tamir, Ruh Hızı...)</span></div>
+                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-modrinth shrink-0"></span><span>Örs ceza puanını (Prior Work Penalty) otomatik dengeler</span></div>
+                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-modrinth shrink-0"></span><span>Adım adım Sol Yuva + Sağ Yuva görsel rehberi</span></div>
+              </div>
+              <div class="w-full py-2.5 rounded-xl bg-violet-500/20 group-hover:bg-violet-500 text-violet-200 group-hover:text-white border border-violet-400/40 text-xs font-black text-center transition">Örs ile Devam Et →</div>
             </button>
-            <button type="button" id="enchMatDiamond" onclick="setEnchMaterialTier('diamond')" class="px-2.5 py-1.5 rounded-lg text-gray-400 hover:text-white transition flex items-center gap-1.5">
-              <img src="https://cdn.jsdelivr.net/gh/InventivetalentDev/minecraft-assets@1.21.4/assets/minecraft/textures/item/diamond.png" alt="Elmas" class="w-3.5 h-3.5 mc-item-png" onerror="this.style.display='none'">
-              <span>Elmas</span>
+
+            <!-- SEÇENEK 2: BÜYÜ MASASI -->
+            <button type="button" onclick="selectEnchStation('table')" class="mc-inv-slot text-left p-5 sm:p-6 rounded-3xl flex flex-col justify-between gap-4 group">
+              <div class="flex items-start gap-4">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#0d1018] border border-cyan-400/40 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
+                  <img src="https://mc.nerothe.com/img/1.21.4/minecraft_enchanting_table.png" alt="Büyü Masası" class="w-12 h-12 sm:w-14 sm:h-14 mc-item-png" data-fallbacks="https://cdn.jsdelivr.net/gh/InventivetalentDev/minecraft-assets@1.21.4/assets/minecraft/textures/block/enchanting_table_top.png|https://minecraft.wiki/images/Enchanting_Table.gif" data-fb-idx="0" onerror="window.mcTexFallback(this)">
+                </div>
+                <div class="min-w-0 flex-1">
+                  <span class="inline-block text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 mb-1.5">KİTAPLIK &amp; LAPİS PLANI</span>
+                  <div class="text-base sm:text-lg font-black text-white group-hover:text-cyan-200 transition">Büyü Masası (Enchanting Table)</div>
+                  <p class="text-xs text-gray-400 mt-1 leading-relaxed">Kitaplık sayınız (0–15) ve Lapis Lazuli ile masadan hangi büyülerin çıkacağını ve kalan kitapların en ucuz örs devam yolunu hesaplar.</p>
+                </div>
+              </div>
+              <div class="space-y-1.5 pt-3 border-t border-white/10 text-[11px] text-gray-300 font-semibold">
+                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0"></span><span>Kitaplık (0–15) ve gereken Lapis Lazuli adedi hesabı</span></div>
+                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0"></span><span>Altın, Netherite, Elmas, Demir materyal büyü şansı puanı</span></div>
+                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0"></span><span>Masada çıkmayan hazine büyüleri için otomatik örs tamamlama</span></div>
+              </div>
+              <div class="w-full py-2.5 rounded-xl bg-cyan-500/20 group-hover:bg-cyan-400 text-cyan-200 group-hover:text-black border border-cyan-400/40 text-xs font-black text-center transition">Büyü Masası ile Devam Et →</div>
             </button>
           </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- SOL TARAF: ADIM 1 (EŞYA SEÇİMİ) + ADIM 2 (BÜYÜ SEÇİMİ) -->
-        <div class="lg:col-span-7 space-y-5">
-          <!-- ADIM 1: EŞYA SEÇİMİ -->
-          <div class="bg-modrinth-card border border-modrinth-border rounded-3xl p-4 sm:p-5 shadow-xl">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5">
-              <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-lg bg-violet-500/20 border border-violet-400/40 text-violet-300 text-xs font-black flex items-center justify-center">1</span>
-                <h3 class="text-sm sm:text-base font-black text-white">Büyülemek İstediğiniz Eşyayı Seçin</h3>
+      <!-- ADIM 2: MATERYAL SEÇİMİ (NETHERİTE, ELMAS, DEMİR, ALTIN, TAŞ, TAHTA/DERİ, ZİNCİR, ÖZEL) -->
+      <div id="enchStep2" class="ench-step-pane hidden max-w-5xl mx-auto">
+        <div class="bg-modrinth-card border border-modrinth-border rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-modrinth-border/80">
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="goEnchStep(1)" class="px-3 py-2 rounded-xl bg-modrinth-dark hover:bg-white/10 border border-modrinth-border text-xs font-extrabold text-gray-200 transition shrink-0">← Geri</button>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-violet-500/20 text-violet-200 border border-violet-400/40">2. Adım / 5</span>
+                  <span id="enchStep2StationPill" class="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg bg-white/5 border border-white/10 text-gray-200"></span>
+                </div>
+                <h3 class="text-base sm:text-xl font-black text-white mt-1">Hangi Materyalden Eşya Büyüleyeceksiniz?</h3>
               </div>
-              <span id="enchSelectedItemBadge" class="text-[11px] font-extrabold text-violet-200 bg-violet-500/15 border border-violet-400/35 px-2.5 py-1 rounded-lg self-start sm:self-auto">Netherite Kılıç</span>
             </div>
-
-            <div id="enchItemGrid" class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-5 gap-2"></div>
+            <p class="text-xs text-gray-400">Gerçek Minecraft dokularıyla materyali seçin</p>
           </div>
 
-          <!-- ADIM 2: BÜYÜ SEÇİMİ -->
-          <div class="bg-modrinth-card border border-modrinth-border rounded-3xl p-4 sm:p-5 shadow-xl">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-4 pb-3 border-b border-modrinth-border/80">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-6 h-6 rounded-lg bg-modrinth/20 border border-modrinth/40 text-modrinth text-xs font-black flex items-center justify-center shrink-0">2</span>
-                <div class="w-8 h-8 rounded-lg bg-[#10131a] border border-white/15 flex items-center justify-center shrink-0">
-                  <img id="enchActiveItemImg" src="https://cdn.jsdelivr.net/gh/InventivetalentDev/minecraft-assets@1.21.4/assets/minecraft/textures/item/netherite_sword.png" alt="Seçili Eşya" class="w-6 h-6 mc-item-png">
+          <div id="enchMaterialGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- ADIM 3: EŞYA SEÇİMİ (SEÇİLEN MATERYALE ÖZEL GERÇEK PNG'LER) -->
+      <div id="enchStep3" class="ench-step-pane hidden max-w-5xl mx-auto">
+        <div class="bg-modrinth-card border border-modrinth-border rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-modrinth-border/80">
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="goEnchStep(2)" class="px-3 py-2 rounded-xl bg-modrinth-dark hover:bg-white/10 border border-modrinth-border text-xs font-extrabold text-gray-200 transition shrink-0">← Materyal</button>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-violet-500/20 text-violet-200 border border-violet-400/40">3. Adım / 5</span>
+                  <span id="enchStep3Breadcrumb" class="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg bg-white/5 border border-white/10 text-gray-200"></span>
                 </div>
-                <div class="min-w-0">
-                  <h3 class="text-sm sm:text-base font-black text-white truncate" id="enchStep2Heading">Netherite Kılıç Büyüleri</h3>
-                  <p class="text-[11px] text-gray-400" id="enchSelectedCountSub">İstediğiniz büyülerin seviyelerini seçin</p>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
-                <button type="button" onclick="applyBestEnchantPreset()" class="px-3 py-1.5 rounded-xl bg-modrinth/15 hover:bg-modrinth hover:text-black border border-modrinth/45 text-modrinth text-[11px] font-black transition">En İyi Set (Önerilen)</button>
-                <button type="button" onclick="clearSelectedEnchants()" class="px-2.5 py-1.5 rounded-xl bg-modrinth-dark hover:bg-red-500/20 border border-modrinth-border text-gray-300 hover:text-red-300 text-[11px] font-bold transition">Temizle</button>
+                <h3 class="text-base sm:text-xl font-black text-white mt-1" id="enchStep3Heading">Büyülemek İstediğiniz Eşyayı Seçin</h3>
               </div>
             </div>
-
-            <!-- HESAPLAMA MODU & ÖNCEKİ ÖRS CEZASI -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4 p-3 rounded-2xl bg-modrinth-dark/90 border border-modrinth-border/80">
-              <div>
-                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-gray-400 mb-1.5">Optimizasyon Hedefi</label>
-                <div class="grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-[#090b0f] border border-white/10 text-[11px] font-bold">
-                  <button type="button" id="enchModeTotalBtn" onclick="setEnchOptimizeMode('levels')" class="py-1.5 px-2 rounded-lg bg-violet-500 text-white font-extrabold transition truncate">En Az Toplam Lv</button>
-                  <button type="button" id="enchModePeakBtn" onclick="setEnchOptimizeMode('peak')" class="py-1.5 px-2 rounded-lg text-gray-400 hover:text-white transition truncate">En Düşük Tek Adım</button>
-                </div>
-              </div>
-              <div>
-                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-gray-400 mb-1.5">Eşyada Önceden Örs İşlemi (Ceza)</label>
-                <select id="enchItemPriorWorkSelect" onchange="setEnchItemPriorWork(this.value)" class="w-full bg-[#090b0f] border border-white/10 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-violet-400">
-                  <option value="0">0 İşlem — Yeni / Hiç Örse Girmedi (+0 Lv)</option>
-                  <option value="1">1 İşlem — Daha önce 1 kez örste işlendi (+1 Lv)</option>
-                  <option value="2">2 İşlem — Daha önce 2 kez örste işlendi (+3 Lv)</option>
-                  <option value="3">3 İşlem — Daha önce 3 kez örste işlendi (+7 Lv)</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- BÜYÜ LİSTESİ -->
-            <div id="enchOptionsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            <button type="button" onclick="selectEnchMaterial('special')" id="enchJumpSpecialBtn" class="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-modrinth-dark hover:bg-violet-500/20 border border-modrinth-border hover:border-violet-400/50 text-[11px] font-bold text-gray-300 hover:text-white transition">Yay / Elitra / Gürz / Mızrak →</button>
           </div>
+
+          <div id="enchItemGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- ADIM 4: SEÇİLEN EŞYAYA ÖZEL BÜYÜ & SEVİYE SEÇİMİ -->
+      <div id="enchStep4" class="ench-step-pane hidden max-w-6xl mx-auto space-y-4">
+        <div class="bg-modrinth-card border border-modrinth-border rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4">
+          <!-- ÜST BAŞLIK & HIZLI SET BUTONLARI -->
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-modrinth-border/80">
+            <div class="flex items-center gap-3 min-w-0">
+              <button type="button" onclick="goEnchStep(3)" class="px-3 py-2 rounded-xl bg-modrinth-dark hover:bg-white/10 border border-modrinth-border text-xs font-extrabold text-gray-200 transition shrink-0">← Eşya</button>
+              <div class="w-12 h-12 rounded-2xl bg-[#0d1018] border border-violet-400/45 flex items-center justify-center shrink-0 shadow-inner" id="enchStep4ItemIconBox"></div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-violet-500/20 text-violet-200 border border-violet-400/40">4. Adım / 5</span>
+                  <span id="enchStep4StationBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-white/5 border border-white/10 text-gray-300"></span>
+                </div>
+                <h3 class="text-base sm:text-xl font-black text-white truncate mt-0.5" id="enchStep4Heading">Büyüleri Seçin</h3>
+                <p class="text-[11px] text-gray-400" id="enchSelectedCountSub">İstediğiniz büyülerin altından seviyesine tıklayın</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0 flex-wrap">
+              <button type="button" onclick="applyBestEnchantPreset()" class="px-3.5 py-2 rounded-xl bg-modrinth/15 hover:bg-modrinth hover:text-black border border-modrinth/45 text-modrinth text-xs font-black transition">En İyi Set (Önerilen)</button>
+              <button type="button" onclick="applyBudgetEnchantPreset()" class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-400 hover:text-black border border-cyan-400/45 text-cyan-200 text-xs font-extrabold transition">En Ucuz Set</button>
+              <button type="button" onclick="clearSelectedEnchants()" class="px-3 py-2 rounded-xl bg-modrinth-dark hover:bg-red-500/20 border border-modrinth-border text-gray-300 hover:text-red-300 text-xs font-bold transition">Temizle</button>
+            </div>
+          </div>
+
+          <!-- İSTASYONA ÖZEL KOMPAKT AYAR ŞERİDİ (ÖRS veya BÜYÜ MASASI) -->
+          <div id="enchStep4StationSettings" class="p-3 sm:p-3.5 rounded-2xl bg-modrinth-dark/90 border border-modrinth-border/80"></div>
+
+          <!-- BÜYÜ KARTLARI (EN UCUZDAN SIRALI, ALTINDAN SEVİYE SEÇİMLİ) -->
+          <div id="enchOptionsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
 
-        <!-- SAĞ TARAF: ADIM 3 (EN UCUZ & DOĞRU ÖRS ADIMLARI) -->
-        <div class="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
-          <div class="bg-modrinth-card border-2 border-violet-400/40 rounded-3xl p-4 sm:p-5 shadow-2xl">
-            <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-white/10">
-              <div class="flex items-center gap-2">
-                <img src="https://mc.nerothe.com/img/1.21.4/minecraft_anvil.png" alt="Örs" class="w-6 h-6 mc-item-png" onerror="this.onerror=null;this.src='https://minecraft.wiki/images/Anvil_%28N%29_JE3.png'">
-                <h3 class="text-sm sm:text-base font-black text-white">En Ucuz Örs Sıralaması</h3>
-              </div>
-              <span id="enchStepsCountBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-400/35">0 Adım</span>
-            </div>
+        <!-- ALT CANLI ÖZET & HESAPLA ÇUBUĞU -->
+        <div id="enchStep4ActionBar" class="sticky bottom-3 z-20 bg-[#111520]/95 backdrop-blur-md border-2 border-violet-400/50 rounded-2xl p-3.5 sm:p-4 shadow-[0_14px_38px_rgba(0,0,0,0.85)] flex flex-col sm:flex-row sm:items-center justify-between gap-3"></div>
+      </div>
 
-            <!-- DURUM & ÖZET KARTLARI -->
-            <div id="enchResultSummaryBox" class="space-y-3 mb-4"></div>
+      <!-- ADIM 5: BİLGİ EKRANI + HAREKETLİ BÜYÜLÜ PNG ÇIKTISI + ADIM ADIM TARİF -->
+      <div id="enchStep5" class="ench-step-pane hidden max-w-6xl mx-auto space-y-5">
+        <!-- ÜST BÖLÜM: HAREKETLİ BÜYÜLÜ EŞYA VİTRİNİ + BİLGİ EKRANI -->
+        <div id="enchResultHeroBox" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch"></div>
 
-            <!-- ADIM ADIM ÖRS TARİFLERİ -->
-            <div id="enchStepsContainer" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
+        <!-- ALT BÖLÜM: ADIM ADIM UYGULAMA REHBERİ -->
+        <div class="bg-modrinth-card border border-modrinth-border rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/10">
+            <div class="flex items-center gap-2.5" id="enchStepsHeaderTitle"></div>
+            <span id="enchStepsCountBadge" class="self-start sm:self-auto text-xs font-extrabold px-3 py-1 rounded-full bg-violet-500/20 text-violet-200 border border-violet-400/35">0 İşlem</span>
           </div>
+          <div id="enchStepsContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
         </div>
       </div>
     </div>
@@ -18186,6 +18298,7 @@
     (function initMcPusulaToolsStudio() {
       const MC_ITEM_CDN_1 = 'https://cdn.jsdelivr.net/gh/InventivetalentDev/minecraft-assets@1.21.4/assets/minecraft/textures/item/';
       const MC_ITEM_CDN_2 = 'https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/item/';
+      const MC_BLOCK_CDN_1 = 'https://cdn.jsdelivr.net/gh/InventivetalentDev/minecraft-assets@1.21.4/assets/minecraft/textures/block/';
       const MC_NERO_CDN = 'https://mc.nerothe.com/img/1.21.4/minecraft_';
 
       const FALLBACK_PIXEL_SVG = 'data:image/svg+xml,' + encodeURIComponent(
@@ -18207,21 +18320,49 @@
         }
       };
 
-      function buildMcItemImgHtml(texKey, altText, sizeClass = 'w-8 h-8', extraClass = '') {
+      const BLOCK_3D_TEX_MAP = {
+        anvil: {
+          primary: 'https://mc.nerothe.com/img/1.21.4/minecraft_anvil.png',
+          fbs: [`${MC_BLOCK_CDN_1}anvil_top.png`, 'https://minecraft.wiki/images/Anvil_%28N%29_JE3.png']
+        },
+        enchanting_table: {
+          primary: 'https://mc.nerothe.com/img/1.21.4/minecraft_enchanting_table.png',
+          fbs: [`${MC_BLOCK_CDN_1}enchanting_table_top.png`, 'https://minecraft.wiki/images/Enchanting_Table.gif']
+        },
+        bookshelf: {
+          primary: 'https://mc.nerothe.com/img/1.21.4/minecraft_bookshelf.png',
+          fbs: [`${MC_BLOCK_CDN_1}bookshelf.png`]
+        },
+        cobblestone: {
+          primary: 'https://mc.nerothe.com/img/1.21.4/minecraft_cobblestone.png',
+          fbs: [`${MC_BLOCK_CDN_1}cobblestone.png`]
+        },
+        oak_planks: {
+          primary: 'https://mc.nerothe.com/img/1.21.4/minecraft_oak_planks.png',
+          fbs: [`${MC_BLOCK_CDN_1}oak_planks.png`]
+        },
+        shield: {
+          primary: 'https://mc.nerothe.com/img/1.21.4/minecraft_shield.png',
+          fbs: ['https://minecraft.wiki/images/Shield_JE2_BE1.png']
+        }
+      };
+
+      function buildMcItemImgHtml(texKey, altText, sizeClass = 'w-8 h-8', glint = false) {
         let primary = '';
         let fbs = [];
-        if (texKey === 'anvil') {
-          primary = 'https://mc.nerothe.com/img/1.21.4/minecraft_anvil.png';
-          fbs = ['https://minecraft.wiki/images/Anvil_%28N%29_JE3.png'];
-        } else if (texKey === 'shield') {
-          primary = 'https://mc.nerothe.com/img/1.21.4/minecraft_shield.png';
-          fbs = ['https://minecraft.wiki/images/Shield_JE2_BE1.png'];
+        if (BLOCK_3D_TEX_MAP[texKey]) {
+          primary = BLOCK_3D_TEX_MAP[texKey].primary;
+          fbs = BLOCK_3D_TEX_MAP[texKey].fbs;
         } else {
           primary = `${MC_ITEM_CDN_1}${texKey}.png`;
           const neroKey = texKey === 'crossbow_standby' ? 'crossbow' : texKey;
           fbs = [`${MC_ITEM_CDN_2}${texKey}.png`, `${MC_NERO_CDN}${neroKey}.png`];
         }
-        return `<img src="${primary}" alt="${altText}" loading="lazy" class="${sizeClass} mc-item-png ${extraClass}" data-fallbacks="${fbs.join('|')}" data-fb-idx="0" onerror="window.mcTexFallback(this)">`;
+        const imgTag = `<img src="${primary}" alt="${altText}" loading="lazy" class="${sizeClass} mc-item-png" data-fallbacks="${fbs.join('|')}" data-fb-idx="0" onerror="window.mcTexFallback(this)">`;
+        if (glint) {
+          return `<span class="mc-ench-glint-box">${imgTag}</span>`;
+        }
+        return imgTag;
       }
 
       // --- BÖLÜM GEÇİŞLERİ ---
@@ -18286,96 +18427,178 @@
       };
 
       // =======================================================================
-      // ARAÇ 1: MİNECRAFT ÖRS EN UCUZ BÜYÜ HESAPLAYICI (SIFIR EMOJİ!)
+      // ARAÇ 1: MİNECRAFT 5 ADIMLI BÜYÜ HESAPLAYICI (SIFIR EMOJİ, PNG'Lİ)
       // =======================================================================
+      const ENCH_MATERIALS = [
+        {
+          id: 'netherite', name: 'Netherite', prefix: 'Netherite', iconTex: 'netherite_ingot',
+          tag: 'En Güçlü', accent: 'violet', enchTool: 15, enchArmor: 15,
+          desc: 'Ateşe dayanıklı, yüksek büyülenebilirlik',
+          items: ['sword', 'pickaxe', 'axe', 'shovel', 'hoe', 'helmet', 'chestplate', 'leggings', 'boots']
+        },
+        {
+          id: 'diamond', name: 'Elmas', prefix: 'Elmas', iconTex: 'diamond',
+          tag: 'Üst Seviye', accent: 'cyan', enchTool: 10, enchArmor: 10,
+          desc: 'Klasik en sağlam eşya ve zırh seti',
+          items: ['sword', 'pickaxe', 'axe', 'shovel', 'hoe', 'helmet', 'chestplate', 'leggings', 'boots']
+        },
+        {
+          id: 'iron', name: 'Demir', prefix: 'Demir', iconTex: 'iron_ingot',
+          tag: 'Dengeli', accent: 'slate', enchTool: 14, enchArmor: 9,
+          desc: 'Orta seviye hayatta kalma standartı',
+          items: ['sword', 'pickaxe', 'axe', 'shovel', 'hoe', 'helmet', 'chestplate', 'leggings', 'boots']
+        },
+        {
+          id: 'gold', name: 'Altın', prefix: 'Altın', iconTex: 'gold_ingot',
+          tag: 'Max Büyü Şansı', accent: 'amber', enchTool: 22, enchArmor: 25,
+          desc: 'Oyundaki en yüksek büyü masası şansı',
+          items: ['sword', 'pickaxe', 'axe', 'shovel', 'hoe', 'helmet', 'chestplate', 'leggings', 'boots']
+        },
+        {
+          id: 'stone', name: 'Taş', prefix: 'Taş', iconTex: 'cobblestone',
+          tag: 'Ekonomik', accent: 'gray', enchTool: 5, enchArmor: 5,
+          desc: 'Erken oyun kılıç ve temel aletler',
+          items: ['sword', 'pickaxe', 'axe', 'shovel', 'hoe']
+        },
+        {
+          id: 'wood_leather', name: 'Tahta / Deri', prefix: '', iconTex: 'oak_planks',
+          tag: 'Başlangıç', accent: 'orange', enchTool: 15, enchArmor: 15,
+          desc: 'Tahta aletler ve boyanabilir deri zırh',
+          items: ['sword', 'pickaxe', 'axe', 'shovel', 'hoe', 'helmet', 'chestplate', 'leggings', 'boots']
+        },
+        {
+          id: 'chainmail', name: 'Zincir Zırh', prefix: 'Zincir', iconTex: 'chainmail_chestplate',
+          tag: 'Zırh Seti', accent: 'zinc', enchTool: 12, enchArmor: 12,
+          desc: 'Köylü ve moblardan düşen zincir zırhlar',
+          items: ['helmet', 'chestplate', 'leggings', 'boots']
+        },
+        {
+          id: 'special', name: 'Özel Eşyalar', prefix: '', iconTex: 'trident',
+          tag: '11 Özel Eşya', accent: 'emerald', enchTool: 14, enchArmor: 10,
+          desc: 'Yay, Arbalet, Gürz, Mızrak, Elitra, Kalkan...',
+          items: ['mace', 'bow', 'crossbow', 'trident', 'elytra', 'shield', 'turtle_helmet', 'fishing_rod', 'shears', 'flint_and_steel', 'brush']
+        }
+      ];
+
       const ENCH_ITEMS = [
-        { id: 'sword', name: 'Kılıç', tiered: true, texNeth: 'netherite_sword', texDia: 'diamond_sword', best: { sharpness: 5, looting: 3, sweeping_edge: 3, unbreaking: 3, fire_aspect: 2, mending: 1 } },
-        { id: 'pickaxe', name: 'Kazma', tiered: true, texNeth: 'netherite_pickaxe', texDia: 'diamond_pickaxe', best: { efficiency: 5, fortune: 3, unbreaking: 3, mending: 1 } },
-        { id: 'axe', name: 'Balta', tiered: true, texNeth: 'netherite_axe', texDia: 'diamond_axe', best: { sharpness: 5, efficiency: 5, fortune: 3, unbreaking: 3, mending: 1 } },
-        { id: 'shovel', name: 'Kürek', tiered: true, texNeth: 'netherite_shovel', texDia: 'diamond_shovel', best: { efficiency: 5, silk_touch: 1, unbreaking: 3, mending: 1 } },
-        { id: 'hoe', name: 'Çapa', tiered: true, texNeth: 'netherite_hoe', texDia: 'diamond_hoe', best: { efficiency: 5, fortune: 3, unbreaking: 3, mending: 1 } },
-        { id: 'mace', name: 'Gürz (Mace)', tiered: false, tex: 'mace', best: { density: 5, wind_burst: 3, fire_aspect: 2, unbreaking: 3, mending: 1 } },
-        { id: 'helmet', name: 'Kask', tiered: true, texNeth: 'netherite_helmet', texDia: 'diamond_helmet', best: { protection: 4, respiration: 3, aqua_affinity: 1, thorns: 3, unbreaking: 3, mending: 1 } },
-        { id: 'chestplate', name: 'Göğüslük', tiered: true, texNeth: 'netherite_chestplate', texDia: 'diamond_chestplate', best: { protection: 4, thorns: 3, unbreaking: 3, mending: 1 } },
-        { id: 'leggings', name: 'Pantolon', tiered: true, texNeth: 'netherite_leggings', texDia: 'diamond_leggings', best: { protection: 4, swift_sneak: 3, thorns: 3, unbreaking: 3, mending: 1 } },
-        { id: 'boots', name: 'Bot', tiered: true, texNeth: 'netherite_boots', texDia: 'diamond_boots', best: { protection: 4, feather_falling: 4, depth_strider: 3, soul_speed: 3, thorns: 3, unbreaking: 3, mending: 1 } },
-        { id: 'turtle_helmet', name: 'Kaplumbağa Kaskı', tiered: false, tex: 'turtle_helmet', best: { protection: 4, respiration: 3, aqua_affinity: 1, unbreaking: 3, mending: 1 } },
-        { id: 'bow', name: 'Yay', tiered: false, tex: 'bow', best: { power: 5, punch: 2, flame: 1, infinity: 1, unbreaking: 3 } },
-        { id: 'crossbow', name: 'Arbalet', tiered: false, tex: 'crossbow_standby', best: { quick_charge: 3, multishot: 1, unbreaking: 3, mending: 1 } },
-        { id: 'trident', name: 'Üç Dişli Mızrak', tiered: false, tex: 'trident', best: { impaling: 5, loyalty: 3, channeling: 1, unbreaking: 3, mending: 1 } },
-        { id: 'elytra', name: 'Elitra', tiered: false, tex: 'elytra', best: { unbreaking: 3, mending: 1 } },
-        { id: 'shield', name: 'Kalkan', tiered: false, tex: 'shield', best: { unbreaking: 3, mending: 1 } },
-        { id: 'fishing_rod', name: 'Olta', tiered: false, tex: 'fishing_rod', best: { luck_of_the_sea: 3, lure: 3, unbreaking: 3, mending: 1 } },
-        { id: 'shears', name: 'Makas', tiered: false, tex: 'shears', best: { efficiency: 5, unbreaking: 3, mending: 1 } },
-        { id: 'flint_and_steel', name: 'Çakmak', tiered: false, tex: 'flint_and_steel', best: { unbreaking: 3, mending: 1 } },
-        { id: 'brush', name: 'Fırça', tiered: false, tex: 'brush', best: { unbreaking: 3, mending: 1 } }
+        { id: 'sword', name: 'Kılıç', kind: 'tool', tiered: true, tableAllowed: true, best: { sharpness: 5, looting: 3, sweeping_edge: 3, unbreaking: 3, fire_aspect: 2, mending: 1 }, budget: { sharpness: 5, looting: 3, unbreaking: 3, mending: 1 } },
+        { id: 'pickaxe', name: 'Kazma', kind: 'tool', tiered: true, tableAllowed: true, best: { efficiency: 5, fortune: 3, unbreaking: 3, mending: 1 }, budget: { efficiency: 5, unbreaking: 3, mending: 1 } },
+        { id: 'axe', name: 'Balta', kind: 'tool', tiered: true, tableAllowed: true, best: { sharpness: 5, efficiency: 5, fortune: 3, unbreaking: 3, mending: 1 }, budget: { efficiency: 5, sharpness: 5, unbreaking: 3 } },
+        { id: 'shovel', name: 'Kürek', kind: 'tool', tiered: true, tableAllowed: true, best: { efficiency: 5, silk_touch: 1, unbreaking: 3, mending: 1 }, budget: { efficiency: 5, unbreaking: 3, mending: 1 } },
+        { id: 'hoe', name: 'Çapa', kind: 'tool', tiered: true, tableAllowed: true, best: { efficiency: 5, fortune: 3, unbreaking: 3, mending: 1 }, budget: { efficiency: 5, unbreaking: 3 } },
+        { id: 'helmet', name: 'Kask', kind: 'armor', tiered: true, tableAllowed: true, best: { protection: 4, respiration: 3, aqua_affinity: 1, thorns: 3, unbreaking: 3, mending: 1 }, budget: { protection: 4, respiration: 3, unbreaking: 3, mending: 1 } },
+        { id: 'chestplate', name: 'Göğüslük', kind: 'armor', tiered: true, tableAllowed: true, best: { protection: 4, thorns: 3, unbreaking: 3, mending: 1 }, budget: { protection: 4, unbreaking: 3, mending: 1 } },
+        { id: 'leggings', name: 'Pantolon', kind: 'armor', tiered: true, tableAllowed: true, best: { protection: 4, swift_sneak: 3, thorns: 3, unbreaking: 3, mending: 1 }, budget: { protection: 4, unbreaking: 3, mending: 1 } },
+        { id: 'boots', name: 'Bot', kind: 'armor', tiered: true, tableAllowed: true, best: { protection: 4, feather_falling: 4, depth_strider: 3, soul_speed: 3, thorns: 3, unbreaking: 3, mending: 1 }, budget: { protection: 4, feather_falling: 4, depth_strider: 3, unbreaking: 3, mending: 1 } },
+        { id: 'mace', name: 'Gürz (Mace)', kind: 'tool', tiered: false, tableAllowed: true, tex: 'mace', enchScore: 15, best: { density: 5, wind_burst: 3, fire_aspect: 2, unbreaking: 3, mending: 1 }, budget: { density: 5, unbreaking: 3, mending: 1 } },
+        { id: 'bow', name: 'Yay', kind: 'tool', tiered: false, tableAllowed: true, tex: 'bow', enchScore: 1, best: { power: 5, punch: 2, flame: 1, infinity: 1, unbreaking: 3 }, budget: { power: 5, flame: 1, infinity: 1 } },
+        { id: 'crossbow', name: 'Arbalet', kind: 'tool', tiered: false, tableAllowed: true, tex: 'crossbow_standby', enchScore: 1, best: { quick_charge: 3, multishot: 1, unbreaking: 3, mending: 1 }, budget: { quick_charge: 3, piercing: 4, unbreaking: 3 } },
+        { id: 'trident', name: 'Üç Dişli Mızrak', kind: 'tool', tiered: false, tableAllowed: true, tex: 'trident', enchScore: 1, best: { impaling: 5, loyalty: 3, channeling: 1, unbreaking: 3, mending: 1 }, budget: { impaling: 5, loyalty: 3, mending: 1 } },
+        { id: 'elytra', name: 'Elitra', kind: 'armor', tiered: false, tableAllowed: false, tex: 'elytra', enchScore: 0, best: { unbreaking: 3, mending: 1 }, budget: { unbreaking: 3, mending: 1 } },
+        { id: 'shield', name: 'Kalkan', kind: 'tool', tiered: false, tableAllowed: false, tex: 'shield', enchScore: 0, best: { unbreaking: 3, mending: 1 }, budget: { unbreaking: 3, mending: 1 } },
+        { id: 'turtle_helmet', name: 'Kaplumbağa Kaskı', kind: 'armor', tiered: false, tableAllowed: true, tex: 'turtle_helmet', enchScore: 9, best: { protection: 4, respiration: 3, aqua_affinity: 1, unbreaking: 3, mending: 1 }, budget: { protection: 4, respiration: 3, mending: 1 } },
+        { id: 'fishing_rod', name: 'Olta', kind: 'tool', tiered: false, tableAllowed: true, tex: 'fishing_rod', enchScore: 1, best: { luck_of_the_sea: 3, lure: 3, unbreaking: 3, mending: 1 }, budget: { luck_of_the_sea: 3, lure: 3, mending: 1 } },
+        { id: 'shears', name: 'Makas', kind: 'tool', tiered: false, tableAllowed: false, tex: 'shears', enchScore: 0, best: { efficiency: 5, unbreaking: 3, mending: 1 }, budget: { efficiency: 5, unbreaking: 3 } },
+        { id: 'flint_and_steel', name: 'Çakmak', kind: 'tool', tiered: false, tableAllowed: false, tex: 'flint_and_steel', enchScore: 0, best: { unbreaking: 3, mending: 1 }, budget: { unbreaking: 3, mending: 1 } },
+        { id: 'brush', name: 'Fırça', kind: 'tool', tiered: false, tableAllowed: false, tex: 'brush', enchScore: 0, best: { unbreaking: 3, mending: 1 }, budget: { unbreaking: 3, mending: 1 } }
       ];
 
       const ENCH_DATA = [
-        { id: 'sharpness', tr: 'Keskinlik', en: 'Sharpness', max: 5, bookMult: 1, items: ['sword', 'axe'], conflicts: ['smite', 'bane_of_arthropods'] },
-        { id: 'smite', tr: 'Darbe', en: 'Smite', max: 5, bookMult: 1, items: ['sword', 'axe', 'mace'], conflicts: ['sharpness', 'bane_of_arthropods', 'density', 'breach'] },
-        { id: 'bane_of_arthropods', tr: 'Eklembacaklıların Kıyameti', en: 'Bane of Arthropods', max: 5, bookMult: 1, items: ['sword', 'axe', 'mace'], conflicts: ['sharpness', 'smite', 'density', 'breach'] },
-        { id: 'looting', tr: 'Ganimet', en: 'Looting', max: 3, bookMult: 2, items: ['sword'], conflicts: [] },
-        { id: 'sweeping_edge', tr: 'Süpürücü Kenar', en: 'Sweeping Edge', max: 3, bookMult: 2, items: ['sword'], conflicts: [] },
-        { id: 'fire_aspect', tr: 'Alevden Çehre', en: 'Fire Aspect', max: 2, bookMult: 2, items: ['sword', 'mace'], conflicts: [] },
-        { id: 'knockback', tr: 'Savurma', en: 'Knockback', max: 2, bookMult: 1, items: ['sword'], conflicts: [] },
-        { id: 'density', tr: 'Yoğunluk', en: 'Density', max: 5, bookMult: 1, items: ['mace'], conflicts: ['breach', 'smite', 'bane_of_arthropods'] },
-        { id: 'breach', tr: 'Gedik', en: 'Breach', max: 4, bookMult: 2, items: ['mace'], conflicts: ['density', 'smite', 'bane_of_arthropods'] },
-        { id: 'wind_burst', tr: 'Rüzgar Patlaması', en: 'Wind Burst', max: 3, bookMult: 2, items: ['mace'], conflicts: [] },
-        { id: 'efficiency', tr: 'Verimlilik', en: 'Efficiency', max: 5, bookMult: 1, items: ['pickaxe', 'axe', 'shovel', 'hoe', 'shears'], conflicts: [] },
-        { id: 'fortune', tr: 'Servet', en: 'Fortune', max: 3, bookMult: 2, items: ['pickaxe', 'axe', 'shovel', 'hoe'], conflicts: ['silk_touch'] },
-        { id: 'silk_touch', tr: 'İpeksi Dokunuş', en: 'Silk Touch', max: 1, bookMult: 4, items: ['pickaxe', 'axe', 'shovel', 'hoe'], conflicts: ['fortune'] },
-        { id: 'protection', tr: 'Koruma', en: 'Protection', max: 4, bookMult: 1, items: ['helmet', 'chestplate', 'leggings', 'boots', 'turtle_helmet'], conflicts: ['fire_protection', 'blast_protection', 'projectile_protection'] },
-        { id: 'fire_protection', tr: 'Ateş Koruması', en: 'Fire Protection', max: 4, bookMult: 1, items: ['helmet', 'chestplate', 'leggings', 'boots', 'turtle_helmet'], conflicts: ['protection', 'blast_protection', 'projectile_protection'] },
-        { id: 'blast_protection', tr: 'Patlama Koruması', en: 'Blast Protection', max: 4, bookMult: 2, items: ['helmet', 'chestplate', 'leggings', 'boots', 'turtle_helmet'], conflicts: ['protection', 'fire_protection', 'projectile_protection'] },
-        { id: 'projectile_protection', tr: 'Fırlatma Koruması', en: 'Projectile Protection', max: 4, bookMult: 1, items: ['helmet', 'chestplate', 'leggings', 'boots', 'turtle_helmet'], conflicts: ['protection', 'fire_protection', 'blast_protection'] },
-        { id: 'feather_falling', tr: 'Tüy Düşüşü', en: 'Feather Falling', max: 4, bookMult: 1, items: ['boots'], conflicts: [] },
-        { id: 'depth_strider', tr: 'Derinlik Koşucusu', en: 'Depth Strider', max: 3, bookMult: 2, items: ['boots'], conflicts: ['frost_walker'] },
-        { id: 'frost_walker', tr: 'Kırağı Yürüyücü', en: 'Frost Walker', max: 2, bookMult: 2, items: ['boots'], conflicts: ['depth_strider'] },
-        { id: 'soul_speed', tr: 'Ruh Hızı', en: 'Soul Speed', max: 3, bookMult: 4, items: ['boots'], conflicts: [] },
-        { id: 'respiration', tr: 'Solungaç', en: 'Respiration', max: 3, bookMult: 2, items: ['helmet', 'turtle_helmet'], conflicts: [] },
-        { id: 'aqua_affinity', tr: 'Su Adaptasyonu', en: 'Aqua Affinity', max: 1, bookMult: 2, items: ['helmet', 'turtle_helmet'], conflicts: [] },
-        { id: 'swift_sneak', tr: 'Çevik Eğilme', en: 'Swift Sneak', max: 3, bookMult: 4, items: ['leggings'], conflicts: [] },
-        { id: 'thorns', tr: 'Dikenler', en: 'Thorns', max: 3, bookMult: 4, items: ['helmet', 'chestplate', 'leggings', 'boots', 'turtle_helmet'], conflicts: [] },
-        { id: 'power', tr: 'Güç', en: 'Power', max: 5, bookMult: 1, items: ['bow'], conflicts: [] },
-        { id: 'punch', tr: 'Yumruk', en: 'Punch', max: 2, bookMult: 2, items: ['bow'], conflicts: [] },
-        { id: 'flame', tr: 'Alev', en: 'Flame', max: 1, bookMult: 2, items: ['bow'], conflicts: [] },
-        { id: 'infinity', tr: 'Sonsuzluk', en: 'Infinity', max: 1, bookMult: 4, items: ['bow'], conflicts: ['mending'] },
-        { id: 'quick_charge', tr: 'Hızlı Şarj', en: 'Quick Charge', max: 3, bookMult: 1, items: ['crossbow'], conflicts: [] },
-        { id: 'multishot', tr: 'Çoklu Atış', en: 'Multishot', max: 1, bookMult: 2, items: ['crossbow'], conflicts: ['piercing'] },
-        { id: 'piercing', tr: 'Delme', en: 'Piercing', max: 4, bookMult: 1, items: ['crossbow'], conflicts: ['multishot'] },
-        { id: 'impaling', tr: 'Şişleme', en: 'Impaling', max: 5, bookMult: 2, items: ['trident'], conflicts: [] },
-        { id: 'loyalty', tr: 'Sadakat', en: 'Loyalty', max: 3, bookMult: 1, items: ['trident'], conflicts: ['riptide'] },
-        { id: 'channeling', tr: 'Yıldırım Yönlendirmesi', en: 'Channeling', max: 1, bookMult: 4, items: ['trident'], conflicts: ['riptide'] },
-        { id: 'riptide', tr: 'Girdap', en: 'Riptide', max: 3, bookMult: 2, items: ['trident'], conflicts: ['loyalty', 'channeling'] },
-        { id: 'luck_of_the_sea', tr: 'Deniz Şansı', en: 'Luck of the Sea', max: 3, bookMult: 2, items: ['fishing_rod'], conflicts: [] },
-        { id: 'lure', tr: 'Ayartma', en: 'Lure', max: 3, bookMult: 2, items: ['fishing_rod'], conflicts: [] },
-        { id: 'unbreaking', tr: 'Kırılmazlık', en: 'Unbreaking', max: 3, bookMult: 1, items: ['sword', 'pickaxe', 'axe', 'shovel', 'hoe', 'mace', 'helmet', 'chestplate', 'leggings', 'boots', 'turtle_helmet', 'bow', 'crossbow', 'trident', 'elytra', 'shield', 'fishing_rod', 'shears', 'flint_and_steel', 'brush'], conflicts: [] },
-        { id: 'mending', tr: 'Tamir', en: 'Mending', max: 1, bookMult: 2, items: ['sword', 'pickaxe', 'axe', 'shovel', 'hoe', 'mace', 'helmet', 'chestplate', 'leggings', 'boots', 'turtle_helmet', 'bow', 'crossbow', 'trident', 'elytra', 'shield', 'fishing_rod', 'shears', 'flint_and_steel', 'brush'], conflicts: ['infinity'] }
+        { id: 'sharpness', tr: 'Keskinlik', en: 'Sharpness', max: 5, bookMult: 1, treasure: false, items: ['sword', 'axe'], conflicts: ['smite', 'bane_of_arthropods'] },
+        { id: 'smite', tr: 'Darbe', en: 'Smite', max: 5, bookMult: 1, treasure: false, items: ['sword', 'axe', 'mace'], conflicts: ['sharpness', 'bane_of_arthropods', 'density', 'breach'] },
+        { id: 'bane_of_arthropods', tr: 'Eklembacaklıların Kıyameti', en: 'Bane of Arthropods', max: 5, bookMult: 1, treasure: false, items: ['sword', 'axe', 'mace'], conflicts: ['sharpness', 'smite', 'density', 'breach'] },
+        { id: 'looting', tr: 'Ganimet', en: 'Looting', max: 3, bookMult: 2, treasure: false, items: ['sword'], conflicts: [] },
+        { id: 'sweeping_edge', tr: 'Süpürücü Kenar', en: 'Sweeping Edge', max: 3, bookMult: 2, treasure: false, items: ['sword'], conflicts: [] },
+        { id: 'fire_aspect', tr: 'Alevden Çehre', en: 'Fire Aspect', max: 2, bookMult: 2, treasure: false, items: ['sword', 'mace'], conflicts: [] },
+        { id: 'knockback', tr: 'Savurma', en: 'Knockback', max: 2, bookMult: 1, treasure: false, items: ['sword'], conflicts: [] },
+        { id: 'density', tr: 'Yoğunluk', en: 'Density', max: 5, bookMult: 1, treasure: false, items: ['mace'], conflicts: ['breach', 'smite', 'bane_of_arthropods'] },
+        { id: 'breach', tr: 'Gedik', en: 'Breach', max: 4, bookMult: 2, treasure: false, items: ['mace'], conflicts: ['density', 'smite', 'bane_of_arthropods'] },
+        { id: 'wind_burst', tr: 'Rüzgar Patlaması', en: 'Wind Burst', max: 3, bookMult: 2, treasure: true, items: ['mace'], conflicts: [] },
+        { id: 'efficiency', tr: 'Verimlilik', en: 'Efficiency', max: 5, bookMult: 1, treasure: false, items: ['pickaxe', 'axe', 'shovel', 'hoe', 'shears'], conflicts: [] },
+        { id: 'fortune', tr: 'Servet', en: 'Fortune', max: 3, bookMult: 2, treasure: false, items: ['pickaxe', 'axe', 'shovel', 'hoe'], conflicts: ['silk_touch'] },
+        { id: 'silk_touch', tr: 'İpeksi Dokunuş', en: 'Silk Touch', max: 1, bookMult: 4, treasure: false, items: ['pickaxe', 'axe', 'shovel', 'hoe'], conflicts: ['fortune'] },
+        { id: 'protection', tr: 'Koruma', en: 'Protection', max: 4, bookMult: 1, treasure: false, items: ['helmet', 'chestplate', 'leggings', 'boots', 'turtle_helmet'], conflicts: ['fire_protection', 'blast_protection', 'projectile_protection'] },
+        { id: 'fire_protection', tr: 'Ateş Koruması', en: 'Fire Protection', max: 4, bookMult: 1, treasure: false, items: ['helmet', 'chestplate', 'leggings', 'boots', 'turtle_helmet'], conflicts: ['protection', 'blast_protection', 'projectile_protection'] },
+        { id: 'blast_protection', tr: 'Patlama Koruması', en: 'Blast Protection', max: 4, bookMult: 2, treasure: false, items: ['helmet', 'chestplate', 'leggings', 'boots', 'turtle_helmet'], conflicts: ['protection', 'fire_protection', 'projectile_protection'] },
+        { id: 'projectile_protection', tr: 'Fırlatma Koruması', en: 'Projectile Protection', max: 4, bookMult: 1, treasure: false, items: ['helmet', 'chestplate', 'leggings', 'boots', 'turtle_helmet'], conflicts: ['protection', 'fire_protection', 'blast_protection'] },
+        { id: 'feather_falling', tr: 'Tüy Düşüşü', en: 'Feather Falling', max: 4, bookMult: 1, treasure: false, items: ['boots'], conflicts: [] },
+        { id: 'depth_strider', tr: 'Derinlik Koşucusu', en: 'Depth Strider', max: 3, bookMult: 2, treasure: false, items: ['boots'], conflicts: ['frost_walker'] },
+        { id: 'frost_walker', tr: 'Kırağı Yürüyücü', en: 'Frost Walker', max: 2, bookMult: 2, treasure: true, items: ['boots'], conflicts: ['depth_strider'] },
+        { id: 'soul_speed', tr: 'Ruh Hızı', en: 'Soul Speed', max: 3, bookMult: 4, treasure: true, items: ['boots'], conflicts: [] },
+        { id: 'respiration', tr: 'Solungaç', en: 'Respiration', max: 3, bookMult: 2, treasure: false, items: ['helmet', 'turtle_helmet'], conflicts: [] },
+        { id: 'aqua_affinity', tr: 'Su Adaptasyonu', en: 'Aqua Affinity', max: 1, bookMult: 2, treasure: false, items: ['helmet', 'turtle_helmet'], conflicts: [] },
+        { id: 'swift_sneak', tr: 'Çevik Eğilme', en: 'Swift Sneak', max: 3, bookMult: 4, treasure: true, items: ['leggings'], conflicts: [] },
+        { id: 'thorns', tr: 'Dikenler', en: 'Thorns', max: 3, bookMult: 4, treasure: false, items: ['helmet', 'chestplate', 'leggings', 'boots', 'turtle_helmet'], conflicts: [] },
+        { id: 'power', tr: 'Güç', en: 'Power', max: 5, bookMult: 1, treasure: false, items: ['bow'], conflicts: [] },
+        { id: 'punch', tr: 'Yumruk', en: 'Punch', max: 2, bookMult: 2, treasure: false, items: ['bow'], conflicts: [] },
+        { id: 'flame', tr: 'Alev', en: 'Flame', max: 1, bookMult: 2, treasure: false, items: ['bow'], conflicts: [] },
+        { id: 'infinity', tr: 'Sonsuzluk', en: 'Infinity', max: 1, bookMult: 4, treasure: false, items: ['bow'], conflicts: ['mending'] },
+        { id: 'quick_charge', tr: 'Hızlı Şarj', en: 'Quick Charge', max: 3, bookMult: 1, treasure: false, items: ['crossbow'], conflicts: [] },
+        { id: 'multishot', tr: 'Çoklu Atış', en: 'Multishot', max: 1, bookMult: 2, treasure: false, items: ['crossbow'], conflicts: ['piercing'] },
+        { id: 'piercing', tr: 'Delme', en: 'Piercing', max: 4, bookMult: 1, treasure: false, items: ['crossbow'], conflicts: ['multishot'] },
+        { id: 'impaling', tr: 'Şişleme', en: 'Impaling', max: 5, bookMult: 2, treasure: false, items: ['trident'], conflicts: [] },
+        { id: 'loyalty', tr: 'Sadakat', en: 'Loyalty', max: 3, bookMult: 1, treasure: false, items: ['trident'], conflicts: ['riptide'] },
+        { id: 'channeling', tr: 'Yıldırım Yönlendirmesi', en: 'Channeling', max: 1, bookMult: 4, treasure: false, items: ['trident'], conflicts: ['riptide'] },
+        { id: 'riptide', tr: 'Girdap', en: 'Riptide', max: 3, bookMult: 2, treasure: false, items: ['trident'], conflicts: ['loyalty', 'channeling'] },
+        { id: 'luck_of_the_sea', tr: 'Deniz Şansı', en: 'Luck of the Sea', max: 3, bookMult: 2, treasure: false, items: ['fishing_rod'], conflicts: [] },
+        { id: 'lure', tr: 'Ayartma', en: 'Lure', max: 3, bookMult: 2, treasure: false, items: ['fishing_rod'], conflicts: [] },
+        { id: 'unbreaking', tr: 'Kırılmazlık', en: 'Unbreaking', max: 3, bookMult: 1, treasure: false, items: ['sword', 'pickaxe', 'axe', 'shovel', 'hoe', 'mace', 'helmet', 'chestplate', 'leggings', 'boots', 'turtle_helmet', 'bow', 'crossbow', 'trident', 'elytra', 'shield', 'fishing_rod', 'shears', 'flint_and_steel', 'brush'], conflicts: [] },
+        { id: 'mending', tr: 'Tamir', en: 'Mending', max: 1, bookMult: 2, treasure: true, items: ['sword', 'pickaxe', 'axe', 'shovel', 'hoe', 'mace', 'helmet', 'chestplate', 'leggings', 'boots', 'turtle_helmet', 'bow', 'crossbow', 'trident', 'elytra', 'shield', 'fishing_rod', 'shears', 'flint_and_steel', 'brush'], conflicts: ['infinity'] }
       ];
 
       const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
+      let enchWizardStep = 1; // 1: Station, 2: Material, 3: Item, 4: Enchants, 5: Result
+      let enchMaxReachedStep = 1;
+      let enchStation = 'anvil'; // 'anvil' | 'table'
       let enchMaterialTier = 'netherite';
-      let enchSelectedItemId = 'boots';
-      let enchSelectedMap = { protection: 4, feather_falling: 4, depth_strider: 3, soul_speed: 3, thorns: 3, unbreaking: 3, mending: 1 };
+      let enchSelectedItemId = 'sword';
+      let enchSelectedMap = {};
       let enchOptimizeMode = 'levels'; // 'levels' | 'peak'
       let enchItemPriorWork = 0;
+      let enchBookshelves = 15; // 0..15 (for Enchanting Table mode)
       let enchCompletedSteps = new Set();
+
+      function getEnchMaterialObj(id = enchMaterialTier) {
+        return ENCH_MATERIALS.find(m => m.id === id) || ENCH_MATERIALS[0];
+      }
 
       function getEnchItemObj(id = enchSelectedItemId) {
         return ENCH_ITEMS.find(x => x.id === id) || ENCH_ITEMS[0];
       }
 
-      function getEnchItemTex(itemObj) {
+      function getEnchItemTex(itemObj, matId = enchMaterialTier) {
         if (!itemObj) return 'netherite_sword';
-        if (itemObj.tiered) return enchMaterialTier === 'diamond' ? itemObj.texDia : itemObj.texNeth;
-        return itemObj.tex;
+        if (!itemObj.tiered) return itemObj.tex || 'mace';
+        if (matId === 'wood_leather') {
+          return itemObj.kind === 'armor' ? `leather_${itemObj.id}` : `wooden_${itemObj.id}`;
+        }
+        const texPrefixMap = {
+          netherite: 'netherite',
+          diamond: 'diamond',
+          iron: 'iron',
+          gold: 'golden',
+          stone: 'stone',
+          chainmail: 'chainmail'
+        };
+        const pfx = texPrefixMap[matId] || 'netherite';
+        return `${pfx}_${itemObj.id}`;
       }
 
-      function getEnchItemDisplayName(itemObj) {
+      function getEnchItemDisplayName(itemObj, matId = enchMaterialTier) {
         if (!itemObj) return '';
         if (!itemObj.tiered) return itemObj.name;
-        return `${enchMaterialTier === 'diamond' ? 'Elmas' : 'Netherite'} ${itemObj.name}`;
+        if (matId === 'wood_leather') {
+          return `${itemObj.kind === 'armor' ? 'Deri' : 'Tahta'} ${itemObj.name}`;
+        }
+        const mat = getEnchMaterialObj(matId);
+        return `${mat.prefix || mat.name} ${itemObj.name}`;
+      }
+
+      function getItemEnchantability(itemObj, matId = enchMaterialTier) {
+        if (!itemObj) return 10;
+        if (!itemObj.tiered) return itemObj.enchScore || 1;
+        const mat = getEnchMaterialObj(matId);
+        return itemObj.kind === 'armor' ? mat.enchArmor : mat.enchTool;
       }
 
       function mcLevelsToXp(lvl) {
@@ -18404,8 +18627,7 @@
         return a.totalXp < b.totalXp;
       }
 
-      function solveOptimalAnvilOrder(itemObj, selectedEntries, priorWork, mode) {
-        // Leaves: index 0 = item, indices 1..k = enchanted books
+      function solveOptimalAnvilOrder(itemObj, selectedEntries, priorWork, mode, startingEnchNames = []) {
         const leaves = [{
           isItem: true,
           label: getEnchItemDisplayName(itemObj),
@@ -18413,7 +18635,7 @@
           tex: getEnchItemTex(itemObj),
           w: priorWork,
           value: 0,
-          enchNames: []
+          enchNames: startingEnchNames.slice()
         }];
         selectedEntries.forEach(ent => {
           const nm = `${ent.ench.tr}${ent.ench.max > 1 ? ' ' + ROMAN[ent.lvl] : ''}`;
@@ -18430,7 +18652,6 @@
 
         const n = leaves.length;
         const fullMask = (1 << n) - 1;
-        // dp[mask] = Map<w, state>
         const dp = new Array(fullMask + 1);
 
         for (let i = 0; i < n; i++) {
@@ -18449,19 +18670,19 @@
             right: null,
             stepCost: 0,
             stepXp: 0,
+            penA: 0,
+            penB: 0,
             enchNames: leaves[i].enchNames.slice()
           });
           dp[m] = mp;
         }
 
         for (let mask = 1; mask <= fullMask; mask++) {
-          if ((mask & (mask - 1)) === 0) continue; // single bit already set
+          if ((mask & (mask - 1)) === 0) continue;
           const bestByW = new Map();
 
-          // Enumerate all non-empty proper subsets subA of mask, subB = mask ^ subA
           for (let subA = (mask - 1) & mask; subA > 0; subA = (subA - 1) & mask) {
             const subB = mask ^ subA;
-            // Right slot (subB) can NEVER contain the target item (bit 0)
             if ((subB & 1) !== 0) continue;
 
             const mapA = dp[subA];
@@ -18510,11 +18731,9 @@
           }
         }
 
-        // Extract post-order steps (books first, item combinations as soon as ready)
         const steps = [];
         function collectSteps(node) {
           if (!node || !node.left || !node.right) return;
-          // Visit book-only branches before item branches for natural reading order
           if (node.left.isItem && !node.right.isItem) {
             collectSteps(node.right);
             collectSteps(node.left);
@@ -18526,7 +18745,6 @@
         }
         collectSteps(bestFinal);
 
-        // Compute Naive Sequential Baseline (putting books one-by-one directly onto the item)
         let naiveW = priorWork;
         let naiveTotalLevels = 0;
         let naiveMaxStep = 0;
@@ -18547,23 +18765,160 @@
         };
       }
 
-      window.setEnchMaterialTier = function(tier) {
-        enchMaterialTier = tier === 'diamond' ? 'diamond' : 'netherite';
-        const bN = document.getElementById('enchMatNetherite');
-        const bD = document.getElementById('enchMatDiamond');
-        if (bN) bN.className = enchMaterialTier === 'netherite' ? 'px-2.5 py-1.5 rounded-lg bg-violet-500 text-white font-extrabold transition flex items-center gap-1.5' : 'px-2.5 py-1.5 rounded-lg text-gray-400 hover:text-white transition flex items-center gap-1.5';
-        if (bD) bD.className = enchMaterialTier === 'diamond' ? 'px-2.5 py-1.5 rounded-lg bg-cyan-400 text-black font-extrabold transition flex items-center gap-1.5' : 'px-2.5 py-1.5 rounded-lg text-gray-400 hover:text-white transition flex items-center gap-1.5';
+      function computeEnchantPlan(itemObj, selectedEntries) {
+        if (!selectedEntries || selectedEntries.length === 0) return null;
+
+        if (enchStation === 'anvil') {
+          const solved = solveOptimalAnvilOrder(itemObj, selectedEntries, enchItemPriorWork, enchOptimizeMode, []);
+          return {
+            station: 'anvil',
+            tableStep: null,
+            anvilSteps: solved.steps,
+            totalLevels: solved.best ? solved.best.totalLevels : 0,
+            totalXp: solved.best ? solved.best.totalXp : 0,
+            maxStep: solved.best ? solved.best.maxStep : 0,
+            totalOps: solved.steps.length,
+            naive: solved.naive,
+            lapisCost: 0,
+            requiredTableLevel: 0,
+            tableDisabledReason: ''
+          };
+        }
+
+        // BÜYÜ MASASI MODU: Kitaplık + Lapis + Materyal Büyülenebilirliği + Kalan Büyüler için Örs
+        const maxTableLv = enchBookshelves === 0 ? 8 : Math.min(30, Math.max(8, enchBookshelves * 2));
+        const lapisCost = maxTableLv >= 21 ? 3 : (maxTableLv >= 9 ? 2 : 1);
+        const spentTableLv = lapisCost;
+        const canUseTableDirectly = itemObj.tableAllowed !== false;
+
+        if (!canUseTableDirectly) {
+          const solved = solveOptimalAnvilOrder(itemObj, selectedEntries, 0, enchOptimizeMode, []);
+          return {
+            station: 'table',
+            tableStep: null,
+            anvilSteps: solved.steps,
+            totalLevels: solved.best ? solved.best.totalLevels : 0,
+            totalXp: solved.best ? solved.best.totalXp : 0,
+            maxStep: solved.best ? solved.best.maxStep : 0,
+            totalOps: solved.steps.length,
+            naive: solved.naive,
+            lapisCost: 0,
+            requiredTableLevel: maxTableLv,
+            tableDisabledReason: `${getEnchItemDisplayName(itemObj)} hayatta kalma modunda doğrudan Büyü Masasına konulamaz. Büyüleri önce kitaba basıp aşağıdaki en ucuz örs sırasıyla birleştirebilirsiniz.`
+          };
+        }
+
+        const tableEligible = selectedEntries.filter(ent => !ent.ench.treasure);
+        const treasureOnly = selectedEntries.filter(ent => ent.ench.treasure);
+        const maxTableRolls = enchBookshelves >= 12 ? 2 : 1;
+
+        const eligibleSorted = tableEligible.slice().sort((a, b) => (b.ench.bookMult * b.lvl) - (a.ench.bookMult * a.lvl));
+        const tableEnchs = eligibleSorted.slice(0, Math.min(maxTableRolls, eligibleSorted.length));
+        const remainingForAnvil = [...eligibleSorted.slice(tableEnchs.length), ...treasureOnly];
+
+        const tableEnchNames = tableEnchs.map(ent => `${ent.ench.tr}${ent.ench.max > 1 ? ' ' + ROMAN[ent.lvl] : ''}`);
+        const tableXp = mcLevelsToXp(maxTableLv) - mcLevelsToXp(Math.max(0, maxTableLv - spentTableLv));
+
+        const tableStep = tableEnchs.length > 0 ? {
+          requiredLevel: maxTableLv,
+          spentLevels: spentTableLv,
+          stepXp: tableXp,
+          lapisCost,
+          bookshelves: enchBookshelves,
+          enchNames: tableEnchNames
+        } : null;
+
+        const fullNaive = solveOptimalAnvilOrder(itemObj, selectedEntries, 0, enchOptimizeMode, []).naive;
+
+        if (remainingForAnvil.length === 0) {
+          return {
+            station: 'table',
+            tableStep,
+            anvilSteps: [],
+            totalLevels: tableStep ? tableStep.spentLevels : 0,
+            totalXp: tableStep ? tableStep.stepXp : 0,
+            maxStep: tableStep ? tableStep.spentLevels : 0,
+            totalOps: tableStep ? 1 : 0,
+            naive: fullNaive,
+            lapisCost: tableStep ? tableStep.lapisCost : 0,
+            requiredTableLevel: tableStep ? tableStep.requiredLevel : maxTableLv,
+            tableDisabledReason: ''
+          };
+        }
+
+        const anvilSolved = solveOptimalAnvilOrder(itemObj, remainingForAnvil, 0, enchOptimizeMode, tableEnchNames);
+        const aTotalLv = anvilSolved.best ? anvilSolved.best.totalLevels : 0;
+        const aTotalXp = anvilSolved.best ? anvilSolved.best.totalXp : 0;
+        const aMaxStep = anvilSolved.best ? anvilSolved.best.maxStep : 0;
+
+        return {
+          station: 'table',
+          tableStep,
+          anvilSteps: anvilSolved.steps,
+          totalLevels: (tableStep ? tableStep.spentLevels : 0) + aTotalLv,
+          totalXp: (tableStep ? tableStep.stepXp : 0) + aTotalXp,
+          maxStep: Math.max(tableStep ? tableStep.spentLevels : 0, aMaxStep),
+          totalOps: (tableStep ? 1 : 0) + anvilSolved.steps.length,
+          naive: fullNaive,
+          lapisCost: tableStep ? tableStep.lapisCost : 0,
+          requiredTableLevel: tableStep ? tableStep.requiredLevel : maxTableLv,
+          tableDisabledReason: tableEnchs.length === 0
+            ? 'Seçtiğiniz tüm büyüler yalnızca hazine / kitap yoluyla elde edilir (Büyü Masasından çıkmaz). Aşağıdaki en ucuz örs sırasıyla basabilirsiniz.'
+            : ''
+        };
+      }
+
+      function getSelectedCompatibleEntries() {
+        const itemObj = getEnchItemObj();
+        const compatibleIds = new Set(ENCH_DATA.filter(e => e.items.includes(itemObj.id)).map(e => e.id));
+        return Object.keys(enchSelectedMap)
+          .filter(id => compatibleIds.has(id) && enchSelectedMap[id] > 0)
+          .map(id => ({ ench: ENCH_DATA.find(e => e.id === id), lvl: enchSelectedMap[id] }))
+          .filter(x => x.ench);
+      }
+
+      // --- WIZARD ADIM GEÇİŞLERİ ---
+      window.goEnchStep = function(stepNum) {
+        const target = Math.max(1, Math.min(5, parseInt(stepNum, 10) || 1));
+        if (target === 5 && getSelectedCompatibleEntries().length === 0) {
+          if (typeof showToast === 'function') showToast('Lütfen önce en az 1 büyü seçin!');
+          return;
+        }
+        enchWizardStep = target;
+        if (target > enchMaxReachedStep) enchMaxReachedStep = target;
         renderEnchantCalculatorAll();
+        const sec = document.getElementById('toolsHubViewSection');
+        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+
+      window.selectEnchStation = function(station) {
+        enchStation = station === 'table' ? 'table' : 'anvil';
+        enchCompletedSteps.clear();
+        enchMaxReachedStep = Math.max(enchMaxReachedStep, 2);
+        window.goEnchStep(2);
+      };
+
+      window.selectEnchMaterial = function(matId) {
+        const mat = getEnchMaterialObj(matId);
+        enchMaterialTier = mat.id;
+        if (!mat.items.includes(enchSelectedItemId)) {
+          enchSelectedItemId = mat.items[0];
+          enchSelectedMap = {};
+        }
+        enchCompletedSteps.clear();
+        enchMaxReachedStep = Math.max(enchMaxReachedStep, 3);
+        window.goEnchStep(3);
       };
 
       window.selectEnchItem = function(itemId) {
-        if (enchSelectedItemId === itemId) return;
+        const changed = enchSelectedItemId !== itemId;
         enchSelectedItemId = itemId;
-        const itemObj = getEnchItemObj(itemId);
-        // Auto-apply recommended set when switching item so user gets instant helpful plan
-        enchSelectedMap = Object.assign({}, itemObj.best || {});
+        if (changed) {
+          enchSelectedMap = {};
+        }
         enchCompletedSteps.clear();
-        renderEnchantCalculatorAll();
+        enchMaxReachedStep = Math.max(enchMaxReachedStep, 4);
+        window.goEnchStep(4);
       };
 
       window.toggleEnchantLevel = function(enchId, lvl) {
@@ -18577,221 +18932,602 @@
           enchSelectedMap[enchId] = lvl;
         }
         enchCompletedSteps.clear();
-        renderEnchOptionsList();
-        renderEnchCalculationResult();
+        renderEnchStep4();
+        renderEnchWizardStepper();
       };
 
       window.applyBestEnchantPreset = function() {
         const itemObj = getEnchItemObj();
         enchSelectedMap = Object.assign({}, itemObj.best || {});
         enchCompletedSteps.clear();
-        renderEnchOptionsList();
-        renderEnchCalculationResult();
+        renderEnchStep4();
+        renderEnchWizardStepper();
+      };
+
+      window.applyBudgetEnchantPreset = function() {
+        const itemObj = getEnchItemObj();
+        enchSelectedMap = Object.assign({}, itemObj.budget || itemObj.best || {});
+        enchCompletedSteps.clear();
+        renderEnchStep4();
+        renderEnchWizardStepper();
       };
 
       window.clearSelectedEnchants = function() {
         enchSelectedMap = {};
         enchCompletedSteps.clear();
-        renderEnchOptionsList();
-        renderEnchCalculationResult();
+        renderEnchStep4();
+        renderEnchWizardStepper();
       };
 
       window.setEnchOptimizeMode = function(mode) {
         enchOptimizeMode = mode === 'peak' ? 'peak' : 'levels';
-        const bT = document.getElementById('enchModeTotalBtn');
-        const bP = document.getElementById('enchModePeakBtn');
-        if (bT) bT.className = enchOptimizeMode === 'levels' ? 'py-1.5 px-2 rounded-lg bg-violet-500 text-white font-extrabold transition truncate' : 'py-1.5 px-2 rounded-lg text-gray-400 hover:text-white transition truncate';
-        if (bP) bP.className = enchOptimizeMode === 'peak' ? 'py-1.5 px-2 rounded-lg bg-violet-500 text-white font-extrabold transition truncate' : 'py-1.5 px-2 rounded-lg text-gray-400 hover:text-white transition truncate';
         enchCompletedSteps.clear();
-        renderEnchCalculationResult();
+        renderEnchStep4();
+        if (enchWizardStep === 5) renderEnchStep5();
       };
 
       window.setEnchItemPriorWork = function(val) {
         enchItemPriorWork = Math.max(0, Math.min(3, parseInt(val, 10) || 0));
         enchCompletedSteps.clear();
-        renderEnchCalculationResult();
+        renderEnchStep4();
+        if (enchWizardStep === 5) renderEnchStep5();
+      };
+
+      window.setEnchBookshelves = function(val) {
+        enchBookshelves = Math.max(0, Math.min(15, parseInt(val, 10) || 0));
+        enchCompletedSteps.clear();
+        renderEnchStep4();
+        if (enchWizardStep === 5) renderEnchStep5();
       };
 
       window.toggleEnchStepDone = function(stepIdx) {
         if (enchCompletedSteps.has(stepIdx)) enchCompletedSteps.delete(stepIdx);
         else enchCompletedSteps.add(stepIdx);
-        renderEnchCalculationResult();
+        renderEnchStep5();
       };
 
-      function renderEnchItemGrid() {
-        const grid = document.getElementById('enchItemGrid');
+      window.resetEnchWizard = function() {
+        enchWizardStep = 1;
+        enchMaxReachedStep = 1;
+        enchSelectedMap = {};
+        enchCompletedSteps.clear();
+        renderEnchantCalculatorAll();
+      };
+
+      // --- ADIM ÇUBUĞU ÇİZİMİ ---
+      function renderEnchWizardStepper() {
+        const el = document.getElementById('enchWizardStepper');
+        if (!el) return;
+        const mat = getEnchMaterialObj();
+        const itemObj = getEnchItemObj();
+        const selCount = getSelectedCompatibleEntries().length;
+
+        const stepsMeta = [
+          { num: 1, title: 'İstasyon', sub: enchMaxReachedStep >= 2 ? (enchStation === 'table' ? 'Büyü Masası' : 'Örs') : 'Örs / Masa', tex: enchStation === 'table' ? 'enchanting_table' : 'anvil' },
+          { num: 2, title: 'Materyal', sub: enchMaxReachedStep >= 3 ? mat.name : 'Elmas, Demir...', tex: mat.iconTex },
+          { num: 3, title: 'Eşya', sub: enchMaxReachedStep >= 4 ? itemObj.name : 'Eşya Seç', tex: getEnchItemTex(itemObj) },
+          { num: 4, title: 'Büyüler', sub: selCount > 0 ? `${selCount} Büyü Seçili` : 'Seviye Seç', tex: 'enchanted_book' },
+          { num: 5, title: 'Sonuç', sub: 'Büyülü Çıktı', tex: 'experience_bottle' }
+        ];
+
+        el.innerHTML = `
+          <div class="grid grid-cols-5 gap-1.5 sm:gap-2">
+            ${stepsMeta.map(s => {
+              const isActive = enchWizardStep === s.num;
+              const isDone = enchWizardStep > s.num;
+              const canClick = s.num <= enchMaxReachedStep || (s.num === 5 && selCount > 0);
+              return `
+                <button type="button" ${canClick ? `onclick="goEnchStep(${s.num})"` : 'disabled'} class="flex items-center gap-2 p-2 sm:px-3 sm:py-2 rounded-xl border text-left transition min-w-0 ${
+                  isActive
+                    ? 'bg-violet-500/20 border-violet-400 text-white shadow-[0_0_16px_rgba(139,92,246,0.28)]'
+                    : (isDone
+                      ? 'bg-emerald-500/10 border-modrinth/45 text-gray-100 hover:border-modrinth cursor-pointer'
+                      : (canClick ? 'bg-modrinth-dark border-modrinth-border text-gray-300 hover:border-white/30 cursor-pointer' : 'bg-modrinth-dark/45 border-white/5 text-gray-500 opacity-60 cursor-not-allowed'))
+                }">
+                  <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                    isActive ? 'bg-violet-500 text-white' : (isDone ? 'bg-modrinth/20 border border-modrinth/50' : 'bg-black/40 border border-white/10')
+                  }">
+                    ${isDone || isActive ? buildMcItemImgHtml(s.tex, s.title, 'w-5 h-5') : `<span class="text-[11px] font-black">${s.num}</span>`}
+                  </div>
+                  <div class="min-w-0 hidden sm:block">
+                    <div class="text-[11px] font-black truncate ${isActive ? 'text-white' : (isDone ? 'text-modrinth' : 'text-gray-300')}">${s.num}. ${s.title}</div>
+                    <div class="text-[10px] text-gray-400 truncate">${s.sub}</div>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      // --- ADIM 2: MATERYAL KARTLARI ---
+      function renderEnchStep2() {
+        const pill = document.getElementById('enchStep2StationPill');
+        const grid = document.getElementById('enchMaterialGrid');
+        if (pill) {
+          pill.innerHTML = enchStation === 'table'
+            ? `${buildMcItemImgHtml('enchanting_table', 'Büyü Masası', 'w-4 h-4')}<span>Büyü Masası Modu</span>`
+            : `${buildMcItemImgHtml('anvil', 'Örs', 'w-4 h-4')}<span>Örs Modu</span>`;
+        }
         if (!grid) return;
-        grid.innerHTML = ENCH_ITEMS.map(it => {
-          const active = it.id === enchSelectedItemId;
-          const tex = getEnchItemTex(it);
-          const dispName = getEnchItemDisplayName(it);
+
+        grid.innerHTML = ENCH_MATERIALS.map(mat => {
+          const active = mat.id === enchMaterialTier && enchMaxReachedStep >= 3;
+          const extraMeta = enchStation === 'table'
+            ? `Büyü Şansı: ${mat.enchTool}${mat.enchArmor !== mat.enchTool ? ' / ' + mat.enchArmor : ''}`
+            : `${mat.items.length} Eşya Seçeneği`;
           return `
-            <button type="button" onclick="selectEnchItem('${it.id}')" title="${dispName}" class="mc-inv-slot ${active ? 'active' : ''} flex flex-col items-center justify-center p-2 rounded-xl text-center group">
-              <div class="w-9 h-9 flex items-center justify-center mb-1">
-                ${buildMcItemImgHtml(tex, dispName, 'w-8 h-8 group-hover:scale-110 transition-transform')}
+            <button type="button" onclick="selectEnchMaterial('${mat.id}')" class="mc-inv-slot ${active ? 'active' : ''} p-4 rounded-2xl text-left flex flex-col justify-between gap-3 group">
+              <div class="flex items-center justify-between gap-2">
+                <div class="w-12 h-12 rounded-xl bg-[#0b0e16] border border-white/15 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                  ${buildMcItemImgHtml(mat.iconTex, mat.name, 'w-9 h-9')}
+                </div>
+                <span class="text-[10px] font-black px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-violet-200">${mat.tag}</span>
               </div>
-              <span class="text-[10px] font-extrabold ${active ? 'text-violet-200' : 'text-gray-300 group-hover:text-white'} leading-tight line-clamp-1 w-full">${it.name}</span>
+              <div>
+                <div class="text-sm font-black text-white group-hover:text-violet-200 transition">${mat.name}</div>
+                <p class="text-[11px] text-gray-400 leading-snug mt-0.5">${mat.desc}</p>
+              </div>
+              <div class="text-[10px] font-extrabold text-modrinth pt-2 border-t border-white/5 flex items-center justify-between">
+                <span>${extraMeta}</span>
+                <span>Seç →</span>
+              </div>
             </button>
           `;
         }).join('');
       }
 
-      function renderEnchOptionsList() {
-        const listEl = document.getElementById('enchOptionsList');
-        const headEl = document.getElementById('enchStep2Heading');
-        const badgeEl = document.getElementById('enchSelectedItemBadge');
-        const subEl = document.getElementById('enchSelectedCountSub');
-        const activeImg = document.getElementById('enchActiveItemImg');
-        if (!listEl) return;
+      // --- ADIM 3: EŞYA KARTLARI ---
+      function renderEnchStep3() {
+        const mat = getEnchMaterialObj();
+        const bc = document.getElementById('enchStep3Breadcrumb');
+        const head = document.getElementById('enchStep3Heading');
+        const jumpBtn = document.getElementById('enchJumpSpecialBtn');
+        const grid = document.getElementById('enchItemGrid');
 
-        const itemObj = getEnchItemObj();
-        const dispName = getEnchItemDisplayName(itemObj);
-        const tex = getEnchItemTex(itemObj);
-        if (headEl) headEl.innerText = `${dispName} Büyüleri`;
-        if (badgeEl) badgeEl.innerText = dispName;
-        if (activeImg) {
-          activeImg.src = tex === 'shield' ? 'https://mc.nerothe.com/img/1.21.4/minecraft_shield.png' : `${MC_ITEM_CDN_1}${tex}.png`;
-          activeImg.alt = dispName;
-          activeImg.dataset.fallbacks = tex === 'shield'
-            ? 'https://minecraft.wiki/images/Shield_JE2_BE1.png'
-            : `${MC_ITEM_CDN_2}${tex}.png|${MC_NERO_CDN}${tex === 'crossbow_standby' ? 'crossbow' : tex}.png`;
-          activeImg.dataset.fbIdx = '0';
-          activeImg.onerror = function() { window.mcTexFallback(this); };
+        if (bc) {
+          bc.innerHTML = `${buildMcItemImgHtml(enchStation === 'table' ? 'enchanting_table' : 'anvil', 'İstasyon', 'w-4 h-4')}<span>${enchStation === 'table' ? 'Büyü Masası' : 'Örs'}</span><span class="text-gray-500">/</span>${buildMcItemImgHtml(mat.iconTex, mat.name, 'w-4 h-4')}<span>${mat.name}</span>`;
         }
+        if (head) {
+          head.innerText = mat.id === 'special'
+            ? 'Özel Eşyanızı Seçin'
+            : `${mat.name} Eşyanızı Seçin`;
+        }
+        if (jumpBtn) {
+          jumpBtn.classList.toggle('hidden', mat.id === 'special');
+        }
+        if (!grid) return;
 
-        const compatibleEnchs = ENCH_DATA.filter(e => e.items.includes(itemObj.id));
-        const selectedCount = Object.keys(enchSelectedMap).filter(k => compatibleEnchs.some(e => e.id === k)).length;
-        if (subEl) subEl.innerText = `${selectedCount} / ${compatibleEnchs.length} büyü seçili • Çakışan büyüler otomatik korunur`;
-
-        listEl.innerHTML = compatibleEnchs.map(ench => {
-          const curLvl = enchSelectedMap[ench.id] || 0;
-          const conflictNames = (ench.conflicts || [])
-            .filter(cId => enchSelectedMap[cId])
-            .map(cId => (ENCH_DATA.find(x => x.id === cId) || {}).tr)
-            .filter(Boolean);
-          const isConflicting = conflictNames.length > 0;
-
-          const lvlBtns = [];
-          for (let l = 1; l <= ench.max; l++) {
-            const on = curLvl === l;
-            lvlBtns.push(`
-              <button type="button" onclick="toggleEnchantLevel('${ench.id}', ${l})" class="min-w-[28px] h-7 px-1.5 rounded-lg text-[11px] font-black transition ${
-                on
-                  ? 'bg-violet-500 text-white shadow-[0_0_10px_rgba(139,92,246,0.5)]'
-                  : (isConflicting ? 'bg-white/[0.03] text-gray-500 hover:bg-amber-500/20 hover:text-amber-200 border border-white/5' : 'bg-[#090b0f] text-gray-300 hover:bg-violet-500/25 hover:text-white border border-white/10')
-              }">${ROMAN[l]}</button>
-            `);
-          }
-
+        const itemsForMat = mat.items.map(id => ENCH_ITEMS.find(x => x.id === id)).filter(Boolean);
+        grid.innerHTML = itemsForMat.map(it => {
+          const active = it.id === enchSelectedItemId && enchMaxReachedStep >= 4;
+          const tex = getEnchItemTex(it, mat.id);
+          const dispName = getEnchItemDisplayName(it, mat.id);
+          const enchCount = ENCH_DATA.filter(e => e.items.includes(it.id)).length;
           return `
-            <div class="p-2.5 rounded-2xl border transition flex flex-col justify-between gap-2 ${
-              curLvl > 0
-                ? 'bg-violet-500/12 border-violet-400/60 shadow-[0_0_16px_rgba(139,92,246,0.12)]'
-                : (isConflicting ? 'bg-modrinth-dark/45 border-modrinth-border/60 opacity-65 hover:opacity-100' : 'bg-modrinth-dark/90 border-modrinth-border hover:border-white/25')
-            }">
-              <div class="flex items-start gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-[#0c0e14] border ${curLvl > 0 ? 'border-violet-400/50' : 'border-white/10'} flex items-center justify-center shrink-0">
-                  ${buildMcItemImgHtml('enchanted_book', ench.tr, 'w-6 h-6', curLvl > 0 ? 'mc-enchant-glint' : '')}
-                </div>
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center justify-between gap-1">
-                    <span class="text-xs font-black ${curLvl > 0 ? 'text-white' : 'text-gray-200'} truncate">${ench.tr}</span>
-                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-white/5 text-gray-400 shrink-0">x${ench.bookMult}</span>
-                  </div>
-                  <div class="text-[10px] text-gray-400 truncate">${ench.en}${isConflicting ? ` • ${conflictNames.join(', ')} ile değişir` : ''}</div>
-                </div>
+            <button type="button" onclick="selectEnchItem('${it.id}')" class="mc-inv-slot ${active ? 'active' : ''} p-3.5 sm:p-4 rounded-2xl flex flex-col items-center text-center gap-2 group">
+              <div class="w-14 h-14 rounded-2xl bg-[#0b0e16] border border-white/10 flex items-center justify-center group-hover:scale-110 transition-transform shadow-inner">
+                ${buildMcItemImgHtml(tex, dispName, 'w-11 h-11')}
               </div>
-              <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-white/5">
-                <span class="text-[10px] font-bold ${curLvl > 0 ? 'text-violet-300' : 'text-gray-500'}">${curLvl > 0 ? `Maliyet: ${ench.bookMult * curLvl} Lv` : 'Seviye Seç'}</span>
-                <div class="flex items-center gap-1">${lvlBtns.join('')}</div>
+              <div class="min-w-0 w-full">
+                <div class="text-xs sm:text-sm font-black ${active ? 'text-violet-200' : 'text-white'} truncate">${dispName}</div>
+                <div class="text-[10px] font-bold text-gray-400 mt-0.5">${enchCount} Uyumlu Büyü</div>
               </div>
-            </div>
+            </button>
           `;
         }).join('');
       }
 
-      function renderEnchCalculationResult() {
-        const summaryEl = document.getElementById('enchResultSummaryBox');
-        const stepsEl = document.getElementById('enchStepsContainer');
-        const countBadge = document.getElementById('enchStepsCountBadge');
-        if (!summaryEl || !stepsEl) return;
-
+      // --- ADIM 4: BÜYÜ & SEVİYE SEÇİMİ ---
+      function renderEnchStep4() {
         const itemObj = getEnchItemObj();
+        const mat = getEnchMaterialObj();
         const dispName = getEnchItemDisplayName(itemObj);
         const itemTex = getEnchItemTex(itemObj);
-        const compatibleIds = new Set(ENCH_DATA.filter(e => e.items.includes(itemObj.id)).map(e => e.id));
 
-        const selectedEntries = Object.keys(enchSelectedMap)
-          .filter(id => compatibleIds.has(id) && enchSelectedMap[id] > 0)
-          .map(id => ({ ench: ENCH_DATA.find(e => e.id === id), lvl: enchSelectedMap[id] }))
-          .filter(x => x.ench);
+        const iconBox = document.getElementById('enchStep4ItemIconBox');
+        const stBadge = document.getElementById('enchStep4StationBadge');
+        const headEl = document.getElementById('enchStep4Heading');
+        const subEl = document.getElementById('enchSelectedCountSub');
+        const settingsEl = document.getElementById('enchStep4StationSettings');
+        const listEl = document.getElementById('enchOptionsList');
+        const barEl = document.getElementById('enchStep4ActionBar');
+
+        const selectedEntries = getSelectedCompatibleEntries();
+        const compatibleEnchs = ENCH_DATA
+          .filter(e => e.items.includes(itemObj.id))
+          .slice()
+          .sort((a, b) => (a.bookMult - b.bookMult) || (a.treasure ? 1 : 0) - (b.treasure ? 1 : 0));
+
+        if (iconBox) {
+          iconBox.innerHTML = buildMcItemImgHtml(itemTex, dispName, 'w-9 h-9', selectedEntries.length > 0);
+        }
+        if (stBadge) {
+          stBadge.innerText = enchStation === 'table'
+            ? `Büyü Masası • ${mat.name}`
+            : `Örs Optimizasyonu • ${mat.name}`;
+        }
+        if (headEl) headEl.innerText = `${dispName} Büyülerini Seçin`;
+        if (subEl) subEl.innerText = `${selectedEntries.length} / ${compatibleEnchs.length} büyü seçili • En ucuz büyüler üstte listelenir, çakışanlar otomatik korunur`;
+
+        if (settingsEl) {
+          if (enchStation === 'table') {
+            const maxTableLv = enchBookshelves === 0 ? 8 : Math.min(30, Math.max(8, enchBookshelves * 2));
+            const lapisNeed = maxTableLv >= 21 ? 3 : (maxTableLv >= 9 ? 2 : 1);
+            const enchScore = getItemEnchantability(itemObj);
+            const enchQuality = enchScore >= 20 ? 'Çok Yüksek' : (enchScore >= 14 ? 'Yüksek' : (enchScore >= 9 ? 'Dengeli' : 'Düşük'));
+            settingsEl.innerHTML = `
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                  <div class="w-10 h-10 rounded-xl bg-[#090b10] border border-cyan-400/35 flex items-center justify-center shrink-0">
+                    ${buildMcItemImgHtml('bookshelf', 'Kitaplık', 'w-7 h-7')}
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-2 text-xs font-extrabold text-white mb-1">
+                      <span>Kitaplık Sayısı: <span class="text-cyan-300">${enchBookshelves} / 15</span></span>
+                      <span class="text-[11px] text-gray-300">Masa Max: <strong class="text-modrinth">${maxTableLv} Lv</strong></span>
+                    </div>
+                    <input type="range" min="0" max="15" value="${enchBookshelves}" oninput="setEnchBookshelves(this.value)" class="w-full accent-cyan-400 cursor-pointer">
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                  <div class="flex items-center gap-1">
+                    ${[0, 5, 10, 15].map(b => `
+                      <button type="button" onclick="setEnchBookshelves(${b})" class="px-2.5 py-1 rounded-lg text-[11px] font-black transition ${enchBookshelves === b ? 'bg-cyan-400 text-black' : 'bg-[#090b10] text-gray-300 border border-white/10 hover:text-white'}">${b}</button>
+                    `).join('')}
+                  </div>
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#090b10] border border-white/10 text-[11px] font-bold text-sky-200">
+                    ${buildMcItemImgHtml('lapis_lazuli', 'Lapis Lazuli', 'w-4 h-4')}
+                    <span>${lapisNeed} Lapis • Şans: ${enchScore} (${enchQuality})</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          } else {
+            settingsEl.innerHTML = `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[10px] font-extrabold uppercase tracking-wider text-gray-400 mb-1.5">Örs Optimizasyon Hedefi</label>
+                  <div class="grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-[#090b0f] border border-white/10 text-[11px] font-bold">
+                    <button type="button" onclick="setEnchOptimizeMode('levels')" class="py-1.5 px-2 rounded-lg transition truncate ${enchOptimizeMode === 'levels' ? 'bg-violet-500 text-white font-extrabold' : 'text-gray-400 hover:text-white'}">En Az Toplam Lv</button>
+                    <button type="button" onclick="setEnchOptimizeMode('peak')" class="py-1.5 px-2 rounded-lg transition truncate ${enchOptimizeMode === 'peak' ? 'bg-violet-500 text-white font-extrabold' : 'text-gray-400 hover:text-white'}">En Düşük Tek Adım</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-extrabold uppercase tracking-wider text-gray-400 mb-1.5">Eşyada Önceden Örs İşlemi (Ceza)</label>
+                  <select onchange="setEnchItemPriorWork(this.value)" class="w-full bg-[#090b0f] border border-white/10 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-violet-400">
+                    <option value="0" ${enchItemPriorWork === 0 ? 'selected' : ''}>0 İşlem — Yeni / Hiç Örse Girmedi (+0 Lv)</option>
+                    <option value="1" ${enchItemPriorWork === 1 ? 'selected' : ''}>1 İşlem — Önceden 1 kez örste işlendi (+1 Lv)</option>
+                    <option value="2" ${enchItemPriorWork === 2 ? 'selected' : ''}>2 İşlem — Önceden 2 kez örste işlendi (+3 Lv)</option>
+                    <option value="3" ${enchItemPriorWork === 3 ? 'selected' : ''}>3 İşlem — Önceden 3 kez örste işlendi (+7 Lv)</option>
+                  </select>
+                </div>
+              </div>
+            `;
+          }
+        }
+
+        if (listEl) {
+          listEl.innerHTML = compatibleEnchs.map(ench => {
+            const curLvl = enchSelectedMap[ench.id] || 0;
+            const conflictNames = (ench.conflicts || [])
+              .filter(cId => enchSelectedMap[cId])
+              .map(cId => (ENCH_DATA.find(x => x.id === cId) || {}).tr)
+              .filter(Boolean);
+            const isConflicting = conflictNames.length > 0;
+
+            const costTag = ench.bookMult === 1
+              ? '<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 shrink-0">En Ucuz (x1)</span>'
+              : (ench.bookMult === 2
+                ? '<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/30 shrink-0">Orta (x2)</span>'
+                : '<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-400/30 shrink-0">Nadir (x4)</span>');
+
+            const sourceTag = enchStation === 'table'
+              ? (ench.treasure || itemObj.tableAllowed === false
+                ? '<span class="text-[9px] font-bold text-amber-300">Sadece Kitap / Örs</span>'
+                : '<span class="text-[9px] font-bold text-cyan-300">Büyü Masasında Çıkar</span>')
+              : `<span class="text-[10px] text-gray-400 truncate">${ench.en}</span>`;
+
+            const lvlBtns = [];
+            for (let l = 1; l <= ench.max; l++) {
+              const on = curLvl === l;
+              lvlBtns.push(`
+                <button type="button" onclick="toggleEnchantLevel('${ench.id}', ${l})" class="flex-1 min-w-[32px] h-8 px-2 rounded-xl text-xs font-black transition ${
+                  on
+                    ? 'bg-violet-500 text-white shadow-[0_0_12px_rgba(139,92,246,0.55)]'
+                    : (isConflicting ? 'bg-white/[0.03] text-gray-500 hover:bg-amber-500/20 hover:text-amber-200 border border-white/5' : 'bg-[#090b0f] text-gray-200 hover:bg-violet-500/25 hover:text-white border border-white/10')
+                }">${ROMAN[l]}</button>
+              `);
+            }
+
+            return `
+              <div class="p-3 rounded-2xl border transition flex flex-col justify-between gap-2.5 ${
+                curLvl > 0
+                  ? 'bg-violet-500/14 border-violet-400/70 shadow-[0_0_20px_rgba(139,92,246,0.16)]'
+                  : (isConflicting ? 'bg-modrinth-dark/45 border-modrinth-border/60 opacity-65 hover:opacity-100' : 'bg-modrinth-dark/90 border-modrinth-border hover:border-white/25')
+              }">
+                <div class="flex items-start gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-[#0c0e14] border ${curLvl > 0 ? 'border-violet-400/60' : 'border-white/10'} flex items-center justify-center shrink-0">
+                    ${buildMcItemImgHtml('enchanted_book', ench.tr, 'w-6 h-6', curLvl > 0)}
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center justify-between gap-1.5">
+                      <span class="text-xs sm:text-sm font-black ${curLvl > 0 ? 'text-white' : 'text-gray-200'} truncate">${ench.tr}</span>
+                      ${costTag}
+                    </div>
+                    <div class="mt-0.5 flex items-center justify-between gap-1 text-[10px]">
+                      ${isConflicting ? `<span class="text-amber-300 font-bold truncate">${conflictNames.join(', ')} ile değişir</span>` : sourceTag}
+                      ${curLvl > 0 ? `<span class="text-violet-300 font-extrabold shrink-0">${ench.bookMult * curLvl} Lv</span>` : ''}
+                    </div>
+                  </div>
+                </div>
+                <div class="pt-2 border-t border-white/5 space-y-1">
+                  <div class="text-[9px] font-bold uppercase tracking-wider text-gray-400">Seviye Seç:</div>
+                  <div class="flex items-center gap-1.5">${lvlBtns.join('')}</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        if (barEl) {
+          if (selectedEntries.length === 0) {
+            barEl.innerHTML = `
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-[#0a0d14] border border-white/10 flex items-center justify-center shrink-0">
+                  ${buildMcItemImgHtml(itemTex, dispName, 'w-6 h-6')}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs sm:text-sm font-black text-white">Henüz büyü seçmediniz</div>
+                  <div class="text-[11px] text-gray-400">Yukarıdan istediğiniz büyülerin seviyelerine tıklayın veya <strong>En İyi Set</strong> butonunu kullanın.</div>
+                </div>
+              </div>
+              <button type="button" onclick="applyBestEnchantPreset()" class="px-5 py-2.5 rounded-xl bg-violet-500/20 hover:bg-violet-500 text-violet-200 hover:text-white border border-violet-400/45 text-xs font-black transition shrink-0">Önerilen En İyi Seti Seç</button>
+            `;
+          } else {
+            const plan = computeEnchantPlan(itemObj, selectedEntries);
+            const tooExp = plan && plan.maxStep >= 40;
+            barEl.innerHTML = `
+              <div class="flex items-center gap-3 min-w-0 flex-wrap">
+                <div class="w-10 h-10 rounded-xl bg-[#0a0d14] border border-violet-400/50 flex items-center justify-center shrink-0">
+                  ${buildMcItemImgHtml(itemTex, dispName, 'w-7 h-7', true)}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xs sm:text-sm font-black text-white">${selectedEntries.length} Büyü Seçili</span>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-black ${tooExp ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-modrinth/20 text-modrinth border border-modrinth/40'}">
+                      ${buildMcItemImgHtml('experience_bottle', 'Seviye', 'w-3.5 h-3.5')}
+                      <span>${plan.totalLevels} Lv • ${plan.totalOps} İşlem</span>
+                    </span>
+                    <span class="text-[11px] font-extrabold ${tooExp ? 'text-rose-400' : 'text-emerald-300'}">${tooExp ? 'Çok Pahalı! (40+ Lv)' : 'Çok Pahalı Hatası Yok'}</span>
+                  </div>
+                  <div class="text-[11px] text-gray-400 mt-0.5">Tahmini XP: <strong class="text-cyan-300">${plan.totalXp.toLocaleString('tr-TR')} XP</strong> • En Pahalı Adım: <strong class="text-amber-300">${plan.maxStep} Lv</strong></div>
+                </div>
+              </div>
+              <button type="button" onclick="goEnchStep(5)" class="px-6 py-3 rounded-xl bg-modrinth hover:bg-modrinth-hover text-black text-xs sm:text-sm font-black transition shadow-[0_0_24px_rgba(27,217,106,0.38)] shrink-0">
+                Hesapla &amp; Büyülü Eşyayı Gör →
+              </button>
+            `;
+          }
+        }
+      }
+
+      // --- ADIM 5: HAREKETLİ BÜYÜLÜ PNG ÇIKTISI + BİLGİ EKRANI + ADIM ADIM REHBER ---
+      function renderEnchStep5() {
+        const heroEl = document.getElementById('enchResultHeroBox');
+        const headTitleEl = document.getElementById('enchStepsHeaderTitle');
+        const countBadge = document.getElementById('enchStepsCountBadge');
+        const stepsEl = document.getElementById('enchStepsContainer');
+        if (!heroEl || !stepsEl) return;
+
+        const itemObj = getEnchItemObj();
+        const mat = getEnchMaterialObj();
+        const dispName = getEnchItemDisplayName(itemObj);
+        const itemTex = getEnchItemTex(itemObj);
+        const selectedEntries = getSelectedCompatibleEntries();
 
         if (selectedEntries.length === 0) {
-          if (countBadge) countBadge.innerText = '0 Adım';
-          summaryEl.innerHTML = `
-            <div class="p-4 rounded-2xl bg-modrinth-dark border border-modrinth-border text-center space-y-2.5">
-              <div class="w-12 h-12 mx-auto rounded-2xl bg-[#0c0e14] border border-white/10 flex items-center justify-center">
-                ${buildMcItemImgHtml(itemTex, dispName, 'w-9 h-9')}
-              </div>
-              <div class="text-xs font-black text-white">${dispName} için henüz büyü seçmediniz</div>
-              <p class="text-[11px] text-gray-400">Soldaki listeden istediğiniz büyülerin seviyelerine tıklayın veya tek tıkla <strong>En İyi Set</strong> butonunu kullanın.</p>
-            </div>
-          `;
-          stepsEl.innerHTML = '';
+          window.goEnchStep(4);
           return;
         }
 
-        const solved = solveOptimalAnvilOrder(itemObj, selectedEntries, enchItemPriorWork, enchOptimizeMode);
-        const best = solved.best;
-        const steps = solved.steps;
-        const naive = solved.naive;
+        const plan = computeEnchantPlan(itemObj, selectedEntries);
+        if (!plan) return;
 
-        if (!best) return;
-        if (countBadge) countBadge.innerText = `${steps.length} Örs Adımı`;
+        const isTooExpensive = plan.maxStep >= 40;
+        const savedLevels = Math.max(0, (plan.naive ? plan.naive.totalLevels : 0) - plan.totalLevels);
+        const naiveWouldFail = plan.naive && plan.naive.maxStep >= 40;
+        const appliedEnchLabels = selectedEntries.map(e => `${e.ench.tr}${e.ench.max > 1 ? ' ' + ROMAN[e.lvl] : ''}`);
 
-        const isTooExpensive = best.maxStep >= 40;
-        const savedLevels = Math.max(0, naive.totalLevels - best.totalLevels);
-        const naiveWouldFail = naive.maxStep >= 40;
-
-        summaryEl.innerHTML = `
-          <div class="p-3.5 rounded-2xl border-2 ${isTooExpensive ? 'bg-rose-500/15 border-rose-500/60' : 'bg-emerald-500/12 border-modrinth/60'} flex items-start gap-3">
-            <div class="w-10 h-10 rounded-xl bg-[#0c0e14] border ${isTooExpensive ? 'border-rose-500/50' : 'border-modrinth/45'} flex items-center justify-center shrink-0">
-              ${buildMcItemImgHtml(itemTex, dispName, 'w-7 h-7', 'mc-enchant-glint')}
+        const tableInfoCard = plan.station === 'table' ? `
+          <div class="p-3 rounded-2xl bg-cyan-500/10 border border-cyan-400/35 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              ${buildMcItemImgHtml('bookshelf', 'Kitaplık', 'w-5 h-5')}
+              <span class="font-bold text-gray-200">Kitaplık: <strong class="text-cyan-300">${enchBookshelves} / 15</strong></span>
             </div>
-            <div class="min-w-0 flex-1">
-              <div class="text-xs sm:text-sm font-black ${isTooExpensive ? 'text-rose-300' : 'text-modrinth'}">
-                ${isTooExpensive ? 'Dikkat: Çok Pahalı! (40+ Seviye) Sınırı Aşıldı' : '"Çok Pahalı!" Hatası Yok — Güvenle Basılabilir'}
+            <div class="flex items-center gap-2">
+              ${buildMcItemImgHtml('lapis_lazuli', 'Lapis Lazuli', 'w-5 h-5')}
+              <span class="font-bold text-gray-200">Gereken Lapis: <strong class="text-sky-300">${plan.lapisCost} Adet</strong></span>
+            </div>
+            <div class="font-bold text-gray-200">Masa Seviye Şartı: <strong class="text-modrinth">${plan.requiredTableLevel} Lv</strong></div>
+          </div>
+        ` : '';
+
+        const tableReasonBanner = plan.tableDisabledReason ? `
+          <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-400/40 text-xs text-amber-100 leading-relaxed">
+            <strong>Büyü Masası Notu:</strong> ${plan.tableDisabledReason}
+          </div>
+        ` : '';
+
+        heroEl.innerHTML = `
+          <!-- SOL: HAREKETLİ BÜYÜLÜ PNG ÇIKTI VİTRİNİ + MİNECRAFT TOOLTIP -->
+          <div class="lg:col-span-5 bg-modrinth-card border-2 border-violet-400/50 rounded-3xl p-5 shadow-2xl flex flex-col justify-between gap-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-400/45">Büyülü Çıktı Önizleme</span>
+              <span class="text-[11px] font-extrabold text-modrinth">${selectedEntries.length} Büyü Uygulandı</span>
+            </div>
+
+            <div class="mc-ench-output-stage rounded-2xl py-7 px-4 flex flex-col items-center justify-center min-h-[190px]">
+              <span class="mc-ench-sparkle" style="left:18%; bottom:24%; animation-delay:0s;"></span>
+              <span class="mc-ench-sparkle" style="left:32%; bottom:18%; animation-delay:0.8s; background:#6ee7b7; box-shadow:0 0 8px #1bd96a;"></span>
+              <span class="mc-ench-sparkle" style="right:28%; bottom:22%; animation-delay:1.4s;"></span>
+              <span class="mc-ench-sparkle" style="right:16%; bottom:30%; animation-delay:0.4s; background:#f0abfc;"></span>
+              <span class="mc-ench-sparkle" style="left:50%; bottom:14%; animation-delay:1.9s;"></span>
+
+              <div class="mc-ench-output-float relative z-10 p-2">
+                ${buildMcItemImgHtml(itemTex, dispName, 'w-24 h-24 sm:w-28 sm:h-28', true)}
               </div>
-              <p class="text-[11px] text-gray-200 mt-0.5 leading-snug">
-                ${isTooExpensive
-                  ? `Seçili eşyada önceden ${enchItemPriorWork} örs işlemi bulunduğu için en yüksek adım ${best.maxStep} seviyeye çıkıyor. Yeni bir eşyayla başlamanız önerilir.`
-                  : (naiveWouldFail
-                    ? `Kitapları tek tek düz bassaydınız <strong>${naive.maxStep} Lv</strong> ile <strong>"Çok Pahalı!"</strong> hatası alacaktınız! Bu ağaç sıralaması en yüksek adımı <strong>${best.maxStep} Lv</strong> seviyesinde tutar ve toplamda <strong>${savedLevels} seviye</strong> tasarruf sağlar.`
-                    : (savedLevels > 0
-                      ? `Düz sıralamaya (${naive.totalLevels} Lv) göre <strong>${savedLevels} seviye daha ucuz!</strong> En pahalı adım yalnızca ${best.maxStep} seviye.`
-                      : `Minimum XP ve en düşük örs cezası ile optimum sıralama hazırlandı.`))}
-              </p>
+              <div class="mc-ench-output-shadow mt-3"></div>
+            </div>
+
+            <div class="mc-tooltip-box rounded-xl p-3.5 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm sm:text-base font-black text-[#55ffff] tracking-wide">${dispName}</span>
+                <span class="text-[10px] font-bold text-[#aa88ff] uppercase">${mat.name}</span>
+              </div>
+              <div class="space-y-0.5 pt-1 border-t border-white/10">
+                ${appliedEnchLabels.map(lbl => `<div class="text-xs font-semibold text-[#c4b5fd]">${lbl}</div>`).join('')}
+              </div>
             </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-2">
-            <div class="p-2.5 rounded-2xl bg-modrinth-dark border border-modrinth-border text-center">
-              <div class="flex items-center justify-center gap-1 mb-0.5">
-                ${buildMcItemImgHtml('experience_bottle', 'XP', 'w-4 h-4')}
-                <span class="text-[10px] font-bold text-gray-400">Toplam</span>
+          <!-- SAĞ: BİLGİ EKRANI (TOPLAM LEVEL, XP, YAPILAN İŞLEM, TASARRUF) -->
+          <div class="lg:col-span-7 bg-modrinth-card border border-modrinth-border rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col justify-between gap-4">
+            <div class="space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
+                <div class="flex items-center gap-2.5">
+                  ${buildMcItemImgHtml(plan.station === 'table' ? 'enchanting_table' : 'anvil', 'İstasyon', 'w-7 h-7')}
+                  <div>
+                    <h3 class="text-base sm:text-lg font-black text-white">İşlem Bilgi Ekranı</h3>
+                    <p class="text-[11px] text-gray-400">${dispName} için en ucuz ve güvenli büyü planı hazırlandı</p>
+                  </div>
+                </div>
+                <span class="text-[11px] font-black px-3 py-1 rounded-full ${isTooExpensive ? 'bg-rose-500/20 text-rose-300 border border-rose-500/45' : 'bg-modrinth/20 text-modrinth border border-modrinth/45'}">
+                  ${isTooExpensive ? 'Çok Pahalı! (40+ Lv)' : 'Çok Pahalı Hatası Yok'}
+                </span>
               </div>
-              <div class="text-base font-black text-modrinth tabular-nums">${best.totalLevels} Lv</div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div class="p-3.5 rounded-2xl bg-modrinth-dark border border-modrinth-border text-center space-y-1">
+                  <div class="flex items-center justify-center gap-1.5 text-[11px] font-bold text-gray-400">
+                    ${buildMcItemImgHtml('experience_bottle', 'Seviye', 'w-4 h-4')}
+                    <span>Toplam Seviye</span>
+                  </div>
+                  <div class="text-xl sm:text-2xl font-black text-modrinth tabular-nums">${plan.totalLevels} Lv</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-modrinth-dark border border-modrinth-border text-center space-y-1">
+                  <div class="text-[11px] font-bold text-gray-400">Gereken XP</div>
+                  <div class="text-xl sm:text-2xl font-black text-cyan-300 tabular-nums">${plan.totalXp.toLocaleString('tr-TR')}</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-modrinth-dark border border-modrinth-border text-center space-y-1">
+                  <div class="text-[11px] font-bold text-gray-400">Yapılan İşlem</div>
+                  <div class="text-xl sm:text-2xl font-black text-violet-300 tabular-nums">${plan.totalOps} Adım</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-modrinth-dark border border-modrinth-border text-center space-y-1">
+                  <div class="text-[11px] font-bold text-gray-400">En Pahalı Adım</div>
+                  <div class="text-xl sm:text-2xl font-black ${isTooExpensive ? 'text-rose-400' : 'text-amber-300'} tabular-nums">${plan.maxStep} <span class="text-xs text-gray-400">/ 39</span></div>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl border-2 ${isTooExpensive ? 'bg-rose-500/15 border-rose-500/60' : 'bg-emerald-500/10 border-modrinth/55'}">
+                <div class="text-xs sm:text-sm font-black ${isTooExpensive ? 'text-rose-300' : 'text-modrinth'}">
+                  ${isTooExpensive ? 'Dikkat: Çok Pahalı! (40+ Seviye) Sınırı Aşıldı' : 'Optimum Yol Hesaplandı — "Çok Pahalı!" Uyarısı Çıkmaz'}
+                </div>
+                <p class="text-xs text-gray-200 mt-1 leading-relaxed">
+                  ${isTooExpensive
+                    ? `Eşyada önceden ${enchItemPriorWork} örs işlemi bulunduğu için en yüksek adım ${plan.maxStep} seviyeye çıkıyor. Yeni bir eşyayla başlamanız önerilir.`
+                    : (naiveWouldFail
+                      ? `Kitapları tek tek düz bassaydınız <strong>${plan.naive.maxStep} Lv</strong> ile <strong>"Çok Pahalı!"</strong> hatası alacaktınız! Bu plan en pahalı adımı <strong>${plan.maxStep} Lv</strong> seviyesinde tutar ve toplamda <strong>${savedLevels} seviye</strong> tasarruf sağlar.`
+                      : (savedLevels > 0
+                        ? `Düz sıralamaya (${plan.naive.totalLevels} Lv) göre <strong>${savedLevels} seviye daha ucuz!</strong> Toplam ${plan.totalOps} işlemde tüm büyüler güvenle tamamlanır.`
+                        : `En düşük seviye ve minimum XP ile optimum birleştirme planı hazırlandı.`))}
+                </p>
+              </div>
+
+              ${tableInfoCard}
+              ${tableReasonBanner}
             </div>
-            <div class="p-2.5 rounded-2xl bg-modrinth-dark border border-modrinth-border text-center">
-              <div class="text-[10px] font-bold text-gray-400 mb-0.5">En Pahalı Adım</div>
-              <div class="text-base font-black ${isTooExpensive ? 'text-rose-400' : 'text-amber-300'} tabular-nums">${best.maxStep} <span class="text-[10px] text-gray-400">/ 39</span></div>
-            </div>
-            <div class="p-2.5 rounded-2xl bg-modrinth-dark border border-modrinth-border text-center">
-              <div class="text-[10px] font-bold text-gray-400 mb-0.5">Gereken XP</div>
-              <div class="text-base font-black text-cyan-300 tabular-nums">${best.totalXp.toLocaleString('tr-TR')}</div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/10">
+              <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" onclick="goEnchStep(4)" class="px-4 py-2 rounded-xl bg-violet-500/20 hover:bg-violet-500 text-violet-200 hover:text-white border border-violet-400/45 text-xs font-black transition">← Büyüleri Düzenle</button>
+                <button type="button" onclick="goEnchStep(3)" class="px-3.5 py-2 rounded-xl bg-modrinth-dark hover:bg-white/10 border border-modrinth-border text-xs font-bold text-gray-200 transition">Eşyayı Değiştir</button>
+              </div>
+              <button type="button" onclick="resetEnchWizard()" class="px-3.5 py-2 rounded-xl bg-modrinth-dark hover:bg-amber-400/15 border border-modrinth-border hover:border-amber-400/50 text-xs font-extrabold text-amber-300 transition">Yeni Eşya Hesapla</button>
             </div>
           </div>
         `;
+
+        if (headTitleEl) {
+          headTitleEl.innerHTML = `
+            ${buildMcItemImgHtml(plan.station === 'table' ? 'enchanting_table' : 'anvil', 'İstasyon', 'w-6 h-6')}
+            <h3 class="text-sm sm:text-base font-black text-white">Adım Adım Uygulama Sırası</h3>
+            <span class="text-[11px] text-gray-400 hidden sm:inline">(Tamamladığınız adımları işaretleyebilirsiniz)</span>
+          `;
+        }
+        if (countBadge) {
+          countBadge.innerText = plan.station === 'table' && plan.tableStep
+            ? `1 Büyü Masası + ${plan.anvilSteps.length} Örs İşlemi`
+            : `${plan.totalOps} Örs İşlemi`;
+        }
+
+        const stepCardsHtml = [];
+        let runningStepNum = 0;
+
+        if (plan.tableStep) {
+          runningStepNum++;
+          const ts = plan.tableStep;
+          const isDone = enchCompletedSteps.has(runningStepNum);
+          stepCardsHtml.push(`
+            <div class="p-3.5 rounded-2xl border-2 transition ${isDone ? 'bg-emerald-500/8 border-modrinth/40 opacity-70' : 'bg-cyan-500/8 border-cyan-400/45'}">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                  <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleEnchStepDone(${runningStepNum})" class="accent-emerald-400 w-4 h-4 rounded">
+                  <span class="text-xs font-black ${isDone ? 'line-through text-gray-400' : 'text-white'}">Adım ${runningStepNum}</span>
+                  <span class="text-[10px] font-black px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200 border border-cyan-400/35">Büyü Masası</span>
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-black bg-cyan-500/20 text-cyan-200 border border-cyan-400/40">
+                    ${buildMcItemImgHtml('experience_bottle', 'Seviye', 'w-3.5 h-3.5')}
+                    <span>-${ts.spentLevels} Lv (${ts.requiredLevel} Lv Şart)</span>
+                  </span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-1.5 mb-2.5">
+                <div class="mc-anvil-slot-box rounded-xl p-2 flex flex-col items-center text-center min-w-0">
+                  <span class="text-[9px] font-bold uppercase text-gray-400 mb-1">Eşya Yuvası</span>
+                  ${buildMcItemImgHtml(itemTex, dispName, 'w-8 h-8', false)}
+                  <div class="text-[10px] font-extrabold text-white leading-tight mt-1 line-clamp-1 w-full">${dispName}</div>
+                  <div class="text-[9px] text-gray-400 leading-tight mt-0.5">Temiz Eşya</div>
+                </div>
+
+                <span class="text-sm font-black text-gray-400 select-none">+</span>
+
+                <div class="mc-anvil-slot-box rounded-xl p-2 flex flex-col items-center text-center min-w-0">
+                  <span class="text-[9px] font-bold uppercase text-gray-400 mb-1">Lapis Yuvası</span>
+                  ${buildMcItemImgHtml('lapis_lazuli', 'Lapis Lazuli', 'w-8 h-8', false)}
+                  <div class="text-[10px] font-extrabold text-white leading-tight mt-1 line-clamp-1 w-full">Lapis Lazuli</div>
+                  <div class="text-[9px] text-sky-300 leading-tight mt-0.5">${ts.lapisCost} Adet • ${ts.bookshelves} Kitaplık</div>
+                </div>
+
+                <svg class="w-4 h-4 text-cyan-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+
+                <div class="mc-anvil-slot-output rounded-xl p-2 flex flex-col items-center text-center min-w-0">
+                  <span class="text-[9px] font-bold uppercase text-violet-200 mb-1">Büyülü Çıktı</span>
+                  <div class="mc-ench-mini-float">${buildMcItemImgHtml(itemTex, dispName, 'w-8 h-8', true)}</div>
+                  <div class="text-[10px] font-extrabold text-[#55ffff] leading-tight mt-1 line-clamp-1 w-full">${dispName}</div>
+                  <div class="text-[9px] text-violet-200 leading-tight line-clamp-2 w-full mt-0.5" title="${ts.enchNames.join(' + ')}">${ts.enchNames.join(' + ')}</div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 text-[10px] text-gray-300 pt-1.5 border-t border-white/10 flex-wrap">
+                <span>Örs Ceza Puanı Eklemez (+0 Ceza) • Harcanan: ${ts.spentLevels} Lv (${ts.stepXp} XP)</span>
+                <span class="text-cyan-300 font-bold">Büyü Masası Başlangıcı</span>
+              </div>
+            </div>
+          `);
+        }
 
         const formatNodeDesc = (node) => {
           if (node.isItem) {
@@ -18804,25 +19540,26 @@
           return { title: `Birleşik Kitap (${node.enchNames.length})`, sub: node.enchNames.join(' + '), tex: 'enchanted_book', glint: true };
         };
 
-        stepsEl.innerHTML = steps.map((st, idx) => {
-          const stepNum = idx + 1;
+        plan.anvilSteps.forEach((st) => {
+          runningStepNum++;
+          const stepNum = runningStepNum;
           const isDone = enchCompletedSteps.has(stepNum);
           const L = formatNodeDesc(st.left);
           const R = formatNodeDesc(st.right);
           const Out = formatNodeDesc(st);
           const stepWarn = st.stepCost >= 40;
 
-          return `
-            <div class="p-3 rounded-2xl border transition ${
+          stepCardsHtml.push(`
+            <div class="p-3.5 rounded-2xl border transition ${
               isDone
                 ? 'bg-emerald-500/8 border-modrinth/40 opacity-70'
                 : (stepWarn ? 'bg-rose-500/12 border-rose-500/60' : 'bg-modrinth-dark/95 border-modrinth-border hover:border-violet-400/45')
             }">
-              <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center justify-between gap-2 mb-3">
                 <label class="inline-flex items-center gap-2 cursor-pointer select-none">
                   <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleEnchStepDone(${stepNum})" class="accent-emerald-400 w-4 h-4 rounded">
                   <span class="text-xs font-black ${isDone ? 'line-through text-gray-400' : 'text-white'}">Adım ${stepNum}</span>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white/5 text-gray-300">${st.isItem ? 'Eşyaya Bas' : 'Kitapları Birleştir'}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white/5 text-gray-300">${st.isItem ? 'Örs • Eşyaya Bas' : 'Örs • Kitapları Birleştir'}</span>
                 </label>
                 <div class="flex items-center gap-1.5">
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-black tabular-nums ${stepWarn ? 'bg-rose-500 text-white' : 'bg-modrinth/20 text-modrinth border border-modrinth/35'}">
@@ -18833,11 +19570,10 @@
                 </div>
               </div>
 
-              <!-- ÖRS 3 YUVA GÖRÜNÜMÜ -->
-              <div class="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-1.5 mb-2">
+              <div class="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-1.5 mb-2.5">
                 <div class="mc-anvil-slot-box rounded-xl p-2 flex flex-col items-center text-center min-w-0">
                   <span class="text-[9px] font-bold uppercase text-gray-400 mb-1">Sol Yuva</span>
-                  ${buildMcItemImgHtml(L.tex, L.title, 'w-8 h-8', L.glint ? 'mc-enchant-glint' : '')}
+                  ${buildMcItemImgHtml(L.tex, L.title, 'w-8 h-8', L.glint)}
                   <div class="text-[10px] font-extrabold text-white leading-tight mt-1 line-clamp-1 w-full" title="${L.title}">${L.title}</div>
                   <div class="text-[9px] text-violet-300 leading-tight line-clamp-2 w-full mt-0.5" title="${L.sub}">${L.sub}</div>
                 </div>
@@ -18846,7 +19582,7 @@
 
                 <div class="mc-anvil-slot-box rounded-xl p-2 flex flex-col items-center text-center min-w-0">
                   <span class="text-[9px] font-bold uppercase text-gray-400 mb-1">Sağ Yuva</span>
-                  ${buildMcItemImgHtml(R.tex, R.title, 'w-8 h-8', R.glint ? 'mc-enchant-glint' : '')}
+                  ${buildMcItemImgHtml(R.tex, R.title, 'w-8 h-8', R.glint)}
                   <div class="text-[10px] font-extrabold text-white leading-tight mt-1 line-clamp-1 w-full" title="${R.title}">${R.title}</div>
                   <div class="text-[9px] text-violet-300 leading-tight line-clamp-2 w-full mt-0.5" title="${R.sub}">${R.sub}</div>
                 </div>
@@ -18854,26 +19590,34 @@
                 <svg class="w-4 h-4 text-modrinth shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
 
                 <div class="mc-anvil-slot-output rounded-xl p-2 flex flex-col items-center text-center min-w-0">
-                  <span class="text-[9px] font-bold uppercase text-modrinth mb-1">Çıktı</span>
-                  ${buildMcItemImgHtml(Out.tex, Out.title, 'w-8 h-8', 'mc-enchant-glint')}
-                  <div class="text-[10px] font-extrabold text-white leading-tight mt-1 line-clamp-1 w-full" title="${Out.title}">${Out.title}</div>
+                  <span class="text-[9px] font-bold uppercase text-violet-200 mb-1">Büyülü Çıktı</span>
+                  <div class="mc-ench-mini-float">${buildMcItemImgHtml(Out.tex, Out.title, 'w-8 h-8', true)}</div>
+                  <div class="text-[10px] font-extrabold text-[#55ffff] leading-tight mt-1 line-clamp-1 w-full" title="${Out.title}">${Out.title}</div>
                   <div class="text-[9px] text-emerald-300 leading-tight line-clamp-2 w-full mt-0.5" title="${Out.sub}">${Out.sub}</div>
                 </div>
               </div>
 
               <div class="flex items-center justify-between gap-2 text-[10px] text-gray-400 pt-1.5 border-t border-white/5 flex-wrap">
-                <span>Örs Ceza Puanı: Sol +${st.penA} Lv • Sağ +${st.penB} Lv • Yeni İşlem: ${st.w}</span>
+                <span>Örs Ceza Puanı: Sol +${st.penA} Lv • Sağ +${st.penB} Lv • İşlem Sayacı: ${st.w}</span>
                 ${stepWarn ? '<span class="text-rose-400 font-black">ÇOK PAHALI (40+ Lv)</span>' : '<span class="text-emerald-400 font-bold">Güvenli Maliyet</span>'}
               </div>
             </div>
-          `;
-        }).join('');
+          `);
+        });
+
+        stepsEl.innerHTML = stepCardsHtml.join('');
       }
 
       function renderEnchantCalculatorAll() {
-        renderEnchItemGrid();
-        renderEnchOptionsList();
-        renderEnchCalculationResult();
+        renderEnchWizardStepper();
+        for (let i = 1; i <= 5; i++) {
+          const pane = document.getElementById('enchStep' + i);
+          if (pane) pane.classList.toggle('hidden', enchWizardStep !== i);
+        }
+        if (enchWizardStep === 2) renderEnchStep2();
+        else if (enchWizardStep === 3) renderEnchStep3();
+        else if (enchWizardStep === 4) renderEnchStep4();
+        else if (enchWizardStep === 5) renderEnchStep5();
       }
 
       // =======================================================================

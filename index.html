@@ -87,7 +87,7 @@
     .mc-live-vignette {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 50% 42%, rgba(7, 10, 14, 0.10) 35%, rgba(4, 6, 10, 0.54) 100%);
+      background: radial-gradient(circle at 50% 42%, rgba(7, 10, 16, 0.04) 42%, rgba(4, 6, 11, 0.36) 100%);
     }
     @keyframes mcGuideFadeIn {
       from { opacity: 0; transform: translateY(6px); }
@@ -23666,6 +23666,7 @@
       let dpr = 1;
       let stars = [];
       let clouds = [];
+      let farHills = [];
       let shootingStar = null;
       let nextShootingStarDelay = 3.5;
       let terrainCols = [];
@@ -23676,7 +23677,28 @@
       let lastTime = performance.now();
       let timeAcc = 0;
 
-      const BLOCK = 32; // Clean 32px Voxel Strata Grid
+      const BLOCK = 32; // Exact 2x integer pixel scale of 16x16 vanilla Minecraft textures
+      const CHUNK_ROWS = 16;
+      const TOTAL_ROWS = 96;
+      const TEX_CDN_1 = 'https://cdn.jsdelivr.net/gh/InventivetalentDev/minecraft-assets@1.21.4/assets/minecraft/textures/block/';
+      const TEX_CDN_2 = 'https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.4/assets/minecraft/textures/block/';
+
+      const TEXTURE_KEYS = [
+        'grass_block_side', 'grass_block_side_overlay', 'short_grass',
+        'dirt', 'coarse_dirt', 'gravel',
+        'stone', 'andesite', 'tuff', 'deepslate', 'bedrock',
+        'coal_ore', 'iron_ore', 'copper_ore', 'gold_ore', 'lapis_ore', 'emerald_ore',
+        'deepslate_iron_ore', 'deepslate_gold_ore', 'deepslate_lapis_ore', 'deepslate_redstone_ore', 'deepslate_diamond_ore',
+        'end_stone', 'netherrack', 'deepslate_bricks'
+      ];
+
+      const rawSprites = {};
+      const loadedReal = {};
+      const compositeSprites = {};
+      let terrainChunkCache = new Map();
+      let terrainChunkSignature = '';
+      let textureVersion = 0;
+      let textureRefreshTimer = null;
 
       function rgb(arr, a) {
         if (a === undefined) return `rgb(${Math.round(arr[0])},${Math.round(arr[1])},${Math.round(arr[2])})`;
@@ -23687,6 +23709,268 @@
         let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263)) ^ 0x5bd1e995;
         h = Math.imul(h ^ (h >>> 13), 1274126177);
         return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+      }
+
+      function smoothstep(t) {
+        return t * t * (3 - 2 * t);
+      }
+
+      function valueNoise1D(x, seed) {
+        const xi = Math.floor(x);
+        const xf = smoothstep(x - xi);
+        const a = hash2D(xi, seed);
+        const b = hash2D(xi + 1, seed);
+        return a + (b - a) * xf;
+      }
+
+      function valueNoise2D(x, y, seed) {
+        const xi = Math.floor(x);
+        const yi = Math.floor(y);
+        const xf = smoothstep(x - xi);
+        const yf = smoothstep(y - yi);
+        const s = seed | 0;
+        const v00 = hash2D(xi + s * 31, yi + s * 17);
+        const v10 = hash2D(xi + 1 + s * 31, yi + s * 17);
+        const v01 = hash2D(xi + s * 31, yi + 1 + s * 17);
+        const v11 = hash2D(xi + 1 + s * 31, yi + 1 + s * 17);
+        const nx0 = v00 + (v10 - v00) * xf;
+        const nx1 = v01 + (v11 - v01) * xf;
+        return nx0 + (nx1 - nx0) * yf;
+      }
+
+      function makeOffscreen(w, h) {
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const g = c.getContext('2d');
+        if (g) g.imageSmoothingEnabled = false;
+        return c;
+      }
+
+      function tintSprite(src, hexColor) {
+        const c = makeOffscreen(16, 16);
+        const g = c.getContext('2d');
+        if (!g || !src) return c;
+        g.imageSmoothingEnabled = false;
+        g.drawImage(src, 0, 0, 16, 16);
+        g.globalCompositeOperation = 'multiply';
+        g.fillStyle = hexColor;
+        g.fillRect(0, 0, 16, 16);
+        g.globalCompositeOperation = 'destination-in';
+        g.drawImage(src, 0, 0, 16, 16);
+        g.globalCompositeOperation = 'source-over';
+        return c;
+      }
+
+      function shadeAlphaSprite(src, rgbaWash) {
+        const c = makeOffscreen(16, 16);
+        const g = c.getContext('2d');
+        if (!g || !src) return c;
+        g.imageSmoothingEnabled = false;
+        g.drawImage(src, 0, 0, 16, 16);
+        g.globalCompositeOperation = 'source-atop';
+        g.fillStyle = rgbaWash;
+        g.fillRect(0, 0, 16, 16);
+        g.globalCompositeOperation = 'source-over';
+        return c;
+      }
+
+      // Authentic 16x16 Minecraft-style pixel-art fallback sprites (used instantaneously before CDN PNGs load or offline)
+      function buildFallbackSprites() {
+        function fillPixelNoise(palette, seed, streakMode, pebbleCol, pebbleChance) {
+          const c = makeOffscreen(16, 16);
+          const g = c.getContext('2d');
+          for (let py = 0; py < 16; py++) {
+            for (let px = 0; px < 16; px++) {
+              const n = streakMode
+                ? (hash2D(Math.floor(px / 2) + seed * 7, py * 3 + seed * 13) * 0.65 + hash2D(px + seed * 19, py + seed * 29) * 0.35)
+                : hash2D(px + seed * 17, py + seed * 31);
+              let col = palette[Math.min(palette.length - 1, Math.floor(n * palette.length))];
+              if (pebbleCol && hash2D(px * 5 + seed, py * 11 + seed * 3) < pebbleChance) {
+                col = pebbleCol;
+              }
+              g.fillStyle = col;
+              g.fillRect(px, py, 1, 1);
+            }
+          }
+          return c;
+        }
+
+        function addOreClusters(baseCanvas, orePalette, seed) {
+          const c = makeOffscreen(16, 16);
+          const g = c.getContext('2d');
+          g.drawImage(baseCanvas, 0, 0);
+          const clusters = [
+            [2, 2], [9, 3], [4, 9], [10, 10]
+          ];
+          for (let i = 0; i < clusters.length; i++) {
+            const ox = (clusters[i][0] + Math.floor(hash2D(seed + i, 5) * 3)) % 13;
+            const oy = (clusters[i][1] + Math.floor(hash2D(seed + i, 13) * 3)) % 13;
+            const shape = [
+              [0, 0, 2], [1, 0, 0], [2, 0, 1],
+              [0, 1, 1], [1, 1, 2], [2, 1, 0],
+              [1, 2, 1]
+            ];
+            for (let k = 0; k < shape.length; k++) {
+              if (k > 4 && hash2D(seed * 7 + i, k) < 0.35) continue;
+              const px = ox + shape[k][0];
+              const py = oy + shape[k][1];
+              if (px >= 1 && px < 15 && py >= 1 && py < 15) {
+                g.fillStyle = orePalette[shape[k][2]];
+                g.fillRect(px, py, 1, 1);
+              }
+            }
+          }
+          return c;
+        }
+
+        rawSprites.dirt = fillPixelNoise(['#5e402a', '#6d4b32', '#79553a', '#866043', '#966c4a'], 11, false, '#7b7874', 0.055);
+        rawSprites.coarse_dirt = fillPixelNoise(['#523825', '#62442d', '#714f35', '#7f593c', '#8b6546'], 23, false, '#6e6a65', 0.14);
+        rawSprites.gravel = fillPixelNoise(['#6b6765', '#787471', '#85807d', '#948f8b', '#5d5957'], 31, false, '#a5a09c', 0.12);
+        rawSprites.stone = fillPixelNoise(['#686868', '#737373', '#7d7d7d', '#868686', '#8f8f8f'], 41, true, '#606060', 0.06);
+        rawSprites.andesite = fillPixelNoise(['#707070', '#7c7c7c', '#888888', '#959595', '#a1a1a1'], 47, false, '#646464', 0.10);
+        rawSprites.tuff = fillPixelNoise(['#53554e', '#61635c', '#6d6f67', '#797b73', '#84867d'], 53, true, '#484a44', 0.08);
+        rawSprites.deepslate = fillPixelNoise(['#34343a', '#3f3f46', '#4b4b53', '#56565f', '#61616b'], 59, true, '#2b2b30', 0.08);
+        rawSprites.bedrock = fillPixelNoise(['#1e1e1e', '#323232', '#4a4a4a', '#626262', '#787878'], 67, false, '#141414', 0.14);
+        rawSprites.end_stone = fillPixelNoise(['#cbc893', '#d7d49f', '#dfdca8', '#c0bc87', '#e6e3b3'], 71, false, '#b5b07c', 0.09);
+        rawSprites.netherrack = fillPixelNoise(['#4f2020', '#5d2626', '#6b2d2d', '#793535', '#441a1a'], 73, false, '#863d3d', 0.09);
+        rawSprites.deepslate_bricks = fillPixelNoise(['#393940', '#44444c', '#4e4e57', '#585862', '#2e2e34'], 79, true, '#25252b', 0.08);
+
+        // Authentic jagged-fringe Minecraft grass side fallback
+        const grassSide = makeOffscreen(16, 16);
+        const gg = grassSide.getContext('2d');
+        gg.drawImage(rawSprites.dirt, 0, 0);
+        const fringe = [4, 5, 4, 6, 5, 3, 4, 6, 5, 4, 5, 7, 5, 4, 5, 3];
+        const grassPal = ['#4f8c35', '#5da13f', '#6eb44b', '#7ec258', '#8bcf64'];
+        for (let px = 0; px < 16; px++) {
+          const fh = fringe[px];
+          for (let py = 0; py < fh; py++) {
+            const gn = hash2D(px * 3 + 7, py * 5 + 19);
+            const idx = Math.min(grassPal.length - 1, Math.max(0, Math.floor(gn * grassPal.length) - (py === fh - 1 ? 1 : 0)));
+            gg.fillStyle = grassPal[idx];
+            gg.fillRect(px, py, 1, 1);
+          }
+          gg.fillStyle = 'rgba(28, 17, 10, 0.36)';
+          gg.fillRect(px, fh, 1, 1);
+        }
+        rawSprites.grass_block_side = grassSide;
+
+        // Subtle pixel short_grass tuft fallback
+        const tuft = makeOffscreen(16, 16);
+        const tg = tuft.getContext('2d');
+        const blades = [
+          [2, 11, 5], [3, 12, 4], [5, 9, 7], [6, 10, 6], [8, 8, 8],
+          [9, 10, 6], [11, 9, 7], [12, 11, 5], [14, 12, 4]
+        ];
+        for (let i = 0; i < blades.length; i++) {
+          const [bx, by, bh] = blades[i];
+          for (let dy = 0; dy < bh; dy++) {
+            tg.fillStyle = dy === 0 ? '#85ca60' : (dy < bh - 2 ? '#6db44b' : '#539337');
+            tg.fillRect(bx + (dy === 0 && i % 2 === 0 ? -1 : 0), by + dy, 1, 1);
+          }
+        }
+        rawSprites.short_grass = tuft;
+
+        // Authentic multi-pixel ore fallback sprites
+        rawSprites.coal_ore = addOreClusters(rawSprites.stone, ['#232325', '#343438', '#46464b'], 101);
+        rawSprites.iron_ore = addOreClusters(rawSprites.stone, ['#b89b82', '#d4b499', '#e5ccb5'], 107);
+        rawSprites.copper_ore = addOreClusters(rawSprites.stone, ['#9e5b3c', '#cf784e', '#65a88e'], 113);
+        rawSprites.gold_ore = addOreClusters(rawSprites.stone, ['#c99722', '#ebbd34', '#fae370'], 127);
+        rawSprites.lapis_ore = addOreClusters(rawSprites.stone, ['#1e4099', '#2f5fd1', '#5a8ef2'], 131);
+        rawSprites.emerald_ore = addOreClusters(rawSprites.stone, ['#158f48', '#22c55e', '#76f09f'], 137);
+        rawSprites.deepslate_iron_ore = addOreClusters(rawSprites.deepslate, ['#b4957a', '#cfa98c', '#e4c7ad'], 149);
+        rawSprites.deepslate_gold_ore = addOreClusters(rawSprites.deepslate, ['#c7931f', '#ebbc32', '#fce268'], 151);
+        rawSprites.deepslate_lapis_ore = addOreClusters(rawSprites.deepslate, ['#1c3d94', '#2c5ccc', '#5b8ef2'], 157);
+        rawSprites.deepslate_redstone_ore = addOreClusters(rawSprites.deepslate, ['#991b1b', '#dc2626', '#f87171'], 163);
+        rawSprites.deepslate_diamond_ore = addOreClusters(rawSprites.deepslate, ['#22a6b3', '#4cd9e6', '#a4f4fc'], 167);
+      }
+
+      function rebuildBiomeComposites() {
+        const variants = [
+          { key: 'java', tint: '#82bd54' },
+          { key: 'bedrock', tint: '#72b852' }
+        ];
+        for (let i = 0; i < variants.length; i++) {
+          const { key, tint } = variants[i];
+          const grassTile = makeOffscreen(16, 16);
+          const gg = grassTile.getContext('2d');
+          gg.drawImage(rawSprites.grass_block_side, 0, 0, 16, 16);
+          if (loadedReal.grass_block_side && loadedReal.grass_block_side_overlay) {
+            const tintedOverlay = tintSprite(rawSprites.grass_block_side_overlay, tint);
+            gg.drawImage(tintedOverlay, 0, 0, 16, 16);
+          }
+          compositeSprites[`grass_${key}`] = grassTile;
+
+          const shortDay = loadedReal.short_grass
+            ? tintSprite(rawSprites.short_grass, tint)
+            : rawSprites.short_grass;
+          compositeSprites[`short_grass_${key}_day`] = shortDay;
+          compositeSprites[`short_grass_${key}_night`] = shadeAlphaSprite(shortDay, 'rgba(10, 19, 36, 0.62)');
+        }
+      }
+
+      function invalidateTerrainChunks() {
+        terrainChunkCache.clear();
+        terrainChunkSignature = '';
+      }
+
+      function scheduleTextureRefresh() {
+        if (textureRefreshTimer) return;
+        textureRefreshTimer = setTimeout(() => {
+          textureRefreshTimer = null;
+          textureVersion++;
+          rebuildBiomeComposites();
+          invalidateTerrainChunks();
+          drawScene(0);
+        }, 65);
+      }
+
+      function loadRealMinecraftTextures() {
+        for (let i = 0; i < TEXTURE_KEYS.length; i++) {
+          const key = TEXTURE_KEYS[i];
+          const img = new Image();
+          img.decoding = 'async';
+          let triedFallback = false;
+          img.onload = function() {
+            if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+              rawSprites[key] = img;
+              loadedReal[key] = true;
+              scheduleTextureRefresh();
+            }
+          };
+          img.onerror = function() {
+            if (!triedFallback) {
+              triedFallback = true;
+              img.src = `${TEX_CDN_2}${key}.png`;
+            }
+          };
+          img.src = `${TEX_CDN_1}${key}.png`;
+        }
+      }
+
+      function drawOrientedTile(targetCtx, sprite, x, y, size, mode, variant) {
+        if (!sprite) return;
+        const v = variant | 0;
+        if (v === 0) {
+          targetCtx.drawImage(sprite, x, y, size, size);
+          return;
+        }
+        const half = size * 0.5;
+        targetCtx.save();
+        targetCtx.translate(x + half, y + half);
+        if (mode === 'full8') {
+          const rot = v & 3;
+          if (rot === 1) targetCtx.transform(0, 1, -1, 0, 0, 0);
+          else if (rot === 2) targetCtx.transform(-1, 0, 0, -1, 0, 0);
+          else if (rot === 3) targetCtx.transform(0, -1, 1, 0, 0, 0);
+          if (v & 4) targetCtx.scale(-1, 1);
+        } else if (mode === 'hv4') {
+          targetCtx.scale((v & 1) ? -1 : 1, (v & 2) ? -1 : 1);
+        } else {
+          if (v & 1) targetCtx.scale(-1, 1);
+        }
+        targetCtx.drawImage(sprite, -half, -half, size, size);
+        targetCtx.restore();
       }
 
       function applyCssBackdropVars(t) {
@@ -23746,13 +24030,18 @@
       window.syncMcLiveBgState = function(forceKey) {
         const nextKey = forceKey && WORLD_THEMES[forceKey] ? forceKey : detectActiveBgThemeKey();
         if (nextKey !== currentThemeKey) {
+          const prevSubMode = activeTheme ? activeTheme.subMode : '';
           currentThemeKey = nextKey;
           activeTheme = WORLD_THEMES[nextKey] || WORLD_THEMES['portal-java'];
+          if (activeTheme.subMode !== prevSubMode) {
+            invalidateTerrainChunks();
+          }
           applyCssBackdropVars(activeTheme);
           drawScene(0);
         }
       };
       window.refreshMcLiveBgDayNight = function() {
+        invalidateTerrainChunks();
         drawScene(0);
       };
 
@@ -23774,95 +24063,206 @@
         const isMob = viewW < 640;
         const cols = Math.ceil(viewW / BLOCK) + 1;
 
-        // 1. Subtle Twinkling Sky Stars
-        const starCount = isMob ? 28 : 52;
+        // 1. Subtle Twinkling Pixel Sky Stars
+        const starCount = isMob ? 32 : 62;
         stars = [];
         for (let i = 0; i < starCount; i++) {
           stars.push({
             x: Math.floor((hash2D(i, 11) * viewW) / 2) * 2,
-            y: Math.floor((hash2D(i, 23) * (viewH * 0.60)) / 2) * 2,
-            size: hash2D(i, 37) > 0.80 ? 2 : 1.5,
-            speed: 1.1 + hash2D(i, 51) * 1.8,
+            y: Math.floor((hash2D(i, 23) * (viewH * 0.62)) / 2) * 2,
+            size: hash2D(i, 37) > 0.82 ? 2 : 1.5,
+            speed: 1.0 + hash2D(i, 51) * 1.7,
             phase: hash2D(i, 67) * Math.PI * 2
           });
         }
 
-        // 2. Soft Translucent Blocky Minecraft Clouds
-        const cloudCount = isMob ? 4 : 6;
+        // 2. Classic 2-Tone Blocky Minecraft Clouds
+        const cloudCount = isMob ? 4 : 7;
         clouds = [];
         for (let i = 0; i < cloudCount; i++) {
-          const wBlocks = 4 + Math.floor(hash2D(i, 101) * 4);
+          const wBlocks = 4 + Math.floor(hash2D(i, 101) * 5);
           clouds.push({
-            x: hash2D(i, 113) * (viewW + 240) - 120,
-            y: 42 + Math.floor(hash2D(i, 127) * (viewH * 0.26) / 8) * 8,
-            w: wBlocks * 22,
+            x: hash2D(i, 113) * (viewW + 280) - 140,
+            y: 44 + Math.floor((hash2D(i, 127) * (viewH * 0.26)) / 8) * 8,
+            w: wBlocks * 24,
             h: 12 + (i % 2) * 4,
-            speed: 6 + hash2D(i, 139) * 8
+            speed: 5 + hash2D(i, 139) * 7
           });
         }
 
-        // 3. Calm Overworld Horizon Ridge & Underground Stone/Deepslate Strata (90 rows deep)
-        const totalRows = 90;
-        const baseSurfRow = Math.floor((viewH * 0.68) / BLOCK);
+        // 3. Distant Render-Distance Fog Horizon Hills (16px stepped pixel silhouette)
+        const baseSurfRow = Math.floor((viewH * 0.69) / BLOCK);
+        const farStep = 16;
+        const farCount = Math.ceil(viewW / farStep) + 2;
+        farHills = [];
+        for (let i = 0; i < farCount; i++) {
+          const nFar = valueNoise1D(i * 0.09, 211) * 0.68 + valueNoise1D(i * 0.21, 223) * 0.32;
+          const elevPx = Math.round((16 + nFar * 52) / 8) * 8;
+          farHills.push(elevPx);
+        }
+
+        // 4. Natural Terraced Overworld Plains & Realistic Underground Geology
         terrainCols = [];
         mineGrid = [];
 
         for (let c = 0; c < cols; c++) {
-          const hillOffset = Math.round(
-            Math.sin(c * 0.14) * 1.2 +
-            Math.cos(c * 0.28 + 0.6) * 0.8
-          );
+          const hillNoise =
+            valueNoise1D(c * 0.085, 311) * 0.72 +
+            valueNoise1D(c * 0.22, 337) * 0.28;
+          const hillOffset = Math.round((hillNoise - 0.5) * 4.2);
           const surfRow = Math.max(6, baseSurfRow - hillOffset);
-          terrainCols.push({ surfRow });
+          const dirtDepth = 2 + Math.floor(valueNoise1D(c * 0.24, 353) * 2.45);
+          terrainCols.push({ surfRow, dirtDepth });
 
-          const colCells = [];
-          for (let r = 0; r < totalRows; r++) {
+          const colCells = new Array(TOTAL_ROWS).fill(null);
+          for (let r = 0; r < TOTAL_ROWS; r++) {
             const depth = r - surfRow;
-            if (depth < 0) {
-              colCells.push(null);
-              continue;
-            }
+            if (depth < 0) continue;
+
             if (depth === 0) {
-              colCells.push({ kind: 'grass', shade: hash2D(c, r) });
-              continue;
-            }
-            if (depth <= 2) {
-              colCells.push({ kind: 'dirt', shade: hash2D(c, r) });
-              continue;
-            }
-
-            // Subtle dark cave hollows
-            const caveNoise =
-              Math.sin(c * 0.24 + r * 0.20) * 0.5 +
-              Math.cos(c * 0.15 - r * 0.31) * 0.5;
-            if (depth > 5 && depth < 72 && caveNoise > 0.58) {
-              colCells.push({ kind: 'cave', depth });
+              colCells[r] = {
+                kind: 'grass',
+                variant: hash2D(c, r + 91) > 0.5 ? 1 : 0,
+                depth: 0
+              };
               continue;
             }
 
-            // Clean Stone -> Deepslate strata with very sparse, subtle mineral glints
-            const isDeepslate = depth >= 26 + Math.floor(hash2D(c, r * 3) * 3);
-            const oreRoll = hash2D(c * 7 + 13, r * 11 + 29);
-            let ore = null;
-            if (depth >= 5 && depth < 18 && oreRoll < 0.045) {
-              ore = oreRoll < 0.025 ? 'iron' : 'copper';
-            } else if (depth >= 18 && depth < 30 && oreRoll < 0.040) {
-              ore = oreRoll < 0.020 ? 'gold' : 'emerald';
-            } else if (depth >= 30 && oreRoll < 0.038) {
-              ore = oreRoll < 0.022 ? 'diamond' : 'redstone';
+            if (depth <= dirtDepth) {
+              const coarseVal = valueNoise2D(c * 0.32, r * 0.38, 19);
+              colCells[r] = {
+                kind: coarseVal > 0.74 ? 'coarse_dirt' : 'dirt',
+                variant: Math.floor(hash2D(c * 3 + 7, r * 5 + 11) * 8),
+                depth
+              };
+              continue;
             }
 
-            colCells.push({
-              kind: isDeepslate ? 'deepslate' : 'stone',
-              depth,
-              ore,
-              shade: hash2D(c, r)
-            });
+            // Jagged bottom bedrock rows
+            if (r === TOTAL_ROWS - 1 || (r === TOTAL_ROWS - 2 && hash2D(c, r) < 0.65) || (r === TOTAL_ROWS - 3 && hash2D(c, r) < 0.28)) {
+              colCells[r] = {
+                kind: 'bedrock',
+                variant: Math.floor(hash2D(c, r + 503) * 4),
+                depth
+              };
+              continue;
+            }
+
+            // Smooth 1.18+ stone -> deepslate transition
+            let isDeepslate = false;
+            if (depth >= 29) {
+              isDeepslate = true;
+            } else if (depth >= 22) {
+              const prob = (depth - 21) / 9;
+              isDeepslate = hash2D(c * 5 + 17, r * 7 + 23) < prob;
+            }
+
+            // Organic subterranean caves with recessed rock wall behind them
+            const caveVal =
+              valueNoise2D(c * 0.16, r * 0.19, 41) * 0.66 +
+              valueNoise2D(c * 0.34, r * 0.36, 67) * 0.34;
+            if (depth >= 7 && r < TOTAL_ROWS - 5 && caveVal > 0.745) {
+              colCells[r] = {
+                kind: 'cave',
+                backKind: isDeepslate ? 'deepslate' : 'stone',
+                variant: Math.floor(hash2D(c * 9 + 1, r * 13 + 3) * (isDeepslate ? 4 : 8)),
+                depth
+              };
+              continue;
+            }
+
+            let rockKind = isDeepslate ? 'deepslate' : 'stone';
+            if (!isDeepslate) {
+              const gravelVal = valueNoise2D(c * 0.30, r * 0.35, 83);
+              const andesiteVal = valueNoise2D(c * 0.24, r * 0.26, 97);
+              const tuffVal = valueNoise2D(c * 0.26, r * 0.28, 109);
+              if (depth <= 11 && gravelVal > 0.77) {
+                rockKind = 'gravel';
+              } else if (depth >= 18 && tuffVal > 0.74) {
+                rockKind = 'tuff';
+              } else if (andesiteVal > 0.72) {
+                rockKind = 'andesite';
+              }
+            } else {
+              const tuffVal = valueNoise2D(c * 0.25, r * 0.27, 109);
+              if (tuffVal > 0.74) {
+                rockKind = 'tuff';
+              }
+            }
+
+            colCells[r] = {
+              kind: rockKind,
+              variant: Math.floor(hash2D(c * 11 + 3, r * 17 + 5) * (rockKind === 'deepslate' ? 4 : 8)),
+              depth
+            };
           }
           mineGrid.push(colCells);
         }
 
-        // 4. Dimension Silhouette Columns (End / Nether / Ancient City)
+        // 4b. Sparse natural short_grass blades directly atop gentle grass surface blocks
+        for (let c = 0; c < cols; c++) {
+          const sr = terrainCols[c].surfRow;
+          if (sr > 1 && hash2D(c, 913) < 0.25) {
+            const leftHigher = c > 0 && terrainCols[c - 1].surfRow < sr;
+            const rightHigher = c < cols - 1 && terrainCols[c + 1].surfRow < sr;
+            if (!(leftHigher && rightHigher)) {
+              mineGrid[c][sr - 1] = {
+                kind: 'short_grass',
+                variant: hash2D(c, 977) > 0.5 ? 1 : 0,
+                depth: -1
+              };
+            }
+          }
+        }
+
+        // 4c. Realistic Clustered Ore Veins (2-4 connected blocks, authentic Minecraft depth bands)
+        const veinOffsets = [[0, 0], [1, 0], [0, 1], [1, 1], [-1, 0], [0, -1]];
+        for (let c = 0; c < cols; c++) {
+          for (let r = 0; r < TOTAL_ROWS - 4; r++) {
+            const cell = mineGrid[c][r];
+            if (!cell || (cell.kind !== 'stone' && cell.kind !== 'deepslate')) continue;
+            const depth = cell.depth;
+            if (depth < 5) continue;
+            const seedRoll = hash2D(c * 13 + 29, r * 19 + 43);
+            if (seedRoll >= 0.0175) continue;
+
+            const typeRoll = hash2D(c * 23 + 7, r * 31 + 11);
+            let stoneOre = 'coal_ore';
+            let deepOre = 'deepslate_iron_ore';
+            if (depth < 16) {
+              if (typeRoll < 0.44) { stoneOre = 'coal_ore'; deepOre = 'deepslate_iron_ore'; }
+              else if (typeRoll < 0.78) { stoneOre = 'iron_ore'; deepOre = 'deepslate_iron_ore'; }
+              else { stoneOre = 'copper_ore'; deepOre = 'deepslate_iron_ore'; }
+            } else if (depth < 27) {
+              if (typeRoll < 0.36) { stoneOre = 'iron_ore'; deepOre = 'deepslate_iron_ore'; }
+              else if (typeRoll < 0.62) { stoneOre = 'gold_ore'; deepOre = 'deepslate_gold_ore'; }
+              else if (typeRoll < 0.80) { stoneOre = 'lapis_ore'; deepOre = 'deepslate_lapis_ore'; }
+              else if (typeRoll < 0.93) { stoneOre = 'coal_ore'; deepOre = 'deepslate_redstone_ore'; }
+              else { stoneOre = 'emerald_ore'; deepOre = 'deepslate_diamond_ore'; }
+            } else {
+              if (typeRoll < 0.26) { stoneOre = 'iron_ore'; deepOre = 'deepslate_iron_ore'; }
+              else if (typeRoll < 0.50) { stoneOre = 'gold_ore'; deepOre = 'deepslate_redstone_ore'; }
+              else if (typeRoll < 0.70) { stoneOre = 'gold_ore'; deepOre = 'deepslate_gold_ore'; }
+              else if (typeRoll < 0.85) { stoneOre = 'lapis_ore'; deepOre = 'deepslate_lapis_ore'; }
+              else { stoneOre = 'emerald_ore'; deepOre = 'deepslate_diamond_ore'; }
+            }
+
+            const veinSize = 2 + Math.floor(hash2D(c + 5, r + 9) * 2.4);
+            for (let v = 0; v < veinSize && v < veinOffsets.length; v++) {
+              const nc = c + veinOffsets[v][0];
+              const nr = r + veinOffsets[v][1];
+              if (nc < 0 || nc >= cols || nr < 0 || nr >= TOTAL_ROWS - 4) continue;
+              const target = mineGrid[nc][nr];
+              if (!target || (target.kind !== 'stone' && target.kind !== 'deepslate')) continue;
+              target.kind = target.kind === 'deepslate' ? deepOre : stoneOre;
+              target.isOre = true;
+              target.isDeepslateOre = target.kind.startsWith('deepslate_');
+              target.variant = hash2D(nc + 19, nr + 37) > 0.5 ? 1 : 0;
+            }
+          }
+        }
+
+        // 5. Dimension Silhouette Columns (End / Nether / Ancient City)
         netherCols = [];
         for (let c = 0; c < cols; c++) {
           const ceilBlocks = 1 + Math.floor(Math.abs(Math.sin(c * 0.22) * 1.8 + Math.cos(c * 0.37) * 1.2));
@@ -23874,7 +24274,7 @@
           });
         }
 
-        // 5. Subtle Ambient Motes (14-22 low-opacity particles)
+        // 6. Subtle Ambient Motes (12-20 low-opacity particles)
         const emberCount = isMob ? 12 : 20;
         dimensionEmbers = [];
         for (let i = 0; i < emberCount; i++) {
@@ -23887,12 +24287,222 @@
             phase: Math.random() * Math.PI * 2
           });
         }
+
+        invalidateTerrainChunks();
+      }
+
+      function isSolidCell(c, r) {
+        if (c < 0 || c >= mineGrid.length || r < 0 || r >= TOTAL_ROWS) return false;
+        const cell = mineGrid[c][r];
+        return !!(cell && cell.kind !== 'cave' && cell.kind !== 'short_grass');
+      }
+
+      function getOrBuildTerrainChunk(chunkIdx, isDaySky, isBedrockMode) {
+        const sig = `${isDaySky ? 'D' : 'N'}|${isBedrockMode ? 'B' : 'J'}|${mineGrid.length}|${textureVersion}`;
+        if (sig !== terrainChunkSignature) {
+          terrainChunkCache.clear();
+          terrainChunkSignature = sig;
+        }
+        const existing = terrainChunkCache.get(chunkIdx);
+        if (existing) return existing;
+
+        const cols = mineGrid.length;
+        const startRow = chunkIdx * CHUNK_ROWS;
+        const endRow = Math.min(TOTAL_ROWS, startRow + CHUNK_ROWS);
+        const rowsInChunk = endRow - startRow;
+        const chunkCanvas = makeOffscreen(cols * BLOCK, rowsInChunk * BLOCK);
+        const cctx = chunkCanvas.getContext('2d');
+        if (!cctx) return chunkCanvas;
+        cctx.imageSmoothingEnabled = false;
+
+        const grassSprite = isBedrockMode ? compositeSprites.grass_bedrock : compositeSprites.grass_java;
+        const shortGrassSprite = isDaySky
+          ? (isBedrockMode ? compositeSprites.short_grass_bedrock_day : compositeSprites.short_grass_java_day)
+          : (isBedrockMode ? compositeSprites.short_grass_bedrock_night : compositeSprites.short_grass_java_night);
+
+        for (let c = 0; c < cols; c++) {
+          const x = c * BLOCK;
+          const colCells = mineGrid[c];
+          const colMeta = terrainCols[c] || { surfRow: 0, dirtDepth: 3 };
+          const normDist = Math.abs((x + BLOCK * 0.5) - viewW * 0.5) / Math.max(1, viewW * 0.5);
+          const centerCalm = Math.max(0, 1 - normDist * 1.15) * (isDaySky ? 0.055 : 0.04);
+
+          for (let r = startRow; r < endRow; r++) {
+            const cell = colCells[r];
+            if (!cell) continue;
+            const y = (r - startRow) * BLOCK;
+            const depth = cell.depth;
+
+            if (cell.kind === 'short_grass') {
+              cctx.save();
+              cctx.globalAlpha = isDaySky ? 0.90 : 0.78;
+              drawOrientedTile(cctx, shortGrassSprite, x, y, BLOCK, 'h2', cell.variant);
+              cctx.restore();
+              continue;
+            }
+
+            if (cell.kind === 'grass') {
+              drawOrientedTile(cctx, grassSprite, x, y, BLOCK, 'h2', cell.variant);
+
+              // Smooth vertical sunlight/moonlight falloff from turf top into soil bottom (zero horizontal seam!)
+              const gg = cctx.createLinearGradient(0, y, 0, y + BLOCK);
+              if (isDaySky) {
+                gg.addColorStop(0, 'rgba(10, 18, 28, 0.11)');
+                gg.addColorStop(0.38, 'rgba(10, 16, 24, 0.16)');
+                gg.addColorStop(1, `rgba(10, 13, 19, ${(0.28 + centerCalm * 0.5).toFixed(3)})`);
+              } else {
+                gg.addColorStop(0, 'rgba(10, 19, 36, 0.54)');
+                gg.addColorStop(0.42, 'rgba(9, 16, 30, 0.59)');
+                gg.addColorStop(1, `rgba(8, 12, 22, ${(0.64 + centerCalm * 0.5).toFixed(3)})`);
+              }
+              cctx.fillStyle = gg;
+              cctx.fillRect(x, y, BLOCK, BLOCK);
+
+              // Whisper-soft top skylight catch-light along open sky face
+              cctx.fillStyle = isDaySky ? 'rgba(255, 250, 224, 0.09)' : 'rgba(182, 214, 255, 0.09)';
+              cctx.fillRect(x, y, BLOCK, 2);
+
+              // Stepped terrain directional ambient occlusion shadow when neighbor column is higher
+              if (isSolidCell(c - 1, r - 1)) {
+                const lg = cctx.createLinearGradient(x, 0, x + 9, 0);
+                lg.addColorStop(0, isDaySky ? 'rgba(8, 15, 24, 0.34)' : 'rgba(4, 8, 16, 0.42)');
+                lg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                cctx.fillStyle = lg;
+                cctx.fillRect(x, y, 9, BLOCK);
+              }
+              if (isSolidCell(c + 1, r - 1)) {
+                const rg = cctx.createLinearGradient(x + BLOCK - 9, 0, x + BLOCK, 0);
+                rg.addColorStop(0, 'rgba(0, 0, 0, 0)');
+                rg.addColorStop(1, isDaySky ? 'rgba(8, 15, 24, 0.30)' : 'rgba(4, 8, 16, 0.38)');
+                cctx.fillStyle = rg;
+                cctx.fillRect(x + BLOCK - 9, y, 9, BLOCK);
+              }
+              continue;
+            }
+
+            if (cell.kind === 'dirt' || cell.kind === 'coarse_dirt') {
+              const sprite = rawSprites[cell.kind] || rawSprites.dirt;
+              drawOrientedTile(cctx, sprite, x, y, BLOCK, 'full8', cell.variant);
+
+              const span = Math.max(1, colMeta.dirtDepth);
+              const t0 = Math.min(1, Math.max(0, (depth - 1) / span));
+              const t1 = Math.min(1, Math.max(0, depth / span));
+              const a0 = isDaySky
+                ? (0.28 + t0 * 0.26 + centerCalm * (0.5 + 0.5 * t0))
+                : (0.64 + t0 * 0.09 + centerCalm * (0.5 + 0.5 * t0));
+              const a1 = isDaySky
+                ? (0.28 + t1 * 0.26 + centerCalm * (0.5 + 0.5 * t1))
+                : (0.64 + t1 * 0.09 + centerCalm * (0.5 + 0.5 * t1));
+              const dg = cctx.createLinearGradient(0, y, 0, y + BLOCK);
+              if (isDaySky) {
+                dg.addColorStop(0, `rgba(10, 13, 19, ${a0.toFixed(3)})`);
+                dg.addColorStop(1, `rgba(9, 12, 18, ${a1.toFixed(3)})`);
+              } else {
+                dg.addColorStop(0, `rgba(8, 12, 22, ${a0.toFixed(3)})`);
+                dg.addColorStop(1, `rgba(7, 10, 18, ${a1.toFixed(3)})`);
+              }
+              cctx.fillStyle = dg;
+              cctx.fillRect(x, y, BLOCK, BLOCK);
+              continue;
+            }
+
+            if (cell.kind === 'cave') {
+              const backSprite = rawSprites[cell.backKind] || rawSprites.stone;
+              const backMode = cell.backKind === 'deepslate' ? 'hv4' : 'full8';
+              drawOrientedTile(cctx, backSprite, x, y, BLOCK, backMode, cell.variant);
+
+              const depthT = Math.min(1, Math.max(0, (depth - 3) / 34));
+              const caveWash = isDaySky ? (0.80 + depthT * 0.06) : (0.86 + depthT * 0.05);
+              cctx.fillStyle = `rgba(4, 6, 11, ${caveWash.toFixed(3)})`;
+              cctx.fillRect(x, y, BLOCK, BLOCK);
+
+              // Carved 3D cavern ambient occlusion shadows cast from adjacent solid rock walls
+              if (isSolidCell(c, r - 1)) {
+                const topAO = cctx.createLinearGradient(0, y, 0, y + 11);
+                topAO.addColorStop(0, 'rgba(0, 0, 0, 0.58)');
+                topAO.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                cctx.fillStyle = topAO;
+                cctx.fillRect(x, y, BLOCK, 11);
+              }
+              if (isSolidCell(c - 1, r)) {
+                const leftAO = cctx.createLinearGradient(x, 0, x + 9, 0);
+                leftAO.addColorStop(0, 'rgba(0, 0, 0, 0.42)');
+                leftAO.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                cctx.fillStyle = leftAO;
+                cctx.fillRect(x, y, 9, BLOCK);
+              }
+              if (isSolidCell(c + 1, r)) {
+                const rightAO = cctx.createLinearGradient(x + BLOCK - 9, 0, x + BLOCK, 0);
+                rightAO.addColorStop(0, 'rgba(0, 0, 0, 0)');
+                rightAO.addColorStop(1, 'rgba(0, 0, 0, 0.42)');
+                cctx.fillStyle = rightAO;
+                cctx.fillRect(x + BLOCK - 9, y, 9, BLOCK);
+              }
+              if (isSolidCell(c, r + 1)) {
+                const botAO = cctx.createLinearGradient(0, y + BLOCK - 7, 0, y + BLOCK);
+                botAO.addColorStop(0, 'rgba(0, 0, 0, 0)');
+                botAO.addColorStop(1, 'rgba(0, 0, 0, 0.30)');
+                cctx.fillStyle = botAO;
+                cctx.fillRect(x, y + BLOCK - 7, BLOCK, 7);
+              }
+              continue;
+            }
+
+            // Solid subterranean rock strata (stone, andesite, gravel, tuff, deepslate, bedrock, authentic ores)
+            const sprite = rawSprites[cell.kind] || rawSprites.stone;
+            const mode = cell.isOre
+              ? 'h2'
+              : ((cell.kind === 'deepslate' || cell.kind === 'bedrock') ? 'hv4' : 'full8');
+            drawOrientedTile(cctx, sprite, x, y, BLOCK, mode, cell.variant);
+
+            const depthT = Math.min(1, Math.max(0, (depth - 3) / 34));
+            const isDarkBase = cell.kind === 'deepslate' || cell.kind === 'bedrock' || cell.isDeepslateOre;
+            const isTuff = cell.kind === 'tuff';
+            let washAlpha;
+            if (isDaySky) {
+              if (isDarkBase) washAlpha = 0.44 + depthT * 0.12 + centerCalm;
+              else if (isTuff) washAlpha = 0.48 + depthT * 0.14 + centerCalm;
+              else washAlpha = 0.55 + depthT * 0.16 + centerCalm;
+              if (cell.isOre) washAlpha -= cell.isDeepslateOre ? 0.08 : 0.06;
+            } else {
+              if (isDarkBase) washAlpha = 0.56 + depthT * 0.10 + centerCalm;
+              else if (isTuff) washAlpha = 0.62 + depthT * 0.10 + centerCalm;
+              else washAlpha = 0.68 + depthT * 0.11 + centerCalm;
+              if (cell.isOre) washAlpha -= cell.isDeepslateOre ? 0.09 : 0.06;
+            }
+            washAlpha = Math.max(0.30, Math.min(0.84, washAlpha));
+            cctx.fillStyle = isDaySky
+              ? `rgba(8, 11, 17, ${washAlpha.toFixed(3)})`
+              : `rgba(6, 9, 15, ${washAlpha.toFixed(3)})`;
+            cctx.fillRect(x, y, BLOCK, BLOCK);
+
+            // Soft contact shadow where dirt overburden meets stone crust
+            const aboveCell = r > 0 ? colCells[r - 1] : null;
+            if (aboveCell && (aboveCell.kind === 'dirt' || aboveCell.kind === 'coarse_dirt')) {
+              const crustAO = cctx.createLinearGradient(0, y, 0, y + 5);
+              crustAO.addColorStop(0, 'rgba(0, 0, 0, 0.20)');
+              crustAO.addColorStop(1, 'rgba(0, 0, 0, 0)');
+              cctx.fillStyle = crustAO;
+              cctx.fillRect(x, y, BLOCK, 5);
+            }
+
+            // Subtle underside rim shadow where solid rock overhangs a cave ceiling
+            const belowCell = r + 1 < TOTAL_ROWS ? colCells[r + 1] : null;
+            if (belowCell && belowCell.kind === 'cave') {
+              cctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
+              cctx.fillRect(x, y + BLOCK - 3, BLOCK, 3);
+            }
+          }
+        }
+
+        terrainChunkCache.set(chunkIdx, chunkCanvas);
+        return chunkCanvas;
       }
 
       function resizeCanvas() {
         viewW = window.innerWidth || 390;
         viewH = window.innerHeight || 844;
-        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        dpr = (window.devicePixelRatio || 1) >= 1.75 ? 2 : 1;
         canvas.width = Math.round(viewW * dpr);
         canvas.height = Math.round(viewH * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -23901,7 +24511,41 @@
         drawScene(0);
       }
 
-      // Draw Sky: Night (Stars + Moon) OR Day (Minecraft Bright Square Sun + White Clouds!)
+      // Subtle distant Minecraft render-distance fog hills (sits strictly inside sky clip)
+      function drawDistantFogHills(camY, isDaySky) {
+        if (!farHills.length || !terrainCols.length) return;
+        const baseHorizonY = Math.round((viewH * 0.69) - camY * 0.56);
+        if (baseHorizonY < -40 || baseHorizonY > viewH + 120) return;
+
+        const farStep = 16;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0, viewH + 4);
+        for (let i = 0; i < farHills.length; i++) {
+          const x = i * farStep;
+          const hy = baseHorizonY - farHills[i];
+          ctx.lineTo(x, hy);
+          ctx.lineTo(x + farStep, hy);
+        }
+        ctx.lineTo(viewW + farStep, viewH + 4);
+        ctx.closePath();
+
+        const hillGrad = ctx.createLinearGradient(0, baseHorizonY - 76, 0, baseHorizonY + 48);
+        if (isDaySky) {
+          hillGrad.addColorStop(0, 'rgba(108, 160, 212, 0.42)');
+          hillGrad.addColorStop(0.6, 'rgba(146, 194, 234, 0.26)');
+          hillGrad.addColorStop(1, 'rgba(196, 228, 252, 0.08)');
+        } else {
+          hillGrad.addColorStop(0, 'rgba(17, 29, 48, 0.72)');
+          hillGrad.addColorStop(0.65, 'rgba(12, 20, 34, 0.46)');
+          hillGrad.addColorStop(1, 'rgba(9, 14, 24, 0.16)');
+        }
+        ctx.fillStyle = hillGrad;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Draw Sky: Night (Stars + Cratered Pixel Moon) OR Day (Minecraft Pixel Sun + 2-Tone Clouds)
       function drawSkyAndClouds(dt, camY, isSunMode) {
         const skyVis = Math.max(0, 1 - camY / (viewH * 0.88));
         if (skyVis <= 0.01) return;
@@ -23911,10 +24555,10 @@
         if (!isDaySky) {
           for (let i = 0; i < stars.length; i++) {
             const st = stars[i];
-            const sy = Math.round(st.y - camY * 0.35);
+            const sy = Math.round(st.y - camY * 0.32);
             if (sy < -8 || sy > viewH) continue;
-            const twinkle = 0.15 + (Math.sin(timeAcc * st.speed + st.phase) * 0.5 + 0.5) * 0.35;
-            ctx.fillStyle = `rgba(216, 232, 255, ${(twinkle * skyVis).toFixed(3)})`;
+            const twinkle = 0.16 + (Math.sin(timeAcc * st.speed + st.phase) * 0.5 + 0.5) * 0.36;
+            ctx.fillStyle = `rgba(218, 234, 255, ${(twinkle * skyVis).toFixed(3)})`;
             ctx.fillRect(st.x, sy, st.size, st.size);
           }
 
@@ -23948,77 +24592,86 @@
           }
         }
 
-        // 3. Minecraft Square Sun (Day) or Minecraft Moon (Night)
-        const mSize = viewW < 640 ? 34 : 46;
+        // 3. Minecraft Pixel Sun (Day) or Cratered Pixel Moon (Night)
+        const mSize = viewW < 640 ? 32 : 44;
         const mx = Math.round(viewW * 0.85);
-        const my = Math.round(viewH * 0.15 - camY * 0.45);
+        const my = Math.round(viewH * 0.15 - camY * 0.42);
         if (my > -mSize * 2) {
           const half = Math.round(mSize * 0.5);
           if (isDaySky) {
-            ctx.fillStyle = `rgba(254, 240, 138, ${(0.16 * skyVis).toFixed(3)})`;
-            ctx.fillRect(mx - half - 14, my - half - 14, mSize + 28, mSize + 28);
-            ctx.fillStyle = `rgba(253, 224, 71, ${(0.45 * skyVis).toFixed(3)})`;
-            ctx.fillRect(mx - half - 6, my - half - 6, mSize + 12, mSize + 12);
-            ctx.fillStyle = `rgba(254, 249, 195, ${(0.88 * skyVis).toFixed(3)})`;
+            ctx.fillStyle = `rgba(254, 249, 195, ${(0.28 * skyVis).toFixed(3)})`;
+            ctx.fillRect(mx - half - 4, my - half - 4, mSize + 8, mSize + 8);
+            ctx.fillStyle = `rgba(254, 252, 224, ${(0.92 * skyVis).toFixed(3)})`;
             ctx.fillRect(mx - half, my - half, mSize, mSize);
-            const inner = Math.round(mSize * 0.56);
-            const iHalf = Math.round(inner * 0.5);
-            ctx.fillStyle = `rgba(255, 255, 255, ${(0.92 * skyVis).toFixed(3)})`;
-            ctx.fillRect(mx - iHalf, my - iHalf, inner, inner);
+            const pad = Math.max(4, Math.round(mSize * 0.18));
+            ctx.fillStyle = `rgba(255, 255, 255, ${(0.96 * skyVis).toFixed(3)})`;
+            ctx.fillRect(mx - half + pad, my - half + pad, mSize - pad * 2, mSize - pad * 2);
           } else if (isSunMode) {
             const sunCol = activeTheme.horizon;
             ctx.fillStyle = rgb(sunCol, (0.06 * skyVis).toFixed(3));
-            ctx.fillRect(mx - half - 12, my - half - 12, mSize + 24, mSize + 24);
+            ctx.fillRect(mx - half - 10, my - half - 10, mSize + 20, mSize + 20);
             ctx.fillStyle = `rgba(254, 240, 138, ${(0.24 * skyVis).toFixed(3)})`;
             ctx.fillRect(mx - half, my - half, mSize, mSize);
           } else {
-            ctx.fillStyle = `rgba(186, 230, 253, ${(0.04 * skyVis).toFixed(3)})`;
-            ctx.fillRect(mx - half - 10, my - half - 10, mSize + 20, mSize + 20);
-            ctx.fillStyle = `rgba(226, 236, 248, ${(0.22 * skyVis).toFixed(3)})`;
+            const moonHalo = ctx.createRadialGradient(mx, my, mSize * 0.25, mx, my, mSize * 2.4);
+            moonHalo.addColorStop(0, `rgba(186, 218, 255, ${(0.12 * skyVis).toFixed(3)})`);
+            moonHalo.addColorStop(1, 'rgba(186, 218, 255, 0)');
+            ctx.fillStyle = moonHalo;
+            ctx.fillRect(mx - mSize * 3, my - mSize * 3, mSize * 6, mSize * 6);
+
+            ctx.fillStyle = `rgba(226, 236, 248, ${(0.34 * skyVis).toFixed(3)})`;
             ctx.fillRect(mx - half, my - half, mSize, mSize);
             const p = Math.max(4, Math.round(mSize / 6));
-            ctx.fillStyle = `rgba(71, 85, 105, ${(0.18 * skyVis).toFixed(3)})`;
+            ctx.fillStyle = `rgba(100, 116, 139, ${(0.26 * skyVis).toFixed(3)})`;
             ctx.fillRect(mx - half + p, my - half + p, p * 2, p);
-            ctx.fillRect(mx + Math.round(p * 0.3), my, p * 2, p * 2);
+            ctx.fillRect(mx - half + p, my - half + p * 2, p, p);
+            ctx.fillRect(mx + Math.round(p * 0.4), my, p * 2, p * 2);
+            ctx.fillStyle = `rgba(248, 250, 252, ${(0.24 * skyVis).toFixed(3)})`;
+            ctx.fillRect(mx - half, my - half, mSize, Math.max(2, Math.round(p * 0.5)));
           }
         }
 
-        // 4. Moving Blocky Minecraft Clouds (Bright White in Day, Subtle Cool in Night)
+        // 4. Moving 2-Tone Blocky Minecraft Clouds
         for (let i = 0; i < clouds.length; i++) {
           const cl = clouds[i];
           if (!prefersReducedMotion && dt > 0) {
             cl.x += cl.speed * dt;
-            if (cl.x > viewW + 60) cl.x = -cl.w - 60;
+            if (cl.x > viewW + 64) cl.x = -cl.w - 64;
           }
-          const cy = Math.round((cl.y - camY * 0.55) / 4) * 4;
+          const cy = Math.round((cl.y - camY * 0.50) / 4) * 4;
           if (cy < -36 || cy > viewH) continue;
           const cx = Math.round(cl.x / 4) * 4;
           if (isDaySky) {
-            ctx.fillStyle = `rgba(255, 255, 255, ${(0.55 * skyVis).toFixed(3)})`;
+            // Classic Minecraft 3D cloud underside + bright white top face
+            ctx.fillStyle = `rgba(255, 255, 255, ${(0.78 * skyVis).toFixed(3)})`;
             ctx.fillRect(cx, cy, cl.w, cl.h);
-            ctx.fillStyle = `rgba(255, 255, 255, ${(0.75 * skyVis).toFixed(3)})`;
+            ctx.fillStyle = `rgba(255, 255, 255, ${(0.88 * skyVis).toFixed(3)})`;
             ctx.fillRect(cx + 16, cy - 6, cl.w - 32, 6);
+            ctx.fillStyle = `rgba(196, 222, 248, ${(0.64 * skyVis).toFixed(3)})`;
+            ctx.fillRect(cx, cy + cl.h - 4, cl.w, 4);
           } else {
             ctx.fillStyle = isSunMode
               ? rgb(activeTheme.horizon, (0.06 * skyVis).toFixed(3))
-              : `rgba(203, 213, 225, ${(0.05 * skyVis).toFixed(3)})`;
+              : `rgba(168, 194, 228, ${(0.075 * skyVis).toFixed(3)})`;
             ctx.fillRect(cx, cy, cl.w, cl.h);
             ctx.fillRect(cx + 16, cy - 6, cl.w - 32, 6);
+            if (!isSunMode) {
+              ctx.fillStyle = `rgba(90, 118, 156, ${(0.055 * skyVis).toFixed(3)})`;
+              ctx.fillRect(cx, cy + cl.h - 4, cl.w, 4);
+            }
           }
         }
       }
 
-      // Draw Main Portal Vertical World: Instant 0ms Scroll from Sky to Underground Stone/Deepslate Strata
+      // Draw Main Portal Vertical World: Instant 0ms Scroll from Sky to Real Textured Underground Strata
       function drawOverworldAndUndergroundMines(dt, rawScrollY) {
         const cols = mineGrid.length;
-        const totalRows = cols > 0 ? mineGrid[0].length : 0;
-        const maxCamY = Math.max(0, (totalRows * BLOCK) - viewH);
-        // Direct 1:1 instant scroll mapping (0ms delay!)
+        const maxCamY = Math.max(0, (TOTAL_ROWS * BLOCK) - viewH);
         const camY = Math.min(maxCamY, rawScrollY * 0.78);
         const isDaySky = document.documentElement.classList.contains('theme-light');
 
-        if (isDaySky && terrainCols.length > 0) {
-          // Clip bright daytime sky STRICTLY ABOVE the Minecraft grass ridge! Everything below is solid black/dark underground.
+        if (terrainCols.length > 0) {
+          // Clip sky + distant fog hills STRICTLY ABOVE the foreground grass ridge!
           let maxSurfY = 0;
           ctx.save();
           ctx.beginPath();
@@ -24027,144 +24680,60 @@
           for (let c = terrainCols.length - 1; c >= 0; c--) {
             const sy = Math.round(terrainCols[c].surfRow * BLOCK - camY);
             if (sy > maxSurfY) maxSurfY = sy;
-            ctx.lineTo((c + 1) * BLOCK, Math.max(0, sy));
-            ctx.lineTo(c * BLOCK, Math.max(0, sy));
+            const clippedY = Math.max(0, sy + 1);
+            ctx.lineTo((c + 1) * BLOCK, clippedY);
+            ctx.lineTo(c * BLOCK, clippedY);
           }
           ctx.closePath();
           ctx.clip();
 
           if (maxSurfY > 0) {
-            const skyH = Math.max(120, Math.min(viewH, maxSurfY + 12));
-            const dayGrad = ctx.createLinearGradient(0, 0, 0, skyH);
-            dayGrad.addColorStop(0, '#2b86e2');
-            dayGrad.addColorStop(0.55, '#5fb4f9');
-            dayGrad.addColorStop(0.88, '#a6dbff');
-            dayGrad.addColorStop(1, '#d9efff');
-            ctx.fillStyle = dayGrad;
-            ctx.fillRect(0, 0, viewW, skyH);
+            if (isDaySky) {
+              const skyH = Math.max(120, Math.min(viewH, maxSurfY + 14));
+              const dayGrad = ctx.createLinearGradient(0, 0, 0, skyH);
+              dayGrad.addColorStop(0, '#3477d1');
+              dayGrad.addColorStop(0.50, '#5da0ec');
+              dayGrad.addColorStop(0.84, '#9ed0fa');
+              dayGrad.addColorStop(1, '#cce6fc');
+              ctx.fillStyle = dayGrad;
+              ctx.fillRect(0, 0, viewW, skyH);
 
-            // Warm sunlit glow radiating from the Minecraft square sun (strictly in sky)
-            const sunX = viewW * 0.85;
-            const sunY = viewH * 0.15 - camY * 0.45;
-            const sunRad = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, Math.max(viewW, viewH) * 0.36);
-            sunRad.addColorStop(0, 'rgba(255, 248, 185, 0.62)');
-            sunRad.addColorStop(0.35, 'rgba(254, 232, 145, 0.24)');
-            sunRad.addColorStop(1, 'rgba(254, 232, 145, 0)');
-            ctx.fillStyle = sunRad;
-            ctx.fillRect(0, 0, viewW, skyH);
-
+              // Soft warm sunlit atmosphere around the square sun
+              const sunX = viewW * 0.85;
+              const sunY = viewH * 0.15 - camY * 0.42;
+              const sunRad = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, Math.max(viewW, viewH) * 0.34);
+              sunRad.addColorStop(0, 'rgba(255, 250, 205, 0.52)');
+              sunRad.addColorStop(0.36, 'rgba(254, 236, 165, 0.18)');
+              sunRad.addColorStop(1, 'rgba(254, 236, 165, 0)');
+              ctx.fillStyle = sunRad;
+              ctx.fillRect(0, 0, viewW, skyH);
+            }
             drawSkyAndClouds(dt, camY, false);
+            drawDistantFogHills(camY, isDaySky);
           }
           ctx.restore();
         } else {
           drawSkyAndClouds(dt, camY, false);
         }
 
+        if (cols === 0) return;
+
+        // Blit visible pre-baked textured terrain chunks (instant 0ms scroll, crisp pixel art)
         const isBedrockMode = activeTheme.subMode === 'bedrock';
-        const startRow = Math.max(0, Math.floor((camY - 64) / BLOCK));
-        const endRow = Math.min(totalRows - 1, Math.ceil((camY + viewH + 64) / BLOCK));
-
-        for (let c = 0; c < cols; c++) {
-          const x = c * BLOCK;
-          const colCells = mineGrid[c];
-          const surfRow = terrainCols[c] ? terrainCols[c].surfRow : 0;
-          const centerDist = Math.abs((x + BLOCK * 0.5) - viewW * 0.5) / (viewW * 0.5);
-          const sideBoost = 0.78 + Math.pow(centerDist, 1.35) * 0.22;
-
-          for (let r = startRow; r <= endRow; r++) {
-            const cell = colCells[r];
-            if (!cell) continue;
-            const y = Math.round(r * BLOCK - camY);
-            const depth = Math.max(0, r - surfRow);
-            // Brighter right below surface, progressively darkening into deep underground cavern
-            const depthLight = Math.pow(Math.max(0, 1 - depth / 22), 1.35);
-            const shadeVar = Math.round((cell.shade || 0) * 14);
-
-            if (cell.kind === 'grass') {
-              if (isDaySky) {
-                const dr = Math.round(92 + shadeVar * 0.7);
-                const dg = Math.round(63 + shadeVar * 0.5);
-                const db = Math.round(42 + shadeVar * 0.35);
-                ctx.fillStyle = `rgb(${dr}, ${dg}, ${db})`;
-                ctx.fillRect(x, y, BLOCK, BLOCK);
-                ctx.fillStyle = isBedrockMode ? '#16a34a' : '#2ea44f';
-                ctx.fillRect(x, y, BLOCK, 7);
-                ctx.fillStyle = '#4ade80';
-                ctx.fillRect(x, y, BLOCK, 2);
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
-                ctx.fillRect(x, y + 7, BLOCK, 1);
-                ctx.fillRect(x, y + BLOCK - 1, BLOCK, 1);
-              } else {
-                const nr = Math.round(46 + shadeVar * 0.45);
-                const ng = Math.round(35 + shadeVar * 0.35);
-                const nb = Math.round(29 + shadeVar * 0.3);
-                ctx.fillStyle = `rgb(${nr}, ${ng}, ${nb})`;
-                ctx.fillRect(x, y, BLOCK, BLOCK);
-                ctx.fillStyle = isBedrockMode ? 'rgba(16, 185, 129, 0.78)' : 'rgba(34, 165, 78, 0.78)';
-                ctx.fillRect(x, y, BLOCK, 6);
-                ctx.fillStyle = 'rgba(74, 222, 128, 0.55)';
-                ctx.fillRect(x, y, BLOCK, 2);
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
-                ctx.fillRect(x, y + BLOCK - 1, BLOCK, 1);
-              }
-            } else if (cell.kind === 'dirt') {
-              const dl = Math.max(0.18, depthLight) * sideBoost;
-              const topDirt = isDaySky ? [94, 64, 42] : [54, 41, 34];
-              const lowDirt = [12, 11, 12];
-              const dr = Math.round(lowDirt[0] + (topDirt[0] - lowDirt[0]) * dl + shadeVar * 0.55 * dl);
-              const dg = Math.round(lowDirt[1] + (topDirt[1] - lowDirt[1]) * dl + shadeVar * 0.4 * dl);
-              const db = Math.round(lowDirt[2] + (topDirt[2] - lowDirt[2]) * dl + shadeVar * 0.3 * dl);
-              ctx.fillStyle = `rgb(${dr}, ${dg}, ${db})`;
-              ctx.fillRect(x, y, BLOCK, BLOCK);
-              // Crisp voxel block highlight & shadow bevel
-              ctx.fillStyle = `rgba(255, 240, 220, ${(0.09 * dl).toFixed(3)})`;
-              ctx.fillRect(x, y, BLOCK, 1);
-              ctx.fillRect(x, y, 1, BLOCK);
-              ctx.fillStyle = `rgba(0, 0, 0, ${(0.26 * dl).toFixed(3)})`;
-              ctx.fillRect(x, y + BLOCK - 1, BLOCK, 1);
-              ctx.fillRect(x + BLOCK - 1, y, 1, BLOCK);
-            } else if (cell.kind === 'stone' || cell.kind === 'deepslate') {
-              const isDeep = cell.kind === 'deepslate';
-              const dl = (isDeep ? depthLight * 0.45 : depthLight) * sideBoost;
-              const hiTone = isDaySky ? [78, 84, 96] : [54, 60, 72];
-              const loTone = [8, 10, 14];
-              const sr = Math.round(loTone[0] + (hiTone[0] - loTone[0]) * dl + shadeVar * 0.7 * Math.max(0.18, dl));
-              const sg = Math.round(loTone[1] + (hiTone[1] - loTone[1]) * dl + shadeVar * 0.7 * Math.max(0.18, dl));
-              const sb = Math.round(loTone[2] + (hiTone[2] - loTone[2]) * dl + shadeVar * 0.75 * Math.max(0.18, dl));
-              ctx.fillStyle = `rgb(${sr}, ${sg}, ${sb})`;
-              ctx.fillRect(x, y, BLOCK, BLOCK);
-
-              // Subtle voxel block seam (brighter near top, fading out smoothly in deep cavern)
-              ctx.fillStyle = `rgba(255, 255, 255, ${(0.015 + 0.085 * dl).toFixed(3)})`;
-              ctx.fillRect(x, y, BLOCK, 1);
-              ctx.fillRect(x, y, 1, BLOCK);
-              ctx.fillStyle = `rgba(0, 0, 0, ${(0.18 + 0.16 * dl).toFixed(3)})`;
-              ctx.fillRect(x, y + BLOCK - 1, BLOCK, 1);
-
-              // Mineral ore glints (visible clearly in upper/mid rock and softly deeper down)
-              if (cell.ore && (dl > 0.14 || centerDist > 0.30)) {
-                let oreCol = [148, 163, 184];
-                if (cell.ore === 'copper') oreCol = [196, 118, 78];
-                else if (cell.ore === 'gold') oreCol = [222, 184, 58];
-                else if (cell.ore === 'emerald') oreCol = [34, 205, 108];
-                else if (cell.ore === 'diamond') oreCol = [56, 189, 248];
-                else if (cell.ore === 'redstone') oreCol = [215, 68, 68];
-
-                const oreAlpha = Math.min(0.75, 0.14 + dl * 0.55 + centerDist * 0.16);
-                ctx.fillStyle = rgb(oreCol, oreAlpha.toFixed(3));
-                ctx.fillRect(x + 8, y + 10, 4, 4);
-                ctx.fillRect(x + 17, y + 15, 4, 4);
-              }
-            } else if (cell.kind === 'cave') {
-              const caveAlpha = 0.55 + (1 - depthLight) * 0.35;
-              ctx.fillStyle = `rgba(5, 7, 11, ${caveAlpha.toFixed(3)})`;
-              ctx.fillRect(x, y, BLOCK, BLOCK);
-            }
-          }
+        const firstChunk = Math.max(0, Math.floor((camY - BLOCK) / (CHUNK_ROWS * BLOCK)));
+        const lastChunk = Math.min(
+          Math.ceil(TOTAL_ROWS / CHUNK_ROWS) - 1,
+          Math.floor((camY + viewH + BLOCK) / (CHUNK_ROWS * BLOCK))
+        );
+        ctx.imageSmoothingEnabled = false;
+        for (let ci = firstChunk; ci <= lastChunk; ci++) {
+          const chunkCanvas = getOrBuildTerrainChunk(ci, isDaySky, isBedrockMode);
+          const drawY = Math.round(ci * CHUNK_ROWS * BLOCK - camY);
+          ctx.drawImage(chunkCanvas, 0, drawY);
         }
       }
 
-      // Draw THE END Atmosphere (Özel Kombolar & Kombo Stüdyosu) — Subtle & Clean
+      // Draw THE END Atmosphere (Özel Kombolar & Kombo Stüdyosu) — Real Textured & Subtle
       function drawEndDimension(dt) {
         for (let i = 0; i < stars.length; i++) {
           const st = stars[i];
@@ -24174,37 +24743,41 @@
         }
 
         const cols = netherCols.length;
+        const endSpr = rawSprites.end_stone;
+        ctx.save();
+        ctx.globalAlpha = 0.14;
         for (let c = 0; c < cols; c++) {
           const x = c * BLOCK;
           const nc = netherCols[c];
           for (let r = 0; r < nc.floorBlocks; r++) {
             const y = viewH - (r + 1) * BLOCK;
-            ctx.fillStyle = r === nc.floorBlocks - 1 ? 'rgba(180, 174, 128, 0.10)' : 'rgba(120, 114, 84, 0.08)';
-            ctx.fillRect(x, y, BLOCK, BLOCK);
+            drawOrientedTile(ctx, endSpr, x, y, BLOCK, 'h2', (c + r) & 1);
           }
         }
+        ctx.restore();
 
         drawDimensionMotes(dt, [192, 132, 252], [216, 180, 254], 0.8);
       }
 
-      // Draw THE NETHER Atmosphere (Sunucu Simülasyonu) — Subtle & Clean
+      // Draw THE NETHER Atmosphere (Sunucu Simülasyonu) — Real Textured & Subtle
       function drawNetherDimension(dt) {
         const cols = netherCols.length;
         const heat = activeTheme.heat || 0.35;
+        const nSpr = rawSprites.netherrack;
 
-        // Subtle Netherrack ceiling & floor silhouettes
+        ctx.save();
+        ctx.globalAlpha = 0.26;
         for (let c = 0; c < cols; c++) {
           const x = c * BLOCK;
           const nc = netherCols[c];
           for (let r = 0; r < nc.ceilBlocks; r++) {
-            ctx.fillStyle = 'rgba(56, 18, 20, 0.22)';
-            ctx.fillRect(x, r * BLOCK, BLOCK, BLOCK);
+            drawOrientedTile(ctx, nSpr, x, r * BLOCK, BLOCK, 'h2', (c + r) & 1);
           }
           for (let r = 0; r < nc.floorBlocks; r++) {
-            ctx.fillStyle = 'rgba(48, 15, 16, 0.24)';
-            ctx.fillRect(x, viewH - (r + 1) * BLOCK, BLOCK, BLOCK);
+            drawOrientedTile(ctx, nSpr, x, viewH - (r + 1) * BLOCK, BLOCK, 'h2', (c + r + 1) & 1);
           }
         }
+        ctx.restore();
 
         // Soft warm magma underglow at the bottom edge
         const lavaGrad = ctx.createLinearGradient(0, viewH - 110, 0, viewH);
@@ -24216,23 +24789,30 @@
         drawDimensionMotes(dt, [249, 115, 22], [251, 191, 36], 0.8 + heat * 0.5);
       }
 
-      // Draw DEEP DARK / ANCIENT CITY Atmosphere (Uyum Simülasyonu) — Subtle & Clean
+      // Draw DEEP DARK / ANCIENT CITY Atmosphere (Uyum Simülasyonu) — Real Textured & Subtle
       function drawAncientCityDimension(dt) {
         const cols = netherCols.length;
         const accent = activeTheme.accent;
+        const bSpr = rawSprites.deepslate_bricks;
 
+        ctx.save();
+        ctx.globalAlpha = 0.28;
         for (let c = 0; c < cols; c++) {
           const x = c * BLOCK;
           const nc = netherCols[c];
           for (let r = 0; r < nc.floorBlocks; r++) {
             const y = viewH - (r + 1) * BLOCK;
-            ctx.fillStyle = 'rgba(15, 22, 30, 0.24)';
-            ctx.fillRect(x, y, BLOCK, BLOCK);
-            if (r === nc.floorBlocks - 1) {
-              ctx.fillStyle = rgb(accent, 0.16);
-              ctx.fillRect(x, y, BLOCK, 2);
-            }
+            drawOrientedTile(ctx, bSpr, x, y, BLOCK, 'h2', (c + r) & 1);
           }
+        }
+        ctx.restore();
+
+        for (let c = 0; c < cols; c++) {
+          const x = c * BLOCK;
+          const nc = netherCols[c];
+          const topY = viewH - nc.floorBlocks * BLOCK;
+          ctx.fillStyle = rgb(accent, 0.14);
+          ctx.fillRect(x, topY, BLOCK, 2);
         }
 
         const glowGrad = ctx.createLinearGradient(0, viewH - 100, 0, viewH);
@@ -24357,6 +24937,9 @@
         }
       });
 
+      buildFallbackSprites();
+      rebuildBiomeComposites();
+      loadRealMinecraftTextures();
       resizeCanvas();
       applyCssBackdropVars(activeTheme);
       window.syncMcLiveBgState();

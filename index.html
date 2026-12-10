@@ -11,6 +11,20 @@
       } catch(e) {
         document.documentElement.classList.add('theme-light');
       }
+      try {
+        var forceDesk = localStorage.getItem('mcpusula_force_desktop_v1') === '1';
+        if (window.innerWidth < 768) {
+          if (!forceDesk) {
+            document.documentElement.classList.add('mc-mobile-ui');
+          } else {
+            document.documentElement.classList.add('mc-force-desktop-banner');
+          }
+        }
+      } catch(e) {
+        if (window.innerWidth < 768) {
+          document.documentElement.classList.add('mc-mobile-ui');
+        }
+      }
     })();
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -1974,7 +1988,349 @@
     .bs-hs-banner {
       animation: bsHeadshotPop 1.05s ease forwards;
     }
-  
+
+    /* =========================================================================
+       V24: ADAPTIVE MOBILE APP MODE (SADECE TELEFONDA DEVREYE GİRER — MASAÜSTÜ %100 AYNI KALIR)
+       ========================================================================= */
+    #mcMobExploreBar,
+    #mcMobBottomNav,
+    .mc-mob-sheet-backdrop,
+    #mcMobBackToMobilePill {
+      display: none;
+    }
+
+    html.mc-force-desktop-banner #mcMobBackToMobilePill {
+      display: flex !important;
+    }
+
+    @keyframes mcMobSheetUp {
+      from { transform: translateY(100%); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes mcMobFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Mobil Uygulama Modu Aktifken (html.mc-mobile-ui) */
+    html.mc-mobile-ui body {
+      padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    html.mc-mobile-ui #topNoticeBanner {
+      display: none !important;
+    }
+
+    /* 1. İnce Tek Satır Mobil Üst Bar */
+    html.mc-mobile-ui header {
+      padding: 0.48rem 0.75rem !important;
+      background: rgba(9, 12, 18, 0.92) !important;
+      border-bottom-color: rgba(255, 255, 255, 0.09) !important;
+    }
+    html.mc-mobile-ui header > div.xl\:hidden {
+      display: none !important;
+    }
+    html.mc-mobile-ui #subLogoText,
+    html.mc-mobile-ui #btnMyListToggle,
+    html.mc-mobile-ui #langDropdownBtn,
+    html.mc-mobile-ui header > div:first-child > div:last-child > div.relative:last-child {
+      display: none !important;
+    }
+    html.mc-mobile-ui #compassContainer {
+      width: 2.15rem !important;
+      height: 2.15rem !important;
+      border-radius: 0.65rem !important;
+    }
+    html.mc-mobile-ui #headerWalletBtn {
+      padding: 0.38rem 0.7rem !important;
+      font-size: 11px !important;
+      border-radius: 0.65rem !important;
+    }
+    html.mc-mobile-ui #themeToggleBtn {
+      width: 2.1rem !important;
+      height: 2.1rem !important;
+      border-radius: 0.65rem !important;
+    }
+    html.mc-mobile-ui #walletDropdownMenu,
+    html.mc-mobile-ui #awardReceivedPopover {
+      top: 3.55rem !important;
+    }
+
+    /* 2. İlk Ekranda Doğrudan İçerik Gösteren Ferah Hero */
+    html.mc-mobile-ui #mainPortalView > section:first-of-type {
+      padding: 0.7rem 0.75rem 0.35rem !important;
+      text-align: center !important;
+    }
+    html.mc-mobile-ui #mainPortalView > section:first-of-type > div.inline-flex,
+    html.mc-mobile-ui #heroTopBadge,
+    html.mc-mobile-ui #heroDesc,
+    html.mc-mobile-ui #heroBentoToolsStrip,
+    html.mc-mobile-ui #combosSection,
+    html.mc-mobile-ui #toolsPortalSection {
+      display: none !important;
+    }
+    html.mc-mobile-ui #mainPortalView > section:first-of-type h1 {
+      font-size: 1.15rem !important;
+      line-height: 1.25 !important;
+      margin-bottom: 0.6rem !important;
+      letter-spacing: -0.02em !important;
+    }
+    html.mc-mobile-ui #mainPortalView > section:first-of-type .edition-btn {
+      padding: 0.52rem 0.6rem !important;
+      font-size: 11px !important;
+    }
+    html.mc-mobile-ui #btnEdJava,
+    html.mc-mobile-ui #btnEdBedrock {
+      min-height: 36px;
+    }
+    html.mc-mobile-ui #mainPortalView > section:first-of-type > div.relative.flex {
+      margin-bottom: 0.55rem !important;
+      max-width: 100% !important;
+    }
+    html.mc-mobile-ui #searchWrapper > div:first-child {
+      padding: 0.25rem !important;
+      border-radius: 0.95rem !important;
+    }
+    html.mc-mobile-ui #searchInput {
+      padding-top: 0.52rem !important;
+      padding-bottom: 0.52rem !important;
+      font-size: 16px !important;
+    }
+    html.mc-mobile-ui #instantSearchDropdown {
+      max-height: calc(100dvh - 14.5rem) !important;
+    }
+
+    /* 3. Katalog Alanı + Mobil Keşfet Çubuğu */
+    html.mc-mobile-ui #catalogSection {
+      padding: 0.4rem 0.75rem 1.25rem !important;
+    }
+    html.mc-mobile-ui #catalogSection > div:first-of-type {
+      display: none !important;
+    }
+    html.mc-mobile-ui #mcMobExploreBar {
+      display: flex !important;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-bottom: 0.75rem;
+    }
+    html.mc-mobile-ui #cardsGrid {
+      gap: 0.65rem !important;
+    }
+    html.mc-mobile-ui #cardsGrid > .mc-pro-card {
+      padding: 0.875rem !important;
+      border-radius: 1rem !important;
+    }
+    html.mc-mobile-ui #cardsGrid > .mc-pro-card h3 {
+      font-size: 14.5px !important;
+    }
+    html.mc-mobile-ui #cardsGrid > .mc-pro-card p {
+      min-height: 0 !important;
+      margin-bottom: 0.6rem !important;
+      font-size: 12px !important;
+    }
+    html.mc-mobile-ui #cardsGrid > .mc-pro-card button {
+      min-height: 34px;
+      padding: 0.42rem 0.78rem !important;
+      font-size: 11px !important;
+      border-radius: 0.65rem !important;
+    }
+
+    /* Video Rehber Bölümü & Footer Mobilde Kompakt */
+    html.mc-mobile-ui #mainPortalView > section:last-of-type {
+      padding: 1.25rem 0.75rem 1.5rem !important;
+      margin-top: 1rem !important;
+    }
+    html.mc-mobile-ui footer {
+      margin-top: 1rem !important;
+      padding: 1.25rem 0.85rem calc(5.5rem + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    /* Alt Sayfalar (Simülasyonlar, Kombolar, Araçlar, Popüler) Alt Menüyle Çakışmasın */
+    html.mc-mobile-ui #simViewSection,
+    html.mc-mobile-ui #serverSimViewSection,
+    html.mc-mobile-ui #shaderSimViewSection,
+    html.mc-mobile-ui #combosHubViewSection,
+    html.mc-mobile-ui #toolsHubViewSection,
+    html.mc-mobile-ui #popularRankingViewSection,
+    html.mc-mobile-ui #communityCombosViewSection,
+    html.mc-mobile-ui #customComboBuilderSection {
+      padding: 0.75rem 0.75rem calc(5.5rem + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    /* 4. Yüzen Öğeler (Canlı Rehber Dairesel FAB + Arama Dönüş Çubuğu) */
+    html.mc-mobile-ui #mcGuideChatRoot {
+      bottom: calc(4.55rem + env(safe-area-inset-bottom, 0px)) !important;
+      right: 0.75rem !important;
+      z-index: 44 !important;
+    }
+    html.mc-mobile-ui #mcGuideChatRoot.mc-guide-open {
+      z-index: 65 !important;
+      bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px)) !important;
+      left: 0.625rem !important;
+      right: 0.625rem !important;
+      max-width: none !important;
+    }
+    html.mc-mobile-ui #mcGuideTriggerBtn {
+      width: 46px !important;
+      height: 46px !important;
+      padding: 0 !important;
+      justify-content: center !important;
+      border-radius: 9999px !important;
+      box-shadow: 0 8px 24px rgba(27, 217, 106, 0.42), 0 2px 8px rgba(0, 0, 0, 0.55) !important;
+    }
+    html.mc-mobile-ui #mcGuideTriggerLabel {
+      display: none !important;
+    }
+    html.mc-mobile-ui #mcSearchFloatingReturnPill {
+      bottom: calc(4.6rem + env(safe-area-inset-bottom, 0px)) !important;
+      left: 0.75rem !important;
+      right: 4.35rem !important;
+      z-index: 43 !important;
+    }
+
+    /* 5. Sabit Mobil Alt Gezinme Çubuğu (Bottom Navigation Bar) */
+    html.mc-mobile-ui #mcMobBottomNav {
+      display: flex !important;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      background: rgba(11, 14, 21, 0.94);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55);
+      padding: 0.32rem 0.25rem calc(0.38rem + env(safe-area-inset-bottom, 0px));
+      align-items: stretch;
+      justify-content: space-around;
+      gap: 0.1rem;
+    }
+    .mc-mob-nav-tab {
+      position: relative;
+      flex: 1 1 0%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.16rem;
+      padding: 0.3rem 0.15rem;
+      border-radius: 0.75rem;
+      color: #94a3b8;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.1;
+      transition: color 0.18s ease, background-color 0.18s ease, transform 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mc-mob-nav-tab:active {
+      transform: scale(0.93);
+    }
+    .mc-mob-nav-tab.is-active {
+      color: #1bd96a;
+      background: rgba(27, 217, 106, 0.1);
+    }
+    .mc-mob-nav-tab.is-active::before {
+      content: '';
+      position: absolute;
+      top: -0.32rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 2.5px;
+      border-radius: 9999px;
+      background: #1bd96a;
+      box-shadow: 0 0 10px rgba(27, 217, 106, 0.85);
+    }
+    .mc-mob-cat-pill {
+      flex-shrink: 0;
+      padding: 0.42rem 0.82rem;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #9ca3af;
+      background: rgba(18, 21, 27, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .mc-mob-cat-pill.is-active {
+      background: #1bd96a;
+      color: #06110a;
+      border-color: #1bd96a;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(27, 217, 106, 0.28);
+    }
+
+    /* 6. Alttan Açılan Mobil Çekmeceler (Bottom Sheets) */
+    .mc-mob-sheet-backdrop.mc-sheet-open {
+      display: flex !important;
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: rgba(3, 6, 12, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      align-items: flex-end;
+      justify-content: center;
+      animation: mcMobFadeIn 0.16s ease-out;
+    }
+    .mc-mob-sheet-panel {
+      width: 100%;
+      max-width: 560px;
+      max-height: 86dvh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #141923 0%, #0d1118 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 1.35rem 1.35rem 0 0;
+      box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.78);
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+      overflow: hidden;
+      animation: mcMobSheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mc-mob-sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.22);
+      margin: 0.55rem auto 0.25rem;
+      flex-shrink: 0;
+    }
+    .mc-mob-chip {
+      padding: 0.5rem 0.7rem;
+      border-radius: 0.75rem;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .mc-mob-chip.is-selected {
+      background: rgba(27, 217, 106, 0.18);
+      border-color: #1bd96a;
+      color: #6ee7b7;
+      font-weight: 800;
+      box-shadow: inset 0 0 0 1px rgba(27, 217, 106, 0.35);
+    }
+    .mc-mob-tool-tile {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.72rem 0.75rem;
+      border-radius: 0.95rem;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: left;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .mc-mob-tool-tile:active {
+      transform: scale(0.97);
+      background: rgba(27, 217, 106, 0.12);
+      border-color: rgba(27, 217, 106, 0.45);
+    }
   </style>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/11.6.1/firebase-app-compat.js"></script>
@@ -2470,6 +2826,41 @@
           <button type="button" onclick="filterLoader('spigot', this)" class="loader-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-modrinth-card border border-amber-400/40 text-amber-300 hover:bg-amber-400/10 transition shrink-0">Spigot</button>
           <button type="button" onclick="filterLoader('velocity', this)" class="loader-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-modrinth-card border border-purple-400/40 text-purple-300 hover:bg-purple-400/10 transition shrink-0">Velocity</button>
           <button type="button" onclick="filterLoader('bedrock', this)" class="loader-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-modrinth-card border border-loader-bedrock/40 text-loader-bedrock hover:bg-loader-bedrock/10 transition shrink-0">Bedrock</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- V24 MOBİL KEŞFET ARAÇ ÇUBUĞU (MASAÜSTÜNDE GİZLİ — SADECE TELEFONDA GÖRÜNÜR) -->
+    <div id="mcMobExploreBar" aria-label="Mobil kategori ve filtre çubuğu">
+      <div id="mcMobCatStrip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 -mx-0.5 px-0.5">
+        <button type="button" data-mob-cat="all" onclick="mcMobSelectCategory('all')" class="mc-mob-cat-pill is-active" id="mcMobCatAll">Tümü</button>
+        <button type="button" data-mob-cat="mod" onclick="mcMobSelectCategory('mod')" class="mc-mob-cat-pill" id="mcMobCatMod">Modlar</button>
+        <button type="button" data-mob-cat="shader" onclick="mcMobSelectCategory('shader')" class="mc-mob-cat-pill" id="mcMobCatShader">Shaderlar</button>
+        <button type="button" data-mob-cat="resourcepack" onclick="mcMobSelectCategory('resourcepack')" class="mc-mob-cat-pill" id="mcMobCatPack">Kaynak Paketleri</button>
+        <button type="button" data-mob-cat="plugin" onclick="mcMobSelectCategory('plugin')" class="mc-mob-cat-pill" id="mcMobCatPlugin">Plugins</button>
+      </div>
+      <div class="flex items-center justify-between gap-2 min-w-0">
+        <div class="flex items-center gap-1.5 min-w-0 overflow-hidden">
+          <span id="mcMobItemCount" class="text-[11px] bg-modrinth/15 text-modrinth font-extrabold px-2.5 py-1 rounded-full border border-modrinth/30 tabular-nums whitespace-nowrap shrink-0">0 İçerik</span>
+          <button type="button" id="mcMobActiveFilterChip" onclick="mcMobClearSubFilters()" class="hidden items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-full bg-white/[0.07] border border-white/15 text-gray-200 truncate max-w-[130px]" title="Aktif filtreleri temizle">
+            <span id="mcMobActiveFilterText" class="truncate"></span>
+            <span class="text-red-300 font-black shrink-0">✕</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="mcMobOpenFilterBtn" onclick="openMobileSheet('mcMobFilterSheet')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-modrinth-card border border-white/[0.12] text-[11px] font-extrabold text-white active:scale-95 transition">
+            <svg class="w-3.5 h-3.5 text-modrinth shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+            <span id="mcMobFilterBtnLabel">Filtrele</span>
+            <span id="mcMobFilterBadge" class="hidden min-w-[16px] h-4 px-1 rounded-full bg-modrinth text-black text-[10px] font-black items-center justify-center leading-none">0</span>
+          </button>
+          <button type="button" onclick="openPopularRankingView()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-orange-500/[0.12] border border-orange-500/35 text-[11px] font-extrabold text-orange-300 active:scale-95 transition">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/></svg>
+            <span id="mcMobPopularBtnLabel">Popüler</span>
+          </button>
+          <button type="button" id="mcMobViewToggleBtn" onclick="mcMobToggleCatalogView()" aria-label="Görünüm Değiştir" title="Kart / Liste Görünümü" class="w-8 h-8 rounded-xl bg-modrinth-card border border-white/[0.12] text-gray-300 flex items-center justify-center active:scale-95 transition shrink-0">
+            <svg id="mcMobViewIconGrid" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+            <svg id="mcMobViewIconList" class="w-3.5 h-3.5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
         </div>
       </div>
     </div>
@@ -6460,6 +6851,290 @@
       </div>
     </div>
   </footer>
+
+  <!-- =========================================================================
+       V24: MOBİL UYGULAMA KABUĞU (ALT GEZİNME ÇUBUĞU + ALTTAN AÇILAN ÇEKMECELER)
+       Masaüstünde gizlidir; sadece telefon ekranlarında devreye girer.
+       ========================================================================= -->
+  <nav id="mcMobBottomNav" aria-label="Mobil Alt Menü">
+    <button type="button" id="mcMobTabHome" data-mob-tab="home" onclick="mcMobGoHome()" class="mc-mob-nav-tab is-active">
+      <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      <span id="mcMobTabHomeLabel" class="truncate max-w-full">Keşfet</span>
+    </button>
+    <button type="button" id="mcMobTabCombos" data-mob-tab="combos" onclick="mcMobOpenCombos()" class="mc-mob-nav-tab">
+      <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      <span id="mcMobTabCombosLabel" class="truncate max-w-full">Kombolar</span>
+    </button>
+    <button type="button" id="mcMobTabTools" data-mob-tab="tools" onclick="openMobileSheet('mcMobToolsSheet')" class="mc-mob-nav-tab">
+      <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+      <span id="mcMobTabToolsLabel" class="truncate max-w-full">Araçlar</span>
+    </button>
+    <button type="button" id="mcMobTabCart" data-mob-tab="cart" onclick="closeAllMobileSheets(); openCartDrawer();" class="mc-mob-nav-tab">
+      <span class="relative inline-flex items-center justify-center">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        <span id="mcMobCartBadge" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-modrinth text-black text-[9px] font-black items-center justify-center leading-none border border-[#0b0e15] tabular-nums">0</span>
+        <span id="mcMobCartWarnDot" class="hidden absolute -top-1 -left-1 w-2.5 h-2.5 rounded-full border border-[#0b0e15]"></span>
+      </span>
+      <span id="mcMobTabCartLabel" class="truncate max-w-full">Listem</span>
+    </button>
+    <button type="button" id="mcMobTabMore" data-mob-tab="more" onclick="openMobileSheet('mcMobMoreSheet')" class="mc-mob-nav-tab">
+      <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <span id="mcMobTabMoreLabel" class="truncate max-w-full">Menü</span>
+    </button>
+  </nav>
+
+  <!-- 1. MOBİL FİLTRE ÇEKMECESİ (BOTTOM SHEET) -->
+  <div id="mcMobFilterSheet" class="mc-mob-sheet-backdrop" onclick="if(event.target===this)closeAllMobileSheets()" role="dialog" aria-modal="true" aria-label="Filtrele">
+    <div class="mc-mob-sheet-panel">
+      <div class="mc-mob-sheet-handle"></div>
+      <div class="px-4 py-2.5 border-b border-white/[0.08] flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-modrinth shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+          <h3 id="mcMobFilterSheetTitle" class="text-sm font-black text-white">Filtrele &amp; Görünüm</h3>
+        </div>
+        <button type="button" onclick="closeAllMobileSheets()" class="w-8 h-8 rounded-xl bg-white/[0.06] text-gray-300 flex items-center justify-center" aria-label="Kapat">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-4 space-y-4 overflow-y-auto overscroll-contain">
+        <div>
+          <div id="mcMobVerHeading" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">Minecraft Sürümü</div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-mob-ver="all" onclick="mcMobPickVersion('all')" class="mc-mob-chip is-selected">Tümü</button>
+            <button type="button" data-mob-ver="26.3" onclick="mcMobPickVersion('26.3')" class="mc-mob-chip">26.3</button>
+            <button type="button" data-mob-ver="1.21" onclick="mcMobPickVersion('1.21')" class="mc-mob-chip">1.21.x</button>
+            <button type="button" data-mob-ver="1.20" onclick="mcMobPickVersion('1.20')" class="mc-mob-chip">1.20.x</button>
+            <button type="button" data-mob-ver="1.19" onclick="mcMobPickVersion('1.19')" class="mc-mob-chip">1.19.x</button>
+            <button type="button" data-mob-ver="1.18" onclick="mcMobPickVersion('1.18')" class="mc-mob-chip">1.18.x</button>
+            <button type="button" data-mob-ver="1.16.5" onclick="mcMobPickVersion('1.16.5')" class="mc-mob-chip">1.16.5</button>
+          </div>
+        </div>
+        <div>
+          <div id="mcMobLoaderHeading" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">Mod Loader / Sunucu Altyapısı</div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-mob-loader="all" onclick="mcMobPickLoader('all')" class="mc-mob-chip is-selected">Tümü</button>
+            <button type="button" data-mob-loader="fabric" onclick="mcMobPickLoader('fabric')" class="mc-mob-chip !text-sky-300">Fabric</button>
+            <button type="button" data-mob-loader="forge" onclick="mcMobPickLoader('forge')" class="mc-mob-chip !text-orange-300">Forge</button>
+            <button type="button" data-mob-loader="neoforge" onclick="mcMobPickLoader('neoforge')" class="mc-mob-chip !text-yellow-300">NeoForge</button>
+            <button type="button" data-mob-loader="paper" onclick="mcMobPickLoader('paper')" class="mc-mob-chip !text-cyan-300">Paper</button>
+            <button type="button" data-mob-loader="spigot" onclick="mcMobPickLoader('spigot')" class="mc-mob-chip !text-amber-300">Spigot</button>
+            <button type="button" data-mob-loader="velocity" onclick="mcMobPickLoader('velocity')" class="mc-mob-chip !text-purple-300">Velocity</button>
+            <button type="button" data-mob-loader="bedrock" onclick="mcMobPickLoader('bedrock')" class="mc-mob-chip !text-emerald-300">Bedrock</button>
+          </div>
+        </div>
+        <div>
+          <div id="mcMobViewHeading" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">Liste Görünümü</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-mob-view="grid" onclick="mcMobSetCatalogView('grid')" class="mc-mob-chip is-selected flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+              <span>Kart</span>
+            </button>
+            <button type="button" data-mob-view="list" onclick="mcMobSetCatalogView('list')" class="mc-mob-chip flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+              <span>Liste</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="px-4 pt-3 pb-1 border-t border-white/[0.08] flex items-center gap-2 shrink-0">
+        <button type="button" onclick="mcMobResetAllFilters()" id="mcMobFilterResetBtn" class="px-4 py-2.5 rounded-xl bg-white/[0.06] border border-white/10 text-xs font-extrabold text-gray-200 active:scale-95 transition">Sıfırla</button>
+        <button type="button" onclick="closeAllMobileSheets()" id="mcMobFilterApplyBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-modrinth text-black text-xs font-black shadow-lg active:scale-95 transition">Sonuçları Gör</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. MOBİL ARAÇLAR & SİMÜLASYONLAR MERKEZİ (BOTTOM SHEET) -->
+  <div id="mcMobToolsSheet" class="mc-mob-sheet-backdrop" onclick="if(event.target===this)closeAllMobileSheets()" role="dialog" aria-modal="true" aria-label="Araçlar ve Simülasyonlar">
+    <div class="mc-mob-sheet-panel">
+      <div class="mc-mob-sheet-handle"></div>
+      <div class="px-4 py-2.5 border-b border-white/[0.08] flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 id="mcMobToolsSheetTitle" class="text-sm font-black text-white">Araçlar &amp; Simülasyonlar</h3>
+          <p class="text-[11px] text-slate-400">Tüm McPusula modülleri tek dokunuşta</p>
+        </div>
+        <button type="button" onclick="closeAllMobileSheets()" class="w-8 h-8 rounded-xl bg-white/[0.06] text-gray-300 flex items-center justify-center" aria-label="Kapat">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-4 space-y-4 overflow-y-auto overscroll-contain">
+        <div>
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-sky-300/90 mb-2">Simülasyonlar</div>
+          <div class="grid grid-cols-1 gap-2">
+            <button type="button" onclick="closeAllMobileSheets(); openSimulationView();" class="mc-mob-tool-tile">
+              <img src="https://cdn.jsdelivr.net/gh/InventivetalentDev/minecraft-assets@1.21.4/assets/minecraft/textures/item/comparator.png" onerror="this.onerror=null;this.src='https://mc.nerothe.com/img/1.21.4/minecraft_comparator.png'" alt="Uyum Simülasyonu" class="w-7 h-7 shrink-0 object-contain" style="image-rendering:pixelated">
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-extrabold text-white">Uyum Simülasyonu</div>
+                <div class="text-[11px] text-slate-400 truncate">Çakışma ve eksik yan mod testi</div>
+              </div>
+              <span class="text-slate-500 font-bold">›</span>
+            </button>
+            <button type="button" onclick="closeAllMobileSheets(); openServerSimulationView();" class="mc-mob-tool-tile">
+              <img src="https://cdn.jsdelivr.net/gh/InventivetalentDev/minecraft-assets@1.21.4/assets/minecraft/textures/item/repeater.png" onerror="this.onerror=null;this.src='https://mc.nerothe.com/img/1.21.4/minecraft_repeater.png'" alt="Sunucu Çöker mi?" class="w-7 h-7 shrink-0 object-contain" style="image-rendering:pixelated">
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-extrabold text-white">Sunucu Çöker mi?</div>
+                <div class="text-[11px] text-slate-400 truncate">Canlı RAM, chunk ve mod yükü analizi</div>
+              </div>
+              <span class="text-slate-500 font-bold">›</span>
+            </button>
+            <button type="button" onclick="closeAllMobileSheets(); openShaderSimulationView();" class="mc-mob-tool-tile">
+              <img src="https://cdn.jsdelivr.net/gh/InventivetalentDev/minecraft-assets@1.21.4/assets/minecraft/textures/item/spyglass.png" onerror="this.onerror=null;this.src='https://mc.nerothe.com/img/1.21.4/minecraft_spyglass.png'" alt="Shader Karşılaştır" class="w-7 h-7 shrink-0 object-contain" style="image-rendering:pixelated">
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-extrabold text-white">Shader Karşılaştır</div>
+                <div class="text-[11px] text-slate-400 truncate">Kızaklı perde ile canlı shader farkı</div>
+              </div>
+              <span class="text-slate-500 font-bold">›</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300/90 mb-2">Kombo &amp; Topluluk</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="closeAllMobileSheets(); openCombosHubView();" class="mc-mob-tool-tile">
+              <img src="https://cdn.jsdelivr.net/gh/InventivetalentDev/minecraft-assets@1.21.4/assets/minecraft/textures/item/emerald.png" onerror="this.onerror=null;this.src='https://mc.nerothe.com/img/1.21.4/minecraft_emerald.png'" alt="Hazır Kombolar" class="w-6 h-6 shrink-0 object-contain" style="image-rendering:pixelated">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-white truncate">20 Hazır Kombo</div>
+                <div class="text-[10px] text-slate-400 truncate">Uyumlu paketler</div>
+              </div>
+            </button>
+            <button type="button" onclick="closeAllMobileSheets(); openCustomComboBuilderView();" class="mc-mob-tool-tile">
+              <img src="https://cdn.jsdelivr.net/gh/InventivetalentDev/minecraft-assets@1.21.4/assets/minecraft/textures/item/enchanted_book.png" onerror="this.onerror=null;this.src='https://mc.nerothe.com/img/1.21.4/minecraft_enchanted_book.png'" alt="Özel Kombo" class="w-6 h-6 shrink-0 object-contain" style="image-rendering:pixelated">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-white truncate">Kombo Stüdyosu</div>
+                <div class="text-[10px] text-slate-400 truncate">Kendi paketini kur</div>
+              </div>
+            </button>
+            <button type="button" onclick="closeAllMobileSheets(); openCommunityCombosView();" class="mc-mob-tool-tile">
+              <img src="https://cdn.jsdelivr.net/gh/InventivetalentDev/minecraft-assets@1.21.4/assets/minecraft/textures/item/nether_star.png" onerror="this.onerror=null;this.src='https://mc.nerothe.com/img/1.21.4/minecraft_nether_star.png'" alt="Topluluk Komboları" class="w-6 h-6 shrink-0 object-contain" style="image-rendering:pixelated">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-white truncate">Topluluk</div>
+                <div class="text-[10px] text-slate-400 truncate">Oyuncu paketleri</div>
+              </div>
+            </button>
+            <button type="button" onclick="closeAllMobileSheets(); openPopularRankingView();" class="mc-mob-tool-tile">
+              <span class="w-6 h-6 rounded-lg bg-orange-500/20 text-orange-300 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M5 15l7-7 7 7"/></svg>
+              </span>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-white truncate">Popülerler</div>
+                <div class="text-[10px] text-slate-400 truncate">En çok oylananlar</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300/90 mb-2">Minecraft Araçları &amp; Mağaza</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="closeAllMobileSheets(); openToolsHubView('enchant');" class="mc-mob-tool-tile">
+              <img src="https://cdn.jsdelivr.net/gh/InventivetalentDev/minecraft-assets@1.21.4/assets/minecraft/textures/item/enchanted_book.png" onerror="this.onerror=null;this.src='https://mc.nerothe.com/img/1.21.4/minecraft_enchanted_book.png'" alt="Büyü" class="w-6 h-6 shrink-0 object-contain" style="image-rendering:pixelated">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-white truncate">Büyü Hesapla</div>
+                <div class="text-[10px] text-slate-400 truncate">Örs &amp; XP sırası</div>
+              </div>
+            </button>
+            <button type="button" onclick="closeAllMobileSheets(); openToolsHubView('skin');" class="mc-mob-tool-tile">
+              <span class="w-6 h-6 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+              </span>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-white truncate">3B Skin</div>
+                <div class="text-[10px] text-slate-400 truncate">Skin oluştur &amp; indir</div>
+              </div>
+            </button>
+            <button type="button" onclick="closeAllMobileSheets(); openToolsHubView('seed');" class="mc-mob-tool-tile">
+              <img src="https://cdn.jsdelivr.net/gh/InventivetalentDev/minecraft-assets@1.21.4/assets/minecraft/textures/item/compass_16.png" onerror="this.onerror=null;this.src='https://mc.nerothe.com/img/1.21.4/minecraft_compass.png'" alt="Seed" class="w-6 h-6 shrink-0 object-contain" style="image-rendering:pixelated">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-white truncate">Seed Haritası</div>
+                <div class="text-[10px] text-slate-400 truncate">HD biyom &amp; yapı</div>
+              </div>
+            </button>
+            <button type="button" onclick="closeAllMobileSheets(); openMarketPortalView('store');" class="mc-mob-tool-tile">
+              <span class="w-6 h-6 rounded-lg bg-modrinth/20 text-modrinth flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+              </span>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-white truncate">Mağaza</div>
+                <div class="text-[10px] text-slate-400 truncate">Kozmetik &amp; kasa</div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. MOBİL MENÜ, DİL & GÖRÜNÜM ÇEKMECESİ (BOTTOM SHEET) -->
+  <div id="mcMobMoreSheet" class="mc-mob-sheet-backdrop" onclick="if(event.target===this)closeAllMobileSheets()" role="dialog" aria-modal="true" aria-label="Menü ve Ayarlar">
+    <div class="mc-mob-sheet-panel">
+      <div class="mc-mob-sheet-handle"></div>
+      <div class="px-4 py-2.5 border-b border-white/[0.08] flex items-center justify-between gap-2 shrink-0">
+        <h3 id="mcMobMoreSheetTitle" class="text-sm font-black text-white">Menü &amp; Ayarlar</h3>
+        <button type="button" onclick="closeAllMobileSheets()" class="w-8 h-8 rounded-xl bg-white/[0.06] text-gray-300 flex items-center justify-center" aria-label="Kapat">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-4 space-y-3.5 overflow-y-auto overscroll-contain">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="closeAllMobileSheets(); openMyFavoritesModal();" class="mc-mob-tool-tile">
+            <svg class="w-5 h-5 text-amber-400 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-white truncate">Favorilerim</div>
+              <div class="text-[10px] text-slate-400 truncate">Kayıtlı modlar</div>
+            </div>
+          </button>
+          <button type="button" onclick="closeAllMobileSheets(); toggleMcGuideChat(true);" class="mc-mob-tool-tile">
+            <svg class="w-5 h-5 text-modrinth shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-white truncate">Canlı Rehber</div>
+              <div class="text-[10px] text-slate-400 truncate">Hızlı yardım</div>
+            </div>
+          </button>
+          <button type="button" onclick="mcMobGoToVideoGuide()" class="mc-mob-tool-tile">
+            <svg class="w-5 h-5 text-red-400 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-white truncate">Video Rehber</div>
+              <div class="text-[10px] text-slate-400 truncate">Kurulum &amp; çözüm</div>
+            </div>
+          </button>
+          <button type="button" onclick="togglePortalTheme(); syncMobileAdaptiveUI();" class="mc-mob-tool-tile">
+            <svg class="w-5 h-5 text-amber-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-white truncate">Gece / Gündüz</div>
+              <div id="mcMobThemeStatusText" class="text-[10px] text-slate-400 truncate">Arka planı değiştir</div>
+            </div>
+          </button>
+        </div>
+
+        <div>
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">Dil Seçimi</div>
+          <div class="grid grid-cols-4 gap-1.5" id="mcMobLangGrid">
+            <button type="button" data-mob-lang="tr" onclick="mcMobPickLang('tr')" class="mc-mob-chip is-selected flex items-center justify-center gap-1.5 !py-2"><img src="https://flagcdn.com/w40/tr.png" alt="TR" class="w-4 h-3 rounded-sm object-cover"><span>TR</span></button>
+            <button type="button" data-mob-lang="en" onclick="mcMobPickLang('en')" class="mc-mob-chip flex items-center justify-center gap-1.5 !py-2"><img src="https://flagcdn.com/w40/gb.png" alt="EN" class="w-4 h-3 rounded-sm object-cover"><span>EN</span></button>
+            <button type="button" data-mob-lang="az" onclick="mcMobPickLang('az')" class="mc-mob-chip flex items-center justify-center gap-1.5 !py-2"><img src="https://flagcdn.com/w40/az.png" alt="AZ" class="w-4 h-3 rounded-sm object-cover"><span>AZ</span></button>
+            <button type="button" data-mob-lang="kz" onclick="mcMobPickLang('kz')" class="mc-mob-chip flex items-center justify-center gap-1.5 !py-2"><img src="https://flagcdn.com/w40/kz.png" alt="KZ" class="w-4 h-3 rounded-sm object-cover"><span>KZ</span></button>
+            <button type="button" data-mob-lang="uz" onclick="mcMobPickLang('uz')" class="mc-mob-chip flex items-center justify-center gap-1.5 !py-2"><img src="https://flagcdn.com/w40/uz.png" alt="UZ" class="w-4 h-3 rounded-sm object-cover"><span>UZ</span></button>
+            <button type="button" data-mob-lang="kg" onclick="mcMobPickLang('kg')" class="mc-mob-chip flex items-center justify-center gap-1.5 !py-2"><img src="https://flagcdn.com/w40/kg.png" alt="KG" class="w-4 h-3 rounded-sm object-cover"><span>KG</span></button>
+            <button type="button" data-mob-lang="tm" onclick="mcMobPickLang('tm')" class="mc-mob-chip flex items-center justify-center gap-1.5 !py-2"><img src="https://flagcdn.com/w40/tm.png" alt="TM" class="w-4 h-3 rounded-sm object-cover"><span>TM</span></button>
+          </div>
+        </div>
+
+        <button type="button" onclick="setMobileViewPreference(true)" class="w-full py-2.5 px-3.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] text-xs font-extrabold text-slate-200 flex items-center justify-between gap-2 transition">
+          <span class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-sky-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            <span>Tam Masaüstü Görünümüne Geç</span>
+          </span>
+          <span class="text-slate-400">›</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELEFONDA MASAÜSTÜ GÖRÜNÜMÜ SEÇİLDİYSE TEK TIKLA MOBİLE DÖNÜŞ DÜĞMESİ -->
+  <button type="button" id="mcMobBackToMobilePill" onclick="setMobileViewPreference(false)" class="fixed bottom-3 left-3 z-40 items-center gap-1.5 px-3 py-2 rounded-full bg-[#121722]/95 border border-modrinth/60 text-modrinth text-[11px] font-black shadow-[0_8px_24px_rgba(0,0,0,0.75)] backdrop-blur-md active:scale-95 transition">
+    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+    <span>Mobil Görünüme Dön</span>
+  </button>
 
   <!-- HIDDEN COMPATIBILITY PRESERVATION ELEMENTS -->
   <div class="hidden" aria-hidden="true">
@@ -41217,6 +41892,395 @@
         window.syncCatalogFavoritesFilterUI();
         setTimeout(() => window.refreshPopularVotesFromCloud(true), 1200);
       });
+    })();
+  </script>
+
+  <script>
+    // =========================================================================
+    // V24 MODULE: ADAPTIVE MOBILE APP ENGINE (MASAÜSTÜ %100 KORUNUR)
+    // =========================================================================
+    (function() {
+      const FORCE_DESK_KEY = 'mcpusula_force_desktop_v1';
+      const MOBILE_BP = 768;
+      const SHEET_IDS = ['mcMobFilterSheet', 'mcMobToolsSheet', 'mcMobMoreSheet'];
+      const VIEW_IDS = [
+        'mainPortalView',
+        'combosHubViewSection',
+        'customComboBuilderSection',
+        'communityCombosViewSection',
+        'simViewSection',
+        'serverSimViewSection',
+        'shaderSimViewSection',
+        'toolsHubViewSection',
+        'popularRankingViewSection'
+      ];
+
+      function isForceDesktop() {
+        try { return localStorage.getItem(FORCE_DESK_KEY) === '1'; } catch (e) { return false; }
+      }
+
+      function trMob(str) {
+        const lang = typeof currentLang !== 'undefined' ? currentLang : 'tr';
+        if (lang === 'tr') return str;
+        return typeof window.translateTextValue === 'function' ? window.translateTextValue(str, lang) : str;
+      }
+
+      function syncMobileViewportClass() {
+        const isSmall = window.innerWidth < MOBILE_BP;
+        const forceDesk = isForceDesktop();
+        const enableMob = isSmall && !forceDesk;
+        const html = document.documentElement;
+        const wasMob = html.classList.contains('mc-mobile-ui');
+
+        html.classList.toggle('mc-mobile-ui', enableMob);
+        html.classList.toggle('mc-force-desktop-banner', isSmall && forceDesk);
+
+        if (!enableMob) {
+          closeAllMobileSheets();
+          if (wasMob && typeof window.syncNavCategoryGlider === 'function') {
+            requestAnimationFrame(() => window.syncNavCategoryGlider(typeof activeCategory !== 'undefined' ? activeCategory : 'all'));
+          }
+        }
+      }
+
+      window.setMobileViewPreference = function(forceDesktop) {
+        try { localStorage.setItem(FORCE_DESK_KEY, forceDesktop ? '1' : '0'); } catch (e) {}
+        closeAllMobileSheets();
+        syncMobileViewportClass();
+        syncMobileAdaptiveUI();
+        if (typeof showToast === 'function') {
+          showToast(trMob(forceDesktop ? 'Tam masaüstü görünümüne geçildi.' : 'Mobil uygulama görünümüne geçildi.'));
+        }
+      };
+
+      window.closeAllMobileSheets = function() {
+        let anyOpen = false;
+        SHEET_IDS.forEach(id => {
+          const el = document.getElementById(id);
+          if (el && el.classList.contains('mc-sheet-open')) {
+            el.classList.remove('mc-sheet-open');
+            anyOpen = true;
+          }
+        });
+        if (anyOpen) {
+          document.body.style.overflow = '';
+        }
+      };
+
+      window.openMobileSheet = function(sheetId) {
+        if (typeof window.closeAllHeaderPopovers === 'function') window.closeAllHeaderPopovers();
+        const target = document.getElementById(sheetId);
+        if (!target) return;
+        const alreadyOpen = target.classList.contains('mc-sheet-open');
+        closeAllMobileSheets();
+        if (alreadyOpen) return;
+        syncMobileAdaptiveUI();
+        target.classList.add('mc-sheet-open');
+        document.body.style.overflow = 'hidden';
+      };
+
+      window.mcMobGoHome = function() {
+        closeAllMobileSheets();
+        if (typeof closeCartDrawer === 'function') {
+          const ov = document.getElementById('cartModalOverlay');
+          if (ov && !ov.classList.contains('opacity-0')) closeCartDrawer();
+        }
+        if (typeof ensureMainPortalVisibleWithoutScrollTop === 'function') {
+          ensureMainPortalVisibleWithoutScrollTop();
+        } else {
+          VIEW_IDS.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('hidden', id !== 'mainPortalView');
+          });
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        syncMobileBottomNavState();
+      };
+
+      window.mcMobOpenCombos = function() {
+        closeAllMobileSheets();
+        if (typeof openCombosHubView === 'function') openCombosHubView();
+        syncMobileBottomNavState();
+      };
+
+      window.mcMobGoToVideoGuide = function() {
+        closeAllMobileSheets();
+        if (typeof ensureMainPortalVisibleWithoutScrollTop === 'function') {
+          ensureMainPortalVisibleWithoutScrollTop();
+        }
+        const el = document.getElementById('guideSearchInput') || document.getElementById('guideSecTitle');
+        if (el) {
+          setTimeout(() => {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 60);
+        }
+        syncMobileBottomNavState();
+      };
+
+      window.mcMobSelectCategory = function(cat) {
+        const bar = document.getElementById('mcMobExploreBar');
+        const wasInView = bar && bar.getBoundingClientRect().top >= 36 && bar.getBoundingClientRect().top < window.innerHeight * 0.85;
+        const prevY = window.scrollY || window.pageYOffset || 0;
+        if (typeof filterCategory === 'function') {
+          filterCategory(cat);
+        }
+        if (wasInView) {
+          window.scrollTo({ top: prevY, behavior: 'instant' });
+        }
+        syncMobileExploreAndFilters();
+      };
+
+      window.mcMobPickVersion = function(ver) {
+        const deskBtn = Array.from(document.querySelectorAll('.ver-btn')).find(b => {
+          const oc = b.getAttribute('onclick') || '';
+          return oc.indexOf("'" + ver + "'") !== -1;
+        }) || null;
+        if (typeof filterVersion === 'function') {
+          filterVersion(ver, deskBtn);
+        }
+        syncMobileExploreAndFilters();
+      };
+
+      window.mcMobPickLoader = function(loader) {
+        const deskBtn = Array.from(document.querySelectorAll('.loader-btn')).find(b => {
+          const oc = b.getAttribute('onclick') || '';
+          return oc.indexOf("'" + loader + "'") !== -1;
+        }) || null;
+        if (typeof filterLoader === 'function') {
+          filterLoader(loader, deskBtn);
+        }
+        syncMobileExploreAndFilters();
+      };
+
+      window.mcMobSetCatalogView = function(mode) {
+        if (typeof window.setCatalogViewMode === 'function') {
+          window.setCatalogViewMode(mode);
+        }
+        syncMobileExploreAndFilters();
+      };
+
+      window.mcMobToggleCatalogView = function() {
+        const next = window._catalogViewMode === 'list' ? 'grid' : 'list';
+        window.mcMobSetCatalogView(next);
+      };
+
+      window.mcMobClearSubFilters = function() {
+        window.mcMobPickVersion('all');
+        window.mcMobPickLoader('all');
+      };
+
+      window.mcMobResetAllFilters = function() {
+        if (typeof resetAllFilters === 'function') resetAllFilters();
+        const verAll = document.getElementById('verAll');
+        if (verAll) {
+          document.querySelectorAll('.ver-btn').forEach(b => { b.classList.remove('bg-white/10', 'text-white'); b.classList.add('text-gray-400'); });
+          verAll.classList.add('bg-white/10', 'text-white'); verAll.classList.remove('text-gray-400');
+        }
+        const ldrAll = document.getElementById('loaderAll');
+        if (ldrAll) {
+          document.querySelectorAll('.loader-btn').forEach(b => b.classList.remove('border-modrinth', 'text-white'));
+          ldrAll.classList.add('border-modrinth', 'text-white');
+        }
+        syncMobileExploreAndFilters();
+        closeAllMobileSheets();
+      };
+
+      window.mcMobPickLang = function(lang) {
+        if (typeof selectLang === 'function') selectLang(lang);
+        syncMobileAdaptiveUI();
+      };
+
+      function isVisibleSection(id) {
+        const el = document.getElementById(id);
+        return Boolean(el && !el.classList.contains('hidden'));
+      }
+
+      function syncMobileBottomNavState() {
+        let activeTab = 'home';
+        if (isVisibleSection('combosHubViewSection') || isVisibleSection('customComboBuilderSection') || isVisibleSection('communityCombosViewSection')) {
+          activeTab = 'combos';
+        } else if (
+          isVisibleSection('simViewSection') ||
+          isVisibleSection('serverSimViewSection') ||
+          isVisibleSection('shaderSimViewSection') ||
+          isVisibleSection('toolsHubViewSection') ||
+          isVisibleSection('popularRankingViewSection')
+        ) {
+          activeTab = 'tools';
+        }
+        document.querySelectorAll('#mcMobBottomNav .mc-mob-nav-tab').forEach(btn => {
+          const tab = btn.getAttribute('data-mob-tab');
+          btn.classList.toggle('is-active', tab === activeTab);
+        });
+      }
+
+      function syncMobileCartState() {
+        const srcCount = document.getElementById('cartCountBadge');
+        const srcDot = document.getElementById('cartWarningDot');
+        const dstBadge = document.getElementById('mcMobCartBadge');
+        const dstDot = document.getElementById('mcMobCartWarnDot');
+        if (srcCount && dstBadge) {
+          const num = parseInt(srcCount.innerText || '0', 10) || 0;
+          dstBadge.innerText = String(num);
+          dstBadge.classList.toggle('hidden', num <= 0);
+          dstBadge.classList.toggle('inline-flex', num > 0);
+        }
+        if (srcDot && dstDot) {
+          const isWarn = !srcDot.classList.contains('hidden');
+          dstDot.classList.toggle('hidden', !isWarn);
+          if (isWarn) {
+            const isRed = srcDot.className.indexOf('bg-red') !== -1;
+            dstDot.className = 'absolute -top-1 -left-1 w-2.5 h-2.5 rounded-full border border-[#0b0e15] animate-pulse ' + (isRed ? 'bg-red-500' : 'bg-orange-500');
+          }
+        }
+      }
+
+      function syncMobileExploreAndFilters() {
+        const cat = typeof activeCategory !== 'undefined' ? activeCategory : 'all';
+        const ver = typeof activeVersion !== 'undefined' ? activeVersion : 'all';
+        const ldr = typeof activeLoader !== 'undefined' ? activeLoader : 'all';
+        const viewMode = window._catalogViewMode === 'list' ? 'list' : 'grid';
+
+        document.querySelectorAll('#mcMobCatStrip [data-mob-cat]').forEach(btn => {
+          btn.classList.toggle('is-active', btn.getAttribute('data-mob-cat') === cat);
+        });
+        document.querySelectorAll('#mcMobFilterSheet [data-mob-ver]').forEach(btn => {
+          btn.classList.toggle('is-selected', btn.getAttribute('data-mob-ver') === ver);
+        });
+        document.querySelectorAll('#mcMobFilterSheet [data-mob-loader]').forEach(btn => {
+          btn.classList.toggle('is-selected', btn.getAttribute('data-mob-loader') === ldr);
+        });
+        document.querySelectorAll('#mcMobFilterSheet [data-mob-view]').forEach(btn => {
+          btn.classList.toggle('is-selected', btn.getAttribute('data-mob-view') === viewMode);
+        });
+
+        const gIcon = document.getElementById('mcMobViewIconGrid');
+        const lIcon = document.getElementById('mcMobViewIconList');
+        if (gIcon && lIcon) {
+          gIcon.classList.toggle('hidden', viewMode === 'list');
+          lIcon.classList.toggle('hidden', viewMode !== 'list');
+        }
+
+        const countSrc = document.getElementById('itemCount');
+        const countDst = document.getElementById('mcMobItemCount');
+        const applyBtn = document.getElementById('mcMobFilterApplyBtn');
+        const countText = countSrc ? countSrc.innerText.trim() : '';
+        if (countDst && countText) countDst.innerText = countText;
+        if (applyBtn) {
+          applyBtn.innerText = countText
+            ? trMob('Sonuçları Gör') + ' (' + countText + ')'
+            : trMob('Sonuçları Gör');
+        }
+
+        const activeParts = [];
+        if (ver !== 'all') activeParts.push(ver === '26.3' || ver === '1.16.5' ? ver : ver + '.x');
+        if (ldr !== 'all') activeParts.push(ldr.charAt(0).toUpperCase() + ldr.slice(1));
+
+        const filterBadge = document.getElementById('mcMobFilterBadge');
+        if (filterBadge) {
+          filterBadge.innerText = String(activeParts.length);
+          filterBadge.classList.toggle('hidden', activeParts.length === 0);
+          filterBadge.classList.toggle('inline-flex', activeParts.length > 0);
+        }
+
+        const chip = document.getElementById('mcMobActiveFilterChip');
+        const chipTxt = document.getElementById('mcMobActiveFilterText');
+        if (chip && chipTxt) {
+          chip.classList.toggle('hidden', activeParts.length === 0);
+          chip.classList.toggle('inline-flex', activeParts.length > 0);
+          chipTxt.innerText = activeParts.join(' • ');
+        }
+      }
+
+      function syncMobileLangAndTheme() {
+        const lang = typeof currentLang !== 'undefined' ? currentLang : 'tr';
+        const t = (typeof i18n !== 'undefined' && i18n[lang]) ? i18n[lang] : null;
+        if (t) {
+          const map = {
+            mcMobCatAll: t.all,
+            mcMobCatMod: t.mods,
+            mcMobCatShader: t.shaders,
+            mcMobCatPack: t.packs,
+            mcMobCatPlugin: t.plugins || 'Plugins',
+            mcMobTabCombosLabel: t.combos,
+            mcMobTabCartLabel: t.myList,
+            mcMobFilterResetBtn: t.resetBtn
+          };
+          Object.keys(map).forEach(id => {
+            const el = document.getElementById(id);
+            if (el && map[id]) el.innerText = map[id];
+          });
+        }
+        document.querySelectorAll('#mcMobLangGrid [data-mob-lang]').forEach(btn => {
+          btn.classList.toggle('is-selected', btn.getAttribute('data-mob-lang') === lang);
+        });
+        const themeTxt = document.getElementById('mcMobThemeStatusText');
+        if (themeTxt) {
+          const isLight = document.documentElement.classList.contains('theme-light');
+          themeTxt.innerText = trMob(isLight ? 'Gündüz teması aktif' : 'Gece teması aktif');
+        }
+      }
+
+      function syncMobileGuideOpenState() {
+        const root = document.getElementById('mcGuideChatRoot');
+        const win = document.getElementById('mcGuideChatWindow');
+        if (root && win) {
+          root.classList.toggle('mc-guide-open', !win.classList.contains('hidden'));
+        }
+      }
+
+      window.syncMobileAdaptiveUI = function() {
+        syncMobileViewportClass();
+        syncMobileBottomNavState();
+        syncMobileCartState();
+        syncMobileExploreAndFilters();
+        syncMobileLangAndTheme();
+        syncMobileGuideOpenState();
+      };
+
+      function initMobileObservers() {
+        const itemCnt = document.getElementById('itemCount');
+        if (itemCnt) {
+          new MutationObserver(syncMobileExploreAndFilters).observe(itemCnt, { childList: true, characterData: true, subtree: true });
+        }
+        const cartCnt = document.getElementById('cartCountBadge');
+        if (cartCnt) {
+          new MutationObserver(syncMobileCartState).observe(cartCnt, { childList: true, characterData: true, subtree: true });
+        }
+        const cartDot = document.getElementById('cartWarningDot');
+        if (cartDot) {
+          new MutationObserver(syncMobileCartState).observe(cartDot, { attributes: true, attributeFilter: ['class'] });
+        }
+        const guideWin = document.getElementById('mcGuideChatWindow');
+        if (guideWin) {
+          new MutationObserver(syncMobileGuideOpenState).observe(guideWin, { attributes: true, attributeFilter: ['class'] });
+        }
+        const langCode = document.getElementById('currentLangCode');
+        if (langCode) {
+          new MutationObserver(syncMobileLangAndTheme).observe(langCode, { childList: true, characterData: true, subtree: true });
+        }
+        const viewObs = new MutationObserver(syncMobileBottomNavState);
+        VIEW_IDS.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) viewObs.observe(el, { attributes: true, attributeFilter: ['class'] });
+        });
+      }
+
+      window.addEventListener('resize', syncMobileViewportClass, { passive: true });
+      window.addEventListener('orientationchange', () => setTimeout(syncMobileViewportClass, 120), { passive: true });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeAllMobileSheets();
+      });
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+          initMobileObservers();
+          setTimeout(window.syncMobileAdaptiveUI, 60);
+        });
+      } else {
+        initMobileObservers();
+        setTimeout(window.syncMobileAdaptiveUI, 60);
+      }
     })();
   </script>
 </body>

@@ -2732,12 +2732,12 @@
     </p>
 
     <!-- EDITION TOGGLE -->
-    <div class="relative flex w-full max-w-md sm:w-auto sm:inline-flex p-1 bg-[#12151b] border border-white/[0.09] rounded-xl mb-4 sm:mb-5 text-[11px] sm:text-xs font-bold shadow-xl">
-      <button type="button" onclick="filterEdition('java', this)" class="edition-btn flex-1 justify-center px-3 sm:px-6 py-2.5 rounded-lg bg-modrinth text-black font-extrabold transition flex items-center gap-1.5 sm:gap-2" id="btnEdJava">
+    <div class="relative flex w-full max-w-full sm:w-auto sm:max-w-none sm:inline-flex items-center gap-1 p-1 bg-[#12151b] border border-white/[0.09] rounded-xl mb-4 sm:mb-5 text-[11px] sm:text-xs font-bold shadow-xl overflow-hidden">
+      <button type="button" onclick="filterEdition('java', this)" class="edition-btn flex-1 sm:flex-none min-w-0 justify-center px-3 sm:px-5 py-2.5 rounded-lg bg-modrinth text-black font-extrabold transition flex items-center gap-1.5 sm:gap-2 whitespace-nowrap" id="btnEdJava">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
         <span id="btnEdJavaText" class="truncate">Java Edition (5307 İçerik)</span>
       </button>
-      <button type="button" onclick="filterEdition('bedrock', this)" class="edition-btn flex-1 justify-center px-3 sm:px-6 py-2.5 rounded-lg text-gray-400 hover:text-white transition flex items-center gap-1.5 sm:gap-2" id="btnEdBedrock">
+      <button type="button" onclick="filterEdition('bedrock', this)" class="edition-btn flex-1 sm:flex-none min-w-0 justify-center px-3 sm:px-5 py-2.5 rounded-lg text-gray-400 hover:text-white transition flex items-center gap-1.5 sm:gap-2 whitespace-nowrap" id="btnEdBedrock">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
         <span id="btnEdBedrockText" class="truncate">Bedrock / MCPE (193 İçerik)</span>
       </button>

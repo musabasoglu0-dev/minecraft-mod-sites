@@ -2,6 +2,7 @@
 <html lang="tr" class="dark">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <script>
     (function(){
       try {
@@ -13,21 +14,20 @@
       }
       try {
         var forceDesk = localStorage.getItem('mcpusula_force_desktop_v1') === '1';
-        if (window.innerWidth < 768) {
-          if (!forceDesk) {
-            document.documentElement.classList.add('mc-mobile-ui');
-          } else {
-            document.documentElement.classList.add('mc-force-desktop-banner');
-          }
+        var isSmall = (window.matchMedia && window.matchMedia('(max-width: 767px)').matches) || window.innerWidth < 768;
+        if (forceDesk) {
+          document.documentElement.classList.add('mc-force-desktop');
+          if (isSmall) document.documentElement.classList.add('mc-force-desktop-banner');
+        } else if (isSmall) {
+          document.documentElement.classList.add('mc-mobile-ui');
         }
       } catch(e) {
-        if (window.innerWidth < 768) {
+        if ((window.matchMedia && window.matchMedia('(max-width: 767px)').matches) || window.innerWidth < 768) {
           document.documentElement.classList.add('mc-mobile-ui');
         }
       }
     })();
   </script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>McPusula - Minecraft Türkiye Mod, Kombo & Rehber Portalı</title>
   <meta property="og:title" content="McPusula - Minecraft Türkiye Mod & Rehber Portalı">
@@ -1990,7 +1990,8 @@
     }
 
     /* =========================================================================
-       V24: ADAPTIVE MOBILE APP MODE (SADECE TELEFONDA DEVREYE GİRER — MASAÜSTÜ %100 AYNI KALIR)
+       V24: INSTANT ADAPTIVE MOBILE APP MODE + MOBİL PERFORMANS OPTİMİZASYONU
+       Saf CSS @media (max-width: 767px) ile 0ms'de devreye girer — masaüstü %100 aynı kalır.
        ========================================================================= */
     #mcMobExploreBar,
     #mcMobBottomNav,
@@ -1999,212 +2000,251 @@
       display: none;
     }
 
-    html.mc-force-desktop-banner #mcMobBackToMobilePill {
-      display: flex !important;
-    }
-
     @keyframes mcMobSheetUp {
-      from { transform: translateY(100%); opacity: 0.7; }
-      to { transform: translateY(0); opacity: 1; }
+      from { transform: translate3d(0, 100%, 0); }
+      to { transform: translate3d(0, 0, 0); }
     }
     @keyframes mcMobFadeIn {
       from { opacity: 0; }
       to { opacity: 1; }
     }
 
-    /* Mobil Uygulama Modu Aktifken (html.mc-mobile-ui) */
-    html.mc-mobile-ui body {
-      padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)) !important;
-    }
-    html.mc-mobile-ui #topNoticeBanner {
-      display: none !important;
+    @media (max-width: 767px) {
+      html.mc-force-desktop #mcMobBackToMobilePill,
+      html.mc-force-desktop-banner #mcMobBackToMobilePill {
+        display: flex !important;
+      }
+
+      /* 0. MOBİL GPU & FPS HIZLANDIRMA (60fps Canvas + ağır blur + gereksiz animasyonları kapat) */
+      html:not(.mc-force-desktop) #mcLiveBgCanvas {
+        display: none !important;
+      }
+      html:not(.mc-force-desktop) .mc-live-vignette {
+        display: none !important;
+      }
+      html:not(.mc-force-desktop).theme-light #mcLiveBgRoot {
+        background: linear-gradient(180deg, #0d1c2e 0%, #0b1320 42%, #090c11 100%) !important;
+      }
+      html:not(.mc-force-desktop) .glass,
+      html:not(.mc-force-desktop) .mc-apple-glass,
+      html:not(.mc-force-desktop) .backdrop-blur-md,
+      html:not(.mc-force-desktop) .backdrop-blur-sm,
+      html:not(.mc-force-desktop) header {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      html:not(.mc-force-desktop) .blur-\[72px\],
+      html:not(.mc-force-desktop) #cardsGrid .blur-2xl,
+      html:not(.mc-force-desktop) .mc-p {
+        display: none !important;
+      }
+      html:not(.mc-force-desktop) .animate-ping,
+      html:not(.mc-force-desktop) .sim-radar-icon {
+        animation: none !important;
+      }
+
+      html:not(.mc-force-desktop) body {
+        padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)) !important;
+      }
+      html:not(.mc-force-desktop) #topNoticeBanner {
+        display: none !important;
+      }
+
+      /* 1. İnce Tek Satır Mobil Üst Bar */
+      html:not(.mc-force-desktop) header {
+        padding: 0.48rem 0.75rem !important;
+        background: #0a0d14 !important;
+        border-bottom-color: rgba(255, 255, 255, 0.09) !important;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45) !important;
+      }
+      html:not(.mc-force-desktop) header > div.xl\:hidden {
+        display: none !important;
+      }
+      html:not(.mc-force-desktop) #subLogoText,
+      html:not(.mc-force-desktop) #btnMyListToggle,
+      html:not(.mc-force-desktop) #langDropdownBtn,
+      html:not(.mc-force-desktop) header > div:first-child > div:last-child > div.relative:last-child {
+        display: none !important;
+      }
+      html:not(.mc-force-desktop) #compassContainer {
+        width: 2.15rem !important;
+        height: 2.15rem !important;
+        border-radius: 0.65rem !important;
+      }
+      html:not(.mc-force-desktop) #headerWalletBtn {
+        padding: 0.38rem 0.7rem !important;
+        font-size: 11px !important;
+        border-radius: 0.65rem !important;
+      }
+      html:not(.mc-force-desktop) #themeToggleBtn {
+        width: 2.1rem !important;
+        height: 2.1rem !important;
+        border-radius: 0.65rem !important;
+      }
+      html:not(.mc-force-desktop) #walletDropdownMenu,
+      html:not(.mc-force-desktop) #awardReceivedPopover {
+        top: 3.55rem !important;
+      }
+
+      /* 2. İlk Ekranda Doğrudan İçerik Gösteren Ferah Hero */
+      html:not(.mc-force-desktop) #mainPortalView > section:first-of-type {
+        padding: 0.7rem 0.75rem 0.35rem !important;
+        text-align: center !important;
+      }
+      html:not(.mc-force-desktop) #mainPortalView > section:first-of-type > div.inline-flex,
+      html:not(.mc-force-desktop) #heroTopBadge,
+      html:not(.mc-force-desktop) #heroDesc,
+      html:not(.mc-force-desktop) #heroBentoToolsStrip,
+      html:not(.mc-force-desktop) #combosSection,
+      html:not(.mc-force-desktop) #toolsPortalSection {
+        display: none !important;
+      }
+      html:not(.mc-force-desktop) #mainPortalView > section:first-of-type h1 {
+        font-size: 1.15rem !important;
+        line-height: 1.25 !important;
+        margin-bottom: 0.6rem !important;
+        letter-spacing: -0.02em !important;
+      }
+      html:not(.mc-force-desktop) #mainPortalView > section:first-of-type .edition-btn {
+        padding: 0.52rem 0.6rem !important;
+        font-size: 11px !important;
+      }
+      html:not(.mc-force-desktop) #btnEdJava,
+      html:not(.mc-force-desktop) #btnEdBedrock {
+        min-height: 36px;
+      }
+      html:not(.mc-force-desktop) #mainPortalView > section:first-of-type > div.relative.flex {
+        margin-bottom: 0.55rem !important;
+        max-width: 100% !important;
+      }
+      html:not(.mc-force-desktop) #searchWrapper > div:first-child {
+        padding: 0.25rem !important;
+        border-radius: 0.95rem !important;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+      }
+      html:not(.mc-force-desktop) #searchInput {
+        padding-top: 0.52rem !important;
+        padding-bottom: 0.52rem !important;
+        font-size: 16px !important;
+      }
+      html:not(.mc-force-desktop) #instantSearchDropdown {
+        max-height: calc(100dvh - 14.5rem) !important;
+      }
+
+      /* 3. Katalog Alanı + Mobil Keşfet Çubuğu */
+      html:not(.mc-force-desktop) #catalogSection {
+        padding: 0.4rem 0.75rem 1.25rem !important;
+      }
+      html:not(.mc-force-desktop) #catalogSection > div:first-of-type {
+        display: none !important;
+      }
+      html:not(.mc-force-desktop) #mcMobExploreBar {
+        display: flex !important;
+        flex-direction: column;
+        gap: 0.55rem;
+        margin-bottom: 0.75rem;
+      }
+      html:not(.mc-force-desktop) #cardsGrid {
+        gap: 0.65rem !important;
+      }
+      html:not(.mc-force-desktop) #cardsGrid > .mc-pro-card {
+        padding: 0.875rem !important;
+        border-radius: 1rem !important;
+        background: #131720 !important;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28) !important;
+        content-visibility: auto;
+        contain-intrinsic-size: auto 185px;
+      }
+      html:not(.mc-force-desktop) #cardsGrid > .mc-pro-card:hover {
+        transform: none !important;
+      }
+      html:not(.mc-force-desktop) #cardsGrid > .mc-pro-card h3 {
+        font-size: 14.5px !important;
+      }
+      html:not(.mc-force-desktop) #cardsGrid > .mc-pro-card p {
+        min-height: 0 !important;
+        margin-bottom: 0.6rem !important;
+        font-size: 12px !important;
+      }
+      html:not(.mc-force-desktop) #cardsGrid > .mc-pro-card button {
+        min-height: 34px;
+        padding: 0.42rem 0.78rem !important;
+        font-size: 11px !important;
+        border-radius: 0.65rem !important;
+      }
+
+      /* Video Rehber Bölümü & Footer Mobilde Kompakt */
+      html:not(.mc-force-desktop) #mainPortalView > section:last-of-type {
+        padding: 1.25rem 0.75rem 1.5rem !important;
+        margin-top: 1rem !important;
+      }
+      html:not(.mc-force-desktop) footer {
+        margin-top: 1rem !important;
+        padding: 1.25rem 0.85rem calc(5.5rem + env(safe-area-inset-bottom, 0px)) !important;
+      }
+
+      /* Alt Sayfalar Alt Menüyle Çakışmasın */
+      html:not(.mc-force-desktop) #simViewSection,
+      html:not(.mc-force-desktop) #serverSimViewSection,
+      html:not(.mc-force-desktop) #shaderSimViewSection,
+      html:not(.mc-force-desktop) #combosHubViewSection,
+      html:not(.mc-force-desktop) #toolsHubViewSection,
+      html:not(.mc-force-desktop) #popularRankingViewSection,
+      html:not(.mc-force-desktop) #communityCombosViewSection,
+      html:not(.mc-force-desktop) #customComboBuilderSection {
+        padding: 0.75rem 0.75rem calc(5.5rem + env(safe-area-inset-bottom, 0px)) !important;
+      }
+
+      /* 4. Yüzen Öğeler (Canlı Rehber Dairesel FAB + Arama Dönüş Çubuğu) */
+      html:not(.mc-force-desktop) #mcGuideChatRoot {
+        bottom: calc(4.55rem + env(safe-area-inset-bottom, 0px)) !important;
+        right: 0.75rem !important;
+        z-index: 44 !important;
+      }
+      html:not(.mc-force-desktop) #mcGuideChatRoot.mc-guide-open {
+        z-index: 65 !important;
+        bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px)) !important;
+        left: 0.625rem !important;
+        right: 0.625rem !important;
+        max-width: none !important;
+      }
+      html:not(.mc-force-desktop) #mcGuideTriggerBtn {
+        width: 46px !important;
+        height: 46px !important;
+        padding: 0 !important;
+        justify-content: center !important;
+        border-radius: 9999px !important;
+        box-shadow: 0 6px 18px rgba(27, 217, 106, 0.38), 0 2px 6px rgba(0, 0, 0, 0.5) !important;
+      }
+      html:not(.mc-force-desktop) #mcGuideTriggerLabel {
+        display: none !important;
+      }
+      html:not(.mc-force-desktop) #mcSearchFloatingReturnPill {
+        bottom: calc(4.6rem + env(safe-area-inset-bottom, 0px)) !important;
+        left: 0.75rem !important;
+        right: 4.35rem !important;
+        z-index: 43 !important;
+      }
+
+      /* 5. Sabit Mobil Alt Gezinme Çubuğu (Blur'suz, Donanım Hızlandırmalı) */
+      html:not(.mc-force-desktop) #mcMobBottomNav {
+        display: flex !important;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 45;
+        background: #0b0f17;
+        border-top: 1px solid rgba(255, 255, 255, 0.11);
+        box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.5);
+        padding: 0.32rem 0.25rem calc(0.38rem + env(safe-area-inset-bottom, 0px));
+        align-items: stretch;
+        justify-content: space-around;
+        gap: 0.1rem;
+        transform: translate3d(0, 0, 0);
+      }
     }
 
-    /* 1. İnce Tek Satır Mobil Üst Bar */
-    html.mc-mobile-ui header {
-      padding: 0.48rem 0.75rem !important;
-      background: rgba(9, 12, 18, 0.92) !important;
-      border-bottom-color: rgba(255, 255, 255, 0.09) !important;
-    }
-    html.mc-mobile-ui header > div.xl\:hidden {
-      display: none !important;
-    }
-    html.mc-mobile-ui #subLogoText,
-    html.mc-mobile-ui #btnMyListToggle,
-    html.mc-mobile-ui #langDropdownBtn,
-    html.mc-mobile-ui header > div:first-child > div:last-child > div.relative:last-child {
-      display: none !important;
-    }
-    html.mc-mobile-ui #compassContainer {
-      width: 2.15rem !important;
-      height: 2.15rem !important;
-      border-radius: 0.65rem !important;
-    }
-    html.mc-mobile-ui #headerWalletBtn {
-      padding: 0.38rem 0.7rem !important;
-      font-size: 11px !important;
-      border-radius: 0.65rem !important;
-    }
-    html.mc-mobile-ui #themeToggleBtn {
-      width: 2.1rem !important;
-      height: 2.1rem !important;
-      border-radius: 0.65rem !important;
-    }
-    html.mc-mobile-ui #walletDropdownMenu,
-    html.mc-mobile-ui #awardReceivedPopover {
-      top: 3.55rem !important;
-    }
-
-    /* 2. İlk Ekranda Doğrudan İçerik Gösteren Ferah Hero */
-    html.mc-mobile-ui #mainPortalView > section:first-of-type {
-      padding: 0.7rem 0.75rem 0.35rem !important;
-      text-align: center !important;
-    }
-    html.mc-mobile-ui #mainPortalView > section:first-of-type > div.inline-flex,
-    html.mc-mobile-ui #heroTopBadge,
-    html.mc-mobile-ui #heroDesc,
-    html.mc-mobile-ui #heroBentoToolsStrip,
-    html.mc-mobile-ui #combosSection,
-    html.mc-mobile-ui #toolsPortalSection {
-      display: none !important;
-    }
-    html.mc-mobile-ui #mainPortalView > section:first-of-type h1 {
-      font-size: 1.15rem !important;
-      line-height: 1.25 !important;
-      margin-bottom: 0.6rem !important;
-      letter-spacing: -0.02em !important;
-    }
-    html.mc-mobile-ui #mainPortalView > section:first-of-type .edition-btn {
-      padding: 0.52rem 0.6rem !important;
-      font-size: 11px !important;
-    }
-    html.mc-mobile-ui #btnEdJava,
-    html.mc-mobile-ui #btnEdBedrock {
-      min-height: 36px;
-    }
-    html.mc-mobile-ui #mainPortalView > section:first-of-type > div.relative.flex {
-      margin-bottom: 0.55rem !important;
-      max-width: 100% !important;
-    }
-    html.mc-mobile-ui #searchWrapper > div:first-child {
-      padding: 0.25rem !important;
-      border-radius: 0.95rem !important;
-    }
-    html.mc-mobile-ui #searchInput {
-      padding-top: 0.52rem !important;
-      padding-bottom: 0.52rem !important;
-      font-size: 16px !important;
-    }
-    html.mc-mobile-ui #instantSearchDropdown {
-      max-height: calc(100dvh - 14.5rem) !important;
-    }
-
-    /* 3. Katalog Alanı + Mobil Keşfet Çubuğu */
-    html.mc-mobile-ui #catalogSection {
-      padding: 0.4rem 0.75rem 1.25rem !important;
-    }
-    html.mc-mobile-ui #catalogSection > div:first-of-type {
-      display: none !important;
-    }
-    html.mc-mobile-ui #mcMobExploreBar {
-      display: flex !important;
-      flex-direction: column;
-      gap: 0.55rem;
-      margin-bottom: 0.75rem;
-    }
-    html.mc-mobile-ui #cardsGrid {
-      gap: 0.65rem !important;
-    }
-    html.mc-mobile-ui #cardsGrid > .mc-pro-card {
-      padding: 0.875rem !important;
-      border-radius: 1rem !important;
-    }
-    html.mc-mobile-ui #cardsGrid > .mc-pro-card h3 {
-      font-size: 14.5px !important;
-    }
-    html.mc-mobile-ui #cardsGrid > .mc-pro-card p {
-      min-height: 0 !important;
-      margin-bottom: 0.6rem !important;
-      font-size: 12px !important;
-    }
-    html.mc-mobile-ui #cardsGrid > .mc-pro-card button {
-      min-height: 34px;
-      padding: 0.42rem 0.78rem !important;
-      font-size: 11px !important;
-      border-radius: 0.65rem !important;
-    }
-
-    /* Video Rehber Bölümü & Footer Mobilde Kompakt */
-    html.mc-mobile-ui #mainPortalView > section:last-of-type {
-      padding: 1.25rem 0.75rem 1.5rem !important;
-      margin-top: 1rem !important;
-    }
-    html.mc-mobile-ui footer {
-      margin-top: 1rem !important;
-      padding: 1.25rem 0.85rem calc(5.5rem + env(safe-area-inset-bottom, 0px)) !important;
-    }
-
-    /* Alt Sayfalar (Simülasyonlar, Kombolar, Araçlar, Popüler) Alt Menüyle Çakışmasın */
-    html.mc-mobile-ui #simViewSection,
-    html.mc-mobile-ui #serverSimViewSection,
-    html.mc-mobile-ui #shaderSimViewSection,
-    html.mc-mobile-ui #combosHubViewSection,
-    html.mc-mobile-ui #toolsHubViewSection,
-    html.mc-mobile-ui #popularRankingViewSection,
-    html.mc-mobile-ui #communityCombosViewSection,
-    html.mc-mobile-ui #customComboBuilderSection {
-      padding: 0.75rem 0.75rem calc(5.5rem + env(safe-area-inset-bottom, 0px)) !important;
-    }
-
-    /* 4. Yüzen Öğeler (Canlı Rehber Dairesel FAB + Arama Dönüş Çubuğu) */
-    html.mc-mobile-ui #mcGuideChatRoot {
-      bottom: calc(4.55rem + env(safe-area-inset-bottom, 0px)) !important;
-      right: 0.75rem !important;
-      z-index: 44 !important;
-    }
-    html.mc-mobile-ui #mcGuideChatRoot.mc-guide-open {
-      z-index: 65 !important;
-      bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px)) !important;
-      left: 0.625rem !important;
-      right: 0.625rem !important;
-      max-width: none !important;
-    }
-    html.mc-mobile-ui #mcGuideTriggerBtn {
-      width: 46px !important;
-      height: 46px !important;
-      padding: 0 !important;
-      justify-content: center !important;
-      border-radius: 9999px !important;
-      box-shadow: 0 8px 24px rgba(27, 217, 106, 0.42), 0 2px 8px rgba(0, 0, 0, 0.55) !important;
-    }
-    html.mc-mobile-ui #mcGuideTriggerLabel {
-      display: none !important;
-    }
-    html.mc-mobile-ui #mcSearchFloatingReturnPill {
-      bottom: calc(4.6rem + env(safe-area-inset-bottom, 0px)) !important;
-      left: 0.75rem !important;
-      right: 4.35rem !important;
-      z-index: 43 !important;
-    }
-
-    /* 5. Sabit Mobil Alt Gezinme Çubuğu (Bottom Navigation Bar) */
-    html.mc-mobile-ui #mcMobBottomNav {
-      display: flex !important;
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 45;
-      background: rgba(11, 14, 21, 0.94);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55);
-      padding: 0.32rem 0.25rem calc(0.38rem + env(safe-area-inset-bottom, 0px));
-      align-items: stretch;
-      justify-content: space-around;
-      gap: 0.1rem;
-    }
     .mc-mob-nav-tab {
       position: relative;
       flex: 1 1 0%;
@@ -2220,15 +2260,15 @@
       font-size: 10px;
       font-weight: 700;
       line-height: 1.1;
-      transition: color 0.18s ease, background-color 0.18s ease, transform 0.12s ease;
+      transition: color 0.15s ease, background-color 0.15s ease;
       -webkit-tap-highlight-color: transparent;
     }
     .mc-mob-nav-tab:active {
-      transform: scale(0.93);
+      transform: scale(0.94);
     }
     .mc-mob-nav-tab.is-active {
       color: #1bd96a;
-      background: rgba(27, 217, 106, 0.1);
+      background: rgba(27, 217, 106, 0.11);
     }
     .mc-mob-nav-tab.is-active::before {
       content: '';
@@ -2240,7 +2280,6 @@
       height: 2.5px;
       border-radius: 9999px;
       background: #1bd96a;
-      box-shadow: 0 0 10px rgba(27, 217, 106, 0.85);
     }
     .mc-mob-cat-pill {
       flex-shrink: 0;
@@ -2249,9 +2288,8 @@
       font-size: 12px;
       font-weight: 700;
       color: #9ca3af;
-      background: rgba(18, 21, 27, 0.92);
+      background: #12151b;
       border: 1px solid rgba(255, 255, 255, 0.09);
-      transition: all 0.16s ease;
       white-space: nowrap;
     }
     .mc-mob-cat-pill.is-active {
@@ -2259,21 +2297,18 @@
       color: #06110a;
       border-color: #1bd96a;
       font-weight: 800;
-      box-shadow: 0 4px 14px rgba(27, 217, 106, 0.28);
     }
 
-    /* 6. Alttan Açılan Mobil Çekmeceler (Bottom Sheets) */
+    /* 6. Alttan Açılan Mobil Çekmeceler (Blur'suz, Akıcı 60fps Animasyon) */
     .mc-mob-sheet-backdrop.mc-sheet-open {
       display: flex !important;
       position: fixed;
       inset: 0;
       z-index: 55;
-      background: rgba(3, 6, 12, 0.72);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: rgba(3, 6, 12, 0.78);
       align-items: flex-end;
       justify-content: center;
-      animation: mcMobFadeIn 0.16s ease-out;
+      animation: mcMobFadeIn 0.14s ease-out;
     }
     .mc-mob-sheet-panel {
       width: 100%;
@@ -2281,13 +2316,14 @@
       max-height: 86dvh;
       display: flex;
       flex-direction: column;
-      background: linear-gradient(180deg, #141923 0%, #0d1118 100%);
+      background: #111620;
       border-top: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 1.35rem 1.35rem 0 0;
-      box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.78);
+      box-shadow: 0 -14px 36px rgba(0, 0, 0, 0.72);
       padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
       overflow: hidden;
-      animation: mcMobSheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: mcMobSheetUp 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
     }
     .mc-mob-sheet-handle {
       width: 38px;
@@ -2303,17 +2339,15 @@
       font-size: 12px;
       font-weight: 700;
       color: #cbd5e1;
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.045);
       border: 1px solid rgba(255, 255, 255, 0.09);
       text-align: center;
-      transition: all 0.15s ease;
     }
     .mc-mob-chip.is-selected {
       background: rgba(27, 217, 106, 0.18);
       border-color: #1bd96a;
       color: #6ee7b7;
       font-weight: 800;
-      box-shadow: inset 0 0 0 1px rgba(27, 217, 106, 0.35);
     }
     .mc-mob-tool-tile {
       display: flex;
@@ -2321,10 +2355,9 @@
       gap: 0.65rem;
       padding: 0.72rem 0.75rem;
       border-radius: 0.95rem;
-      background: rgba(255, 255, 255, 0.035);
+      background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.08);
       text-align: left;
-      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
     }
     .mc-mob-tool-tile:active {
       transform: scale(0.97);
@@ -7689,7 +7722,7 @@
     let activeLoader = 'all';
     let activeVersion = 'all';
     let activeComboTag = 'all';
-    let visibleCount = 24;
+    let visibleCount = (typeof window !== 'undefined' && window.innerWidth < 768) ? 12 : 24;
     let modCart = safeGetStorage('mcpusula_cart_v3', []);
 
     const V_ALL = ["26.3", "1.21", "1.20", "1.19", "1.18", "1.16.5"];
@@ -9502,7 +9535,7 @@
       const primarySrc = item.iconUrl || fallbackAvatar;
       return `
         <div class="${sizeClass} rounded-xl border border-modrinth-border bg-modrinth-dark flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
-          <img src="${primarySrc}" alt="${(item.title || 'Mod').replace(/"/g, '&quot;')}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.onerror=null; this.src=getModPixelAvatarById('${item.id}');">
+          <img src="${primarySrc}" alt="${(item.title || 'Mod').replace(/"/g, '&quot;')}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.onerror=null; this.src=getModPixelAvatarById('${item.id}');">
         </div>
       `;
     }
@@ -9822,6 +9855,7 @@
         loadMoreWrap.classList.add('hidden');
       }
 
+      const frag = document.createDocumentFragment();
       itemsToShow.forEach(item => {
         const loaderColor = item.loader === 'fabric' ? 'border-loader-fabric/35 text-loader-fabric bg-loader-fabric/10' :
                             item.loader === 'forge' ? 'border-loader-forge/35 text-loader-forge bg-loader-forge/10' :
@@ -9894,8 +9928,9 @@
             </div>
           `;
         }
-        grid.appendChild(card);
+        frag.appendChild(card);
       });
+      grid.appendChild(frag);
     }
 
     window.setCatalogViewMode = function(mode) {
@@ -11098,17 +11133,21 @@
 
     function updateFloatingSearchReturnPill() {
       const pill = document.getElementById('mcSearchFloatingReturnPill');
-      const qSpan = document.getElementById('mcSearchFloatingQueryText');
       const inp = document.getElementById('searchInput');
       if (!pill || !inp) return;
 
       const rawQ = (inp.value || '').trim();
+      if (!rawQ) {
+        if (!pill.classList.contains('hidden')) pill.classList.add('hidden');
+        return;
+      }
+      const qSpan = document.getElementById('mcSearchFloatingQueryText');
       const mainV = document.getElementById('mainPortalView');
       const isMainVisible = mainV && !mainV.classList.contains('hidden');
       const sw = document.getElementById('searchWrapper');
       const passedSearch = sw ? (sw.getBoundingClientRect().bottom < 72) : ((window.scrollY || 0) > 260);
 
-      if (rawQ.length > 0 && isMainVisible && passedSearch) {
+      if (isMainVisible && passedSearch) {
         if (qSpan) qSpan.innerText = `"${rawQ}"`;
         pill.classList.remove('hidden');
       } else {
@@ -17804,25 +17843,27 @@
       window.addEventListener('mouseup', () => {
         isDraggingShaderStage = false;
       });
+      const onShaderTouchMove = (e) => {
+        if (isDraggingShaderStage && e.touches[0]) {
+          if (e.cancelable) e.preventDefault();
+          updateFromClientX(e.touches[0].clientX);
+        }
+      };
       window.addEventListener('touchstart', (e) => {
         const stage = document.getElementById('shaderCompareStage');
         if (stage && stage.contains(e.target) && e.touches[0]) {
           isDraggingShaderStage = true;
           updateFromClientX(e.touches[0].clientX);
+          window.addEventListener('touchmove', onShaderTouchMove, { passive: false });
         }
       }, { passive: true });
-      window.addEventListener('touchmove', (e) => {
-        if (isDraggingShaderStage && e.touches[0]) {
-          if (e.cancelable) e.preventDefault();
-          updateFromClientX(e.touches[0].clientX);
-        }
-      }, { passive: false });
-      window.addEventListener('touchend', () => {
+      const stopShaderTouchDrag = () => {
+        if (!isDraggingShaderStage) return;
         isDraggingShaderStage = false;
-      });
-      window.addEventListener('touchcancel', () => {
-        isDraggingShaderStage = false;
-      });
+        window.removeEventListener('touchmove', onShaderTouchMove, { passive: false });
+      };
+      window.addEventListener('touchend', stopShaderTouchDrag, { passive: true });
+      window.addEventListener('touchcancel', stopShaderTouchDrag, { passive: true });
     })();
 
     // COMPASS MOUSE TRACKER
@@ -25527,6 +25568,7 @@
       }
 
       function drawScene(dt) {
+        if (isMobileBgDisabled() || !bgSpritesBooted) return;
         if (!prefersReducedMotion && dt > 0) {
           timeAcc += dt;
         }
@@ -25561,24 +25603,54 @@
         }
       }
 
+      let bgSpritesBooted = false;
+      function isMobileBgDisabled() {
+        return window.innerWidth < 768 && !document.documentElement.classList.contains('mc-force-desktop');
+      }
+
+      function ensureLiveBgBooted() {
+        if (isMobileBgDisabled()) {
+          if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
+          return false;
+        }
+        if (!bgSpritesBooted) {
+          bgSpritesBooted = true;
+          buildFallbackSprites();
+          rebuildBiomeComposites();
+          loadRealMinecraftTextures();
+          resizeCanvas();
+        }
+        if (!animFrameId && !document.hidden) {
+          lastTime = performance.now();
+          animFrameId = requestAnimationFrame(renderFrame);
+        }
+        return true;
+      }
+      window.syncMcLiveBgMobileMode = ensureLiveBgBooted;
+
       function renderFrame(now) {
+        if (isMobileBgDisabled() || !bgSpritesBooted) {
+          animFrameId = null;
+          return;
+        }
         animFrameId = requestAnimationFrame(renderFrame);
         const dt = Math.min(0.05, Math.max(0.004, (now - lastTime) / 1000));
         lastTime = now;
         drawScene(dt);
       }
 
-      // Immediate synchronous redraw on scroll so there is 0ms delay when scrolling
+      // Immediate synchronous redraw on scroll (Desktop only — zero scroll cost on mobile!)
       window.addEventListener('scroll', () => {
-        drawScene(0);
+        if (!isMobileBgDisabled() && bgSpritesBooted) drawScene(0);
       }, { passive: true });
-      window.addEventListener('resize', resizeCanvas, { passive: true });
+      window.addEventListener('resize', () => {
+        if (ensureLiveBgBooted()) resizeCanvas();
+      }, { passive: true });
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden) {
+        if (document.hidden || isMobileBgDisabled()) {
           if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
         } else if (!animFrameId) {
-          lastTime = performance.now();
-          animFrameId = requestAnimationFrame(renderFrame);
+          ensureLiveBgBooted();
         }
       });
 
@@ -25612,14 +25684,10 @@
         }
       });
 
-      buildFallbackSprites();
-      rebuildBiomeComposites();
-      loadRealMinecraftTextures();
-      resizeCanvas();
       applyCssBackdropVars(activeTheme);
-      window.syncMcLiveBgState();
-      lastTime = performance.now();
-      animFrameId = requestAnimationFrame(renderFrame);
+      if (ensureLiveBgBooted()) {
+        window.syncMcLiveBgState();
+      }
     })();
 
     // =========================================================================
@@ -41342,7 +41410,9 @@
     })();
 
     // INIT
-    renderCombos();
+    if (window.innerWidth >= 768 || document.documentElement.classList.contains('mc-force-desktop')) {
+      renderCombos();
+    }
     renderCards();
     updateCartUI();
     filterGuideVideosInline();
@@ -41367,7 +41437,13 @@
         return res;
       };
     }
-    if (typeof window.fetchRealModrinthIcons === 'function') window.fetchRealModrinthIcons();
+    if (typeof window.fetchRealModrinthIcons === 'function') {
+      if (window.innerWidth < 768 && !document.documentElement.classList.contains('mc-force-desktop')) {
+        setTimeout(() => window.fetchRealModrinthIcons(), 2200);
+      } else {
+        window.fetchRealModrinthIcons();
+      }
+    }
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (typeof window.closeAllHeaderPopovers === 'function') window.closeAllHeaderPopovers();
@@ -41926,19 +42002,27 @@
       }
 
       function syncMobileViewportClass() {
-        const isSmall = window.innerWidth < MOBILE_BP;
+        const isSmall = (window.matchMedia && window.matchMedia('(max-width: 767px)').matches) || window.innerWidth < MOBILE_BP;
         const forceDesk = isForceDesktop();
         const enableMob = isSmall && !forceDesk;
         const html = document.documentElement;
         const wasMob = html.classList.contains('mc-mobile-ui');
 
+        html.classList.toggle('mc-force-desktop', forceDesk);
         html.classList.toggle('mc-mobile-ui', enableMob);
         html.classList.toggle('mc-force-desktop-banner', isSmall && forceDesk);
 
+        if (typeof window.syncMcLiveBgMobileMode === 'function') {
+          window.syncMcLiveBgMobileMode();
+        }
+
         if (!enableMob) {
           closeAllMobileSheets();
-          if (wasMob && typeof window.syncNavCategoryGlider === 'function') {
-            requestAnimationFrame(() => window.syncNavCategoryGlider(typeof activeCategory !== 'undefined' ? activeCategory : 'all'));
+          if (wasMob) {
+            if (typeof renderCombos === 'function') renderCombos();
+            if (typeof window.syncNavCategoryGlider === 'function') {
+              requestAnimationFrame(() => window.syncNavCategoryGlider(typeof activeCategory !== 'undefined' ? activeCategory : 'all'));
+            }
           }
         }
       }

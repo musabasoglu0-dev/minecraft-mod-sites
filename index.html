@@ -2550,6 +2550,9 @@
               <button type="button" onclick="logoutMarketAccount()" class="steam-acc-menu-item hover:!bg-red-500/20 hover:!text-red-200">
                 <span>Hesaptan Çık...</span>
               </button>
+              <button type="button" onclick="openDeleteAccountModal()" class="steam-acc-menu-item !text-red-400 hover:!bg-red-600/25 hover:!text-red-200">
+                <span>Hesabı Kalıcı Sil...</span>
+              </button>
             </div>
           </div>
         </div>
@@ -2658,11 +2661,11 @@
     <div class="relative flex w-full max-w-md sm:w-auto sm:inline-flex p-1 bg-[#12151b] border border-white/[0.09] rounded-xl mb-4 sm:mb-5 text-[11px] sm:text-xs font-bold shadow-xl">
       <button type="button" onclick="filterEdition('java', this)" class="edition-btn flex-1 justify-center px-3 sm:px-6 py-2.5 rounded-lg bg-modrinth text-black font-extrabold transition flex items-center gap-1.5 sm:gap-2" id="btnEdJava">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-        <span id="btnEdJavaText" class="truncate">Java Edition (90 İçerik)</span>
+        <span id="btnEdJavaText" class="truncate">Java Edition (5307 İçerik)</span>
       </button>
       <button type="button" onclick="filterEdition('bedrock', this)" class="edition-btn flex-1 justify-center px-3 sm:px-6 py-2.5 rounded-lg text-gray-400 hover:text-white transition flex items-center gap-1.5 sm:gap-2" id="btnEdBedrock">
         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-        <span id="btnEdBedrockText" class="truncate">Bedrock / MCPE (26 İçerik)</span>
+        <span id="btnEdBedrockText" class="truncate">Bedrock / MCPE (193 İçerik)</span>
       </button>
     </div>
 
@@ -2814,7 +2817,7 @@
       <div>
         <div class="flex items-center gap-2.5 flex-wrap">
           <h2 class="text-lg sm:text-xl font-extrabold text-white" id="secTitleText">Keşfet & İndir</h2>
-          <span class="text-xs bg-modrinth/15 text-modrinth font-bold px-2.5 py-0.5 rounded-full border border-modrinth/30" id="itemCount">0 İçerik</span>
+          <span class="text-xs bg-modrinth/15 text-modrinth font-bold px-2.5 py-0.5 rounded-full border border-modrinth/30" id="itemCount">5307 İçerik</span>
         </div>
         <p class="text-xs text-gray-400 mt-0.5" id="secSub">Her kartta desteklenen sürüm aralığı (örn. 1.16.5 - 26.3), yan modlar ve çakışma bilgileri yer alır.</p>
       </div>
@@ -2874,7 +2877,7 @@
       </div>
       <div class="flex items-center justify-between gap-2 min-w-0">
         <div class="flex items-center gap-1.5 min-w-0 overflow-hidden">
-          <span id="mcMobItemCount" class="text-[11px] bg-modrinth/15 text-modrinth font-extrabold px-2.5 py-1 rounded-full border border-modrinth/30 tabular-nums whitespace-nowrap shrink-0">0 İçerik</span>
+          <span id="mcMobItemCount" class="text-[11px] bg-modrinth/15 text-modrinth font-extrabold px-2.5 py-1 rounded-full border border-modrinth/30 tabular-nums whitespace-nowrap shrink-0">5307 İçerik</span>
           <button type="button" id="mcMobActiveFilterChip" onclick="mcMobClearSubFilters()" class="hidden items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-full bg-white/[0.07] border border-white/15 text-gray-200 truncate max-w-[130px]" title="Aktif filtreleri temizle">
             <span id="mcMobActiveFilterText" class="truncate"></span>
             <span class="text-red-300 font-black shrink-0">✕</span>
@@ -2898,8 +2901,38 @@
       </div>
     </div>
 
-    <!-- CARDS GRID -->
-    <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4"></div>
+    <!-- CARDS GRID (ANINDA GÖRÜNÜR İLK 12 MOD — TELEFONDA 5 SN BEKLEME SIFIRLANDI) -->
+    <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
+      <div class="mc-pro-card rounded-2xl p-4 sm:p-5 transition-all duration-200 flex flex-col justify-between group hover:-translate-y-0.5 relative overflow-hidden" data-prerender="1"><div class="pointer-events-none absolute -top-12 -right-12 w-28 h-28 rounded-full opacity-15 blur-2xl" style="background:#1bd96a"></div><div onclick="openDetailModal('voxy')" class="cursor-pointer relative z-10"><div class="flex items-start justify-between gap-2.5 mb-3.5"><div class="w-11 h-11 rounded-xl border border-modrinth-border bg-modrinth-dark flex items-center justify-center overflow-hidden shrink-0 shadow-sm"><img src="https://cdn.modrinth.com/data/fxxUqruK/2a4159b1ff6ecba43bf895d6abee6f724a0e03c0_96.webp" alt="Voxy (Ultra Hızlı LoD Uzak Görüş Modu)" loading="eager" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover"></div><span class="text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-lg border tabular-nums border-loader-fabric/35 text-loader-fabric bg-loader-fabric/10 max-w-[65%] truncate">fabric • 1.20.4 - 26.3</span></div><div class="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-0.5">Mod</div><h3 class="font-bold text-white text-[15px] leading-snug group-hover:text-modrinth transition mb-1.5 line-clamp-1">Voxy (Ultra Hızlı LoD Uzak Görüş Modu)</h3><p class="text-xs text-gray-400 line-clamp-2 leading-relaxed mb-3 min-h-[2.4rem]">Cortex tarafından geliştirilen, Sodium ve Iris ile uyumlu yeni nesil LoD (Level of Detail) uzak görüş motoru; düşük sistemlerde bile 128+ chunk manzarayı yüksek FPS ile çizer.</p><div class="flex flex-wrap items-center gap-1.5 mb-3"><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-orange-500/10 text-orange-300 border border-orange-500/25">Gerekli: Fabric API +1</span><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-red-500/10 text-red-300 border border-red-500/25">2 Çakışma</span></div></div><div class="relative z-10 pt-3 border-t border-white/[0.06] flex items-center justify-end gap-1.5 text-[10px]"><button type="button" onclick="toggleCartItem('voxy', event)" class="px-2.5 py-1 rounded-lg font-bold transition bg-white/[0.05] border border-white/10 text-gray-300 hover:border-modrinth hover:text-white">+ Listem</button><button type="button" onclick="openDetailModal('voxy')" class="px-2.5 py-1 rounded-lg bg-modrinth/[0.12] text-modrinth font-bold hover:bg-modrinth/[0.22] border border-modrinth/25 transition">İncele</button></div></div>
+      <div class="mc-pro-card rounded-2xl p-4 sm:p-5 transition-all duration-200 flex flex-col justify-between group hover:-translate-y-0.5 relative overflow-hidden" data-prerender="1"><div class="pointer-events-none absolute -top-12 -right-12 w-28 h-28 rounded-full opacity-15 blur-2xl" style="background:#f59e0b"></div><div onclick="openDetailModal('collective')" class="cursor-pointer relative z-10"><div class="flex items-start justify-between gap-2.5 mb-3.5"><div class="w-11 h-11 rounded-xl border border-modrinth-border bg-modrinth-dark flex items-center justify-center overflow-hidden shrink-0 shadow-sm"><img src="https://cdn.modrinth.com/data/e0M1UDsY/f5e4fe9ac298e2c14591920d6bda937c566accd0_96.webp" alt="Collective" loading="eager" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover"></div><span class="text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-lg border tabular-nums border-loader-fabric/35 text-loader-fabric bg-loader-fabric/10 max-w-[65%] truncate">fabric • 1.16.5 - 26.3</span></div><div class="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-0.5">Mod</div><h3 class="font-bold text-white text-[15px] leading-snug group-hover:text-modrinth transition mb-1.5 line-clamp-1">Collective</h3><p class="text-xs text-gray-400 line-clamp-2 leading-relaxed mb-3 min-h-[2.4rem]">Serilum tarafından geliştirilen Tree Harvester ve diğer yaşam kalitesi modlarının ortak çekirdek kütüphanesi.</p><div class="flex flex-wrap items-center gap-1.5 mb-3"><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-orange-500/10 text-orange-300 border border-orange-500/25">Gerekli: Fabric API</span></div></div><div class="relative z-10 pt-3 border-t border-white/[0.06] flex items-center justify-end gap-1.5 text-[10px]"><button type="button" onclick="toggleCartItem('collective', event)" class="px-2.5 py-1 rounded-lg font-bold transition bg-white/[0.05] border border-white/10 text-gray-300 hover:border-modrinth hover:text-white">+ Listem</button><button type="button" onclick="openDetailModal('collective')" class="px-2.5 py-1 rounded-lg bg-modrinth/[0.12] text-modrinth font-bold hover:bg-modrinth/[0.22] border border-modrinth/25 transition">İncele</button></div></div>
+      <div class="mc-pro-card rounded-2xl p-4 sm:p-5 transition-all duration-200 flex flex-col justify-between group hover:-translate-y-0.5 relative overflow-hidden" data-prerender="1"><div class="pointer-events-none absolute -top-12 -right-12 w-28 h-28 rounded-full opacity-15 blur-2xl" style="background:#6366f1"></div><div onclick="openDetailModal('athena')" class="cursor-pointer relative z-10"><div class="flex items-start justify-between gap-2.5 mb-3.5"><div class="w-11 h-11 rounded-xl border border-modrinth-border bg-modrinth-dark flex items-center justify-center overflow-hidden shrink-0 shadow-sm"><img src="https://cdn.modrinth.com/data/LN9hexaa/a51f71f48e59aaa2f2bf6143cff56864a19b3bc8_96.webp" alt="Athena (Connected Textures)" loading="eager" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover"></div><span class="text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-lg border tabular-nums border-loader-fabric/35 text-loader-fabric bg-loader-fabric/10 max-w-[65%] truncate">fabric • 1.20.1 - 26.3</span></div><div class="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-0.5">Mod</div><h3 class="font-bold text-white text-[15px] leading-snug group-hover:text-modrinth transition mb-1.5 line-clamp-1">Athena (Connected Textures)</h3><p class="text-xs text-gray-400 line-clamp-2 leading-relaxed mb-3 min-h-[2.4rem]">Chipped ve Factory Blocks gibi modların birleşik blok dokularını (CTM) yüksek FPS ile işlemesini sağlar.</p><div class="flex flex-wrap items-center gap-1.5 mb-3"><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-orange-500/10 text-orange-300 border border-orange-500/25">Gerekli: Fabric API</span></div></div><div class="relative z-10 pt-3 border-t border-white/[0.06] flex items-center justify-end gap-1.5 text-[10px]"><button type="button" onclick="toggleCartItem('athena', event)" class="px-2.5 py-1 rounded-lg font-bold transition bg-white/[0.05] border border-white/10 text-gray-300 hover:border-modrinth hover:text-white">+ Listem</button><button type="button" onclick="openDetailModal('athena')" class="px-2.5 py-1 rounded-lg bg-modrinth/[0.12] text-modrinth font-bold hover:bg-modrinth/[0.22] border border-modrinth/25 transition">İncele</button></div></div>
+      <div class="mc-pro-card rounded-2xl p-4 sm:p-5 transition-all duration-200 flex flex-col justify-between group hover:-translate-y-0.5 relative overflow-hidden" data-prerender="1"><div class="pointer-events-none absolute -top-12 -right-12 w-28 h-28 rounded-full opacity-15 blur-2xl" style="background:#0ea5e9"></div><div onclick="openDetailModal('azurelib')" class="cursor-pointer relative z-10"><div class="flex items-start justify-between gap-2.5 mb-3.5"><div class="w-11 h-11 rounded-xl border border-modrinth-border bg-modrinth-dark flex items-center justify-center overflow-hidden shrink-0 shadow-sm"><img src="https://cdn.modrinth.com/data/7zlUOZvb/8b2cb16452c1d3bb33574519a6f5cf4ce86f13a3_96.webp" alt="AzureLib" loading="eager" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover"></div><span class="text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-lg border tabular-nums border-loader-fabric/35 text-loader-fabric bg-loader-fabric/10 max-w-[65%] truncate">fabric • 1.19.2 - 26.3</span></div><div class="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-0.5">Mod</div><h3 class="font-bold text-white text-[15px] leading-snug group-hover:text-modrinth transition mb-1.5 line-clamp-1">AzureLib</h3><p class="text-xs text-gray-400 line-clamp-2 leading-relaxed mb-3 min-h-[2.4rem]">Zırh, silah ve 3B yaratık modelleri için kullanılan modern animasyon ve render kütüphanesi.</p><div class="flex flex-wrap items-center gap-1.5 mb-3"><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-orange-500/10 text-orange-300 border border-orange-500/25">Gerekli: Fabric API</span></div></div><div class="relative z-10 pt-3 border-t border-white/[0.06] flex items-center justify-end gap-1.5 text-[10px]"><button type="button" onclick="toggleCartItem('azurelib', event)" class="px-2.5 py-1 rounded-lg font-bold transition bg-white/[0.05] border border-white/10 text-gray-300 hover:border-modrinth hover:text-white">+ Listem</button><button type="button" onclick="openDetailModal('azurelib')" class="px-2.5 py-1 rounded-lg bg-modrinth/[0.12] text-modrinth font-bold hover:bg-modrinth/[0.22] border border-modrinth/25 transition">İncele</button></div></div>
+      <div class="mc-pro-card rounded-2xl p-4 sm:p-5 transition-all duration-200 flex flex-col justify-between group hover:-translate-y-0.5 relative overflow-hidden" data-prerender="1"><div class="pointer-events-none absolute -top-12 -right-12 w-28 h-28 rounded-full opacity-15 blur-2xl" style="background:#1bd96a"></div><div onclick="openDetailModal('sodium')" class="cursor-pointer relative z-10"><div class="flex items-start justify-between gap-2.5 mb-3.5"><div class="w-11 h-11 rounded-xl border border-modrinth-border bg-modrinth-dark flex items-center justify-center overflow-hidden shrink-0 shadow-sm"><img src="https://cdn.modrinth.com/data/AANobbMI/295862f4724dc3f78df3447ad6072b2dcd3ef0c9_96.webp" alt="Sodium" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover"></div><span class="text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-lg border tabular-nums border-loader-fabric/35 text-loader-fabric bg-loader-fabric/10 max-w-[65%] truncate">fabric • 1.16.5 - 26.3</span></div><div class="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-0.5">Mod</div><h3 class="font-bold text-white text-[15px] leading-snug group-hover:text-modrinth transition mb-1.5 line-clamp-1">Sodium</h3><p class="text-xs text-gray-400 line-clamp-2 leading-relaxed mb-3 min-h-[2.4rem]">FPS değerlerini 2 ila 4 kat artıran ve mikro takılmaları gideren modern OpenGL render motoru.</p><div class="flex flex-wrap items-center gap-1.5 mb-3"><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-orange-500/10 text-orange-300 border border-orange-500/25">Gerekli: Fabric API</span><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-red-500/10 text-red-300 border border-red-500/25">3 Çakışma</span></div></div><div class="relative z-10 pt-3 border-t border-white/[0.06] flex items-center justify-end gap-1.5 text-[10px]"><button type="button" onclick="toggleCartItem('sodium', event)" class="px-2.5 py-1 rounded-lg font-bold transition bg-white/[0.05] border border-white/10 text-gray-300 hover:border-modrinth hover:text-white">+ Listem</button><button type="button" onclick="openDetailModal('sodium')" class="px-2.5 py-1 rounded-lg bg-modrinth/[0.12] text-modrinth font-bold hover:bg-modrinth/[0.22] border border-modrinth/25 transition">İncele</button></div></div>
+      <div class="mc-pro-card rounded-2xl p-4 sm:p-5 transition-all duration-200 flex flex-col justify-between group hover:-translate-y-0.5 relative overflow-hidden" data-prerender="1"><div class="pointer-events-none absolute -top-12 -right-12 w-28 h-28 rounded-full opacity-15 blur-2xl" style="background:#f59e0b"></div><div onclick="openDetailModal('immediatelyfast')" class="cursor-pointer relative z-10"><div class="flex items-start justify-between gap-2.5 mb-3.5"><div class="w-11 h-11 rounded-xl border border-modrinth-border bg-modrinth-dark flex items-center justify-center overflow-hidden shrink-0 shadow-sm"><img src="https://cdn.modrinth.com/data/5ZwdcRci/e57b6b451425692ac17ad322d5e14bea686a383a_96.webp" alt="ImmediatelyFast" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover"></div><span class="text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-lg border tabular-nums border-loader-fabric/35 text-loader-fabric bg-loader-fabric/10 max-w-[65%] truncate">fabric • 1.18.2 - 26.3</span></div><div class="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-0.5">Mod</div><h3 class="font-bold text-white text-[15px] leading-snug group-hover:text-modrinth transition mb-1.5 line-clamp-1">ImmediatelyFast</h3><p class="text-xs text-gray-400 line-clamp-2 leading-relaxed mb-3 min-h-[2.4rem]">Varlıklar, blok varlıkları (sandık, tabela) ve arayüz (HUD/GUI) çizim hızını ciddi oranda artırır.</p><div class="flex flex-wrap items-center gap-1.5 mb-3"><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-orange-500/10 text-orange-300 border border-orange-500/25">Gerekli: Fabric API</span><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-red-500/10 text-red-300 border border-red-500/25">1 Çakışma</span></div></div><div class="relative z-10 pt-3 border-t border-white/[0.06] flex items-center justify-end gap-1.5 text-[10px]"><button type="button" onclick="toggleCartItem('immediatelyfast', event)" class="px-2.5 py-1 rounded-lg font-bold transition bg-white/[0.05] border border-white/10 text-gray-300 hover:border-modrinth hover:text-white">+ Listem</button><button type="button" onclick="openDetailModal('immediatelyfast')" class="px-2.5 py-1 rounded-lg bg-modrinth/[0.12] text-modrinth font-bold hover:bg-modrinth/[0.22] border border-modrinth/25 transition">İncele</button></div></div>
+      <div class="mc-pro-card rounded-2xl p-4 sm:p-5 transition-all duration-200 flex flex-col justify-between group hover:-translate-y-0.5 relative overflow-hidden" data-prerender="1"><div class="pointer-events-none absolute -top-12 -right-12 w-28 h-28 rounded-full opacity-15 blur-2xl" style="background:#34d399"></div><div onclick="openDetailModal('reeses-sodium-options')" class="cursor-pointer relative z-10"><div class="flex items-start justify-between gap-2.5 mb-3.5"><div class="w-11 h-11 rounded-xl border border-modrinth-border bg-modrinth-dark flex items-center justify-center overflow-hidden shrink-0 shadow-sm"><img src="https://cdn.modrinth.com/data/Bh37bMuy/icon.png" alt="Reese's Sodium Options" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover"></div><span class="text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-lg border tabular-nums border-loader-fabric/35 text-loader-fabric bg-loader-fabric/10 max-w-[65%] truncate">fabric • 1.16.5 - 26.3</span></div><div class="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-0.5">Mod</div><h3 class="font-bold text-white text-[15px] leading-snug group-hover:text-modrinth transition mb-1.5 line-clamp-1">Reese's Sodium Options</h3><p class="text-xs text-gray-400 line-clamp-2 leading-relaxed mb-3 min-h-[2.4rem]">Sodium'un yatay video ayarları menüsünü dikey, aranabilir ve düzenli bir arayüze dönüştürür.</p><div class="flex flex-wrap items-center gap-1.5 mb-3"><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-orange-500/10 text-orange-300 border border-orange-500/25">Gerekli: Sodium</span></div></div><div class="relative z-10 pt-3 border-t border-white/[0.06] flex items-center justify-end gap-1.5 text-[10px]"><button type="button" onclick="toggleCartItem('reeses-sodium-options', event)" class="px-2.5 py-1 rounded-lg font-bold transition bg-white/[0.05] border border-white/10 text-gray-300 hover:border-modrinth hover:text-white">+ Listem</button><button type="button" onclick="openDetailModal('reeses-sodium-options')" class="px-2.5 py-1 rounded-lg bg-modrinth/[0.12] text-modrinth font-bold hover:bg-modrinth/[0.22] border border-modrinth/25 transition">İncele</button></div></div>
+      <div class="mc-pro-card rounded-2xl p-4 sm:p-5 transition-all duration-200 flex flex-col justify-between group hover:-translate-y-0.5 relative overflow-hidden" data-prerender="1"><div class="pointer-events-none absolute -top-12 -right-12 w-28 h-28 rounded-full opacity-15 blur-2xl" style="background:#3b82f6"></div><div onclick="openDetailModal('c2me-fabric')" class="cursor-pointer relative z-10"><div class="flex items-start justify-between gap-2.5 mb-3.5"><div class="w-11 h-11 rounded-xl border border-modrinth-border bg-modrinth-dark flex items-center justify-center overflow-hidden shrink-0 shadow-sm"><img src="https://cdn.modrinth.com/data/VSNURh3q/3c2ce471054466712a44c8758a03e03bb868f93b_96.webp" alt="C2ME (Concurrent Chunk Engine)" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover"></div><span class="text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-lg border tabular-nums border-loader-fabric/35 text-loader-fabric bg-loader-fabric/10 max-w-[65%] truncate">fabric • 1.18.2 - 26.3</span></div><div class="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-0.5">Mod</div><h3 class="font-bold text-white text-[15px] leading-snug group-hover:text-modrinth transition mb-1.5 line-clamp-1">C2ME (Concurrent Chunk Engine)</h3><p class="text-xs text-gray-400 line-clamp-2 leading-relaxed mb-3 min-h-[2.4rem]">Chunk yükleme ve oluşturma işlemlerini işlemcinin tüm çekirdeklerine dağıtarak hızlandırır.</p><div class="flex flex-wrap items-center gap-1.5 mb-3"><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-orange-500/10 text-orange-300 border border-orange-500/25">Gerekli: Fabric API</span></div></div><div class="relative z-10 pt-3 border-t border-white/[0.06] flex items-center justify-end gap-1.5 text-[10px]"><button type="button" onclick="toggleCartItem('c2me-fabric', event)" class="px-2.5 py-1 rounded-lg font-bold transition bg-white/[0.05] border border-white/10 text-gray-300 hover:border-modrinth hover:text-white">+ Listem</button><button type="button" onclick="openDetailModal('c2me-fabric')" class="px-2.5 py-1 rounded-lg bg-modrinth/[0.12] text-modrinth font-bold hover:bg-modrinth/[0.22] border border-modrinth/25 transition">İncele</button></div></div>
+      <div class="mc-pro-card rounded-2xl p-4 sm:p-5 transition-all duration-200 flex flex-col justify-between group hover:-translate-y-0.5 relative overflow-hidden" data-prerender="1"><div class="pointer-events-none absolute -top-12 -right-12 w-28 h-28 rounded-full opacity-15 blur-2xl" style="background:#059669"></div><div onclick="openDetailModal('moreculling')" class="cursor-pointer relative z-10"><div class="flex items-start justify-between gap-2.5 mb-3.5"><div class="w-11 h-11 rounded-xl border border-modrinth-border bg-modrinth-dark flex items-center justify-center overflow-hidden shrink-0 shadow-sm"><img src="https://cdn.modrinth.com/data/51shyZVL/c51b07193b56e952269ef50101d12aecba2b4747_96.webp" alt="More Culling" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover"></div><span class="text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-lg border tabular-nums border-loader-fabric/35 text-loader-fabric bg-loader-fabric/10 max-w-[65%] truncate">fabric • 1.18.2 - 26.3</span></div><div class="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-0.5">Mod</div><h3 class="font-bold text-white text-[15px] leading-snug group-hover:text-modrinth transition mb-1.5 line-clamp-1">More Culling</h3><p class="text-xs text-gray-400 line-clamp-2 leading-relaxed mb-3 min-h-[2.4rem]">Yaprakların, tabloların ve blok yüzeylerinin görünmeyen kısımlarını kırparak yüksek FPS artışı sağlar.</p><div class="flex flex-wrap items-center gap-1.5 mb-3"><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-orange-500/10 text-orange-300 border border-orange-500/25">Gerekli: Fabric API +1</span><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-red-500/10 text-red-300 border border-red-500/25">1 Çakışma</span></div></div><div class="relative z-10 pt-3 border-t border-white/[0.06] flex items-center justify-end gap-1.5 text-[10px]"><button type="button" onclick="toggleCartItem('moreculling', event)" class="px-2.5 py-1 rounded-lg font-bold transition bg-white/[0.05] border border-white/10 text-gray-300 hover:border-modrinth hover:text-white">+ Listem</button><button type="button" onclick="openDetailModal('moreculling')" class="px-2.5 py-1 rounded-lg bg-modrinth/[0.12] text-modrinth font-bold hover:bg-modrinth/[0.22] border border-modrinth/25 transition">İncele</button></div></div>
+      <div class="mc-pro-card rounded-2xl p-4 sm:p-5 transition-all duration-200 flex flex-col justify-between group hover:-translate-y-0.5 relative overflow-hidden" data-prerender="1"><div class="pointer-events-none absolute -top-12 -right-12 w-28 h-28 rounded-full opacity-15 blur-2xl" style="background:#0284c7"></div><div onclick="openDetailModal('dynamic-fps')" class="cursor-pointer relative z-10"><div class="flex items-start justify-between gap-2.5 mb-3.5"><div class="w-11 h-11 rounded-xl border border-modrinth-border bg-modrinth-dark flex items-center justify-center overflow-hidden shrink-0 shadow-sm"><img src="https://cdn.modrinth.com/data/LQ3K71Q1/5056368d0d87c1a9f3efead0cb48ab39a4ea87bf_96.webp" alt="Dynamic FPS" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover"></div><span class="text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-lg border tabular-nums border-loader-fabric/35 text-loader-fabric bg-loader-fabric/10 max-w-[65%] truncate">fabric • 1.16.5 - 26.3</span></div><div class="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-0.5">Mod</div><h3 class="font-bold text-white text-[15px] leading-snug group-hover:text-modrinth transition mb-1.5 line-clamp-1">Dynamic FPS</h3><p class="text-xs text-gray-400 line-clamp-2 leading-relaxed mb-3 min-h-[2.4rem]">Oyun arka planda veya simge durumundayken FPS'i 1'e düşürerek GPU ve pil tüketimini sıfıra indirir.</p><div class="flex flex-wrap items-center gap-1.5 mb-3"><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-orange-500/10 text-orange-300 border border-orange-500/25">Gerekli: Fabric API</span></div></div><div class="relative z-10 pt-3 border-t border-white/[0.06] flex items-center justify-end gap-1.5 text-[10px]"><button type="button" onclick="toggleCartItem('dynamic-fps', event)" class="px-2.5 py-1 rounded-lg font-bold transition bg-white/[0.05] border border-white/10 text-gray-300 hover:border-modrinth hover:text-white">+ Listem</button><button type="button" onclick="openDetailModal('dynamic-fps')" class="px-2.5 py-1 rounded-lg bg-modrinth/[0.12] text-modrinth font-bold hover:bg-modrinth/[0.22] border border-modrinth/25 transition">İncele</button></div></div>
+      <div class="mc-pro-card rounded-2xl p-4 sm:p-5 transition-all duration-200 flex flex-col justify-between group hover:-translate-y-0.5 relative overflow-hidden" data-prerender="1"><div class="pointer-events-none absolute -top-12 -right-12 w-28 h-28 rounded-full opacity-15 blur-2xl" style="background:#84cc16"></div><div onclick="openDetailModal('nvidium')" class="cursor-pointer relative z-10"><div class="flex items-start justify-between gap-2.5 mb-3.5"><div class="w-11 h-11 rounded-xl border border-modrinth-border bg-modrinth-dark flex items-center justify-center overflow-hidden shrink-0 shadow-sm"><img src="https://cdn.modrinth.com/data/SfMw2IZN/2db76d464a0f67cdb9e30fd99040eb096ac62016_96.webp" alt="Nvidium" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover"></div><span class="text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-lg border tabular-nums border-loader-fabric/35 text-loader-fabric bg-loader-fabric/10 max-w-[65%] truncate">fabric • 1.20.1 - 1.21.4</span></div><div class="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-0.5">Mod</div><h3 class="font-bold text-white text-[15px] leading-snug group-hover:text-modrinth transition mb-1.5 line-clamp-1">Nvidium</h3><p class="text-xs text-gray-400 line-clamp-2 leading-relaxed mb-3 min-h-[2.4rem]">GTX 1600 ve RTX serisi NVIDIA ekran kartlarında Mesh Shaders kullanarak 32+ chunk mesafede devasa FPS verir.</p><div class="flex flex-wrap items-center gap-1.5 mb-3"><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-orange-500/10 text-orange-300 border border-orange-500/25">Gerekli: Sodium +1</span><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-red-500/10 text-red-300 border border-red-500/25">2 Çakışma</span></div></div><div class="relative z-10 pt-3 border-t border-white/[0.06] flex items-center justify-end gap-1.5 text-[10px]"><button type="button" onclick="toggleCartItem('nvidium', event)" class="px-2.5 py-1 rounded-lg font-bold transition bg-white/[0.05] border border-white/10 text-gray-300 hover:border-modrinth hover:text-white">+ Listem</button><button type="button" onclick="openDetailModal('nvidium')" class="px-2.5 py-1 rounded-lg bg-modrinth/[0.12] text-modrinth font-bold hover:bg-modrinth/[0.22] border border-modrinth/25 transition">İncele</button></div></div>
+      <div class="mc-pro-card rounded-2xl p-4 sm:p-5 transition-all duration-200 flex flex-col justify-between group hover:-translate-y-0.5 relative overflow-hidden" data-prerender="1"><div class="pointer-events-none absolute -top-12 -right-12 w-28 h-28 rounded-full opacity-15 blur-2xl" style="background:#eab308"></div><div onclick="openDetailModal('badoptimizations')" class="cursor-pointer relative z-10"><div class="flex items-start justify-between gap-2.5 mb-3.5"><div class="w-11 h-11 rounded-xl border border-modrinth-border bg-modrinth-dark flex items-center justify-center overflow-hidden shrink-0 shadow-sm"><img src="https://media.forgecdn.net/avatars/thumbnails/918/720/256/256/638380210681797905.png" alt="BadOptimizations" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover"></div><span class="text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-lg border tabular-nums border-loader-fabric/35 text-loader-fabric bg-loader-fabric/10 max-w-[65%] truncate">fabric • 1.19.2 - 26.3</span></div><div class="text-[10px] font-semibold uppercase tracking-wider text-gray-500 mb-0.5">Mod</div><h3 class="font-bold text-white text-[15px] leading-snug group-hover:text-modrinth transition mb-1.5 line-clamp-1">BadOptimizations</h3><p class="text-xs text-gray-400 line-clamp-2 leading-relaxed mb-3 min-h-[2.4rem]">Gökyüzü rengi, ışık haritası ve F3 önbelleklemesi gibi küçük ama birikimli mikro optimizasyonlar yapar.</p><div class="flex flex-wrap items-center gap-1.5 mb-3"><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-orange-500/10 text-orange-300 border border-orange-500/25">Gerekli: Fabric API</span></div></div><div class="relative z-10 pt-3 border-t border-white/[0.06] flex items-center justify-end gap-1.5 text-[10px]"><button type="button" onclick="toggleCartItem('badoptimizations', event)" class="px-2.5 py-1 rounded-lg font-bold transition bg-white/[0.05] border border-white/10 text-gray-300 hover:border-modrinth hover:text-white">+ Listem</button><button type="button" onclick="openDetailModal('badoptimizations')" class="px-2.5 py-1 rounded-lg bg-modrinth/[0.12] text-modrinth font-bold hover:bg-modrinth/[0.22] border border-modrinth/25 transition">İncele</button></div></div>
+    </div>
+    <script>
+      (function(){
+        window.__mcPreBootQueue = [];
+        var fns = ['openDetailModal','toggleCartItem','filterCategory','filterEdition','filterLoader','filterVersion','handleSearch','resetAllFilters','openCombosHubView','openCartDrawer','openPopularRankingView','openSimulationView','openServerSimulationView','openShaderSimulationView','openToolsHubView','onHeaderAccountBtnClick','togglePortalTheme','openMobileSheet','mcMobSelectCategory','mcMobGoHome','mcMobOpenCombos','mcMobToggleCatalogView'];
+        for (var i = 0; i < fns.length; i++) {
+          (function(name){
+            if (typeof window[name] === 'function') return;
+            var stub = function() {
+              if (name === 'toggleCartItem' && arguments[1] && arguments[1].stopPropagation) arguments[1].stopPropagation();
+              window.__mcPreBootQueue.push([name, Array.prototype.slice.call(arguments)]);
+            };
+            stub.__mcPreBootStub = true;
+            window[name] = stub;
+          })(fns[i]);
+        }
+      })();
+    </script>
 
     <!-- DAHA FAZLASINI GÖRÜNTÜLE (LOAD MORE) BÖLÜMÜ -->
     <div id="loadMoreContainer" class="mt-8 flex flex-col items-center justify-center gap-3 hidden">
@@ -3811,7 +3844,7 @@
               <span id="shdSliderLeftTxt" class="truncate max-w-[120px] sm:max-w-none">Orijinal (Shadersız)</span>
             </span>
             <span class="px-2.5 sm:px-3 py-0.5 rounded-full bg-modrinth/20 text-modrinth border border-modrinth/40 text-[10px] sm:text-[11px] font-black order-first sm:order-none w-full sm:w-auto text-center" id="shdSliderCenterTxt">
-              Kızağı Basılı Tutup Sağa / Sola Kaydırın (%50)
+              Kızağı Basılı Tutup Sağa / Sola Kaydırın
             </span>
             <span class="text-purple-300 flex items-center gap-1 min-w-0">
               <span id="shdSliderRightTxt" class="truncate max-w-[140px] sm:max-w-none">Complementary Shaders - Reimagined</span>
@@ -3824,7 +3857,7 @@
           <div class="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-white/10 flex-wrap">
             <div class="grid grid-cols-3 sm:flex sm:items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
               <button type="button" id="shdBtnAllShader" onclick="updateShaderSplitPosition(0)" class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg bg-white/5 hover:bg-purple-500/20 text-[10px] sm:text-[11px] font-bold text-purple-300 border border-white/10 transition text-center truncate">Tamamı Shader</button>
-              <button type="button" id="shdBtnSplit50" onclick="updateShaderSplitPosition(50)" class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg bg-white/5 hover:bg-modrinth/20 text-[10px] sm:text-[11px] font-bold text-modrinth border border-white/10 transition text-center truncate">Ortala (%50)</button>
+              <button type="button" id="shdBtnSplit50" onclick="updateShaderSplitPosition(50)" class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg bg-white/5 hover:bg-modrinth/20 text-[10px] sm:text-[11px] font-bold text-modrinth border border-white/10 transition text-center truncate">Ortala</button>
               <button type="button" id="shdBtnAllOrig" onclick="updateShaderSplitPosition(100)" class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg bg-white/5 hover:bg-sky-500/20 text-[10px] sm:text-[11px] font-bold text-sky-300 border border-white/10 transition text-center truncate">Tamamı Orijinal</button>
             </div>
             <div class="flex items-center gap-2 flex-wrap w-full sm:w-auto justify-end" id="shdSimActiveActionBtns"></div>
@@ -5576,6 +5609,18 @@
                   <button type="button" onclick="submitProfileChangePassword()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition shadow-md">Şifreyi Güncelle</button>
                 </div>
               </div>
+
+              <!-- TEHLİKELİ BÖLGE: HESABI KALICI OLARAK SİL -->
+              <div class="rounded-xl bg-red-950/25 border border-red-500/35 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-0.5 min-w-0">
+                  <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4 text-red-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    <h4 class="text-sm font-black text-red-200">Hesabı Kalıcı Olarak Sil</h4>
+                  </div>
+                  <p class="text-[11px] text-red-200/75 leading-relaxed">Profilin, envanterin, McCoin bakiyen, mod paketlerin, favorilerin, arkadaşlıkların ve tüm oturumların sunucudan geri döndürülemez şekilde tamamen silinir.</p>
+                </div>
+                <button type="button" onclick="openDeleteAccountModal()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-black transition shadow-lg shrink-0 self-start sm:self-center">Hesabımı Sil</button>
+              </div>
             </div>
 
             <!-- ALT SEKME 4: ARKADAŞLAR & TAKAS MERKEZİ -->
@@ -5681,6 +5726,7 @@
                 <div class="flex items-center gap-2 flex-wrap">
                   <button type="button" id="caseSoundToggleBtn" onclick="toggleCaseMarketSound()" class="h-9 px-3 rounded-lg bg-[#1b2838] hover:bg-[#2a3f5a] border border-[#2a3f5a] text-[11px] font-bold text-slate-200 transition">Ses: Kapalı</button>
                   <button type="button" onclick="logoutMarketAccount()" class="h-9 px-3 rounded-lg bg-red-500/20 hover:bg-red-500 text-red-200 hover:text-white text-[11px] font-bold transition">Hesaptan Çık</button>
+                  <button type="button" onclick="openDeleteAccountModal()" class="h-9 px-3 rounded-lg bg-red-950/60 hover:bg-red-600 border border-red-500/50 text-red-300 hover:text-white text-[11px] font-black transition">Hesabı Sil</button>
                 </div>
               </div>
 
@@ -5699,6 +5745,42 @@
 
   <!-- TOP-LEVEL STEAM PAZAR & KASA MODALLARI (HEADER Z-40 ÜSTÜNDE, SABİT KAPATMA BAŞLIKLI & KAYDIRILABİLİR) -->
   <div id="caseMarketModalsRoot">
+    <!-- HESABI KALICI OLARAK SİLME ONAY MODALI -->
+    <div id="deleteAccountConfirmModal" class="hidden fixed inset-0 z-[135] bg-black/85 flex items-center justify-center p-3 sm:p-5 overflow-y-auto" onclick="if(event.target===this)closeDeleteAccountModal()">
+      <div class="w-full max-w-md rounded-2xl bg-[#141821] border-2 border-red-500/55 shadow-[0_24px_60px_rgba(0,0,0,0.9)] overflow-hidden my-auto">
+        <div class="px-5 py-3.5 bg-red-950/60 border-b border-red-500/35 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <svg class="w-5 h-5 text-red-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            <h4 class="text-sm font-black text-red-100">Hesabı Kalıcı Olarak Sil</h4>
+          </div>
+          <button type="button" onclick="closeDeleteAccountModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 transition" aria-label="Kapat">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="p-5 space-y-4">
+          <div class="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-100/90 space-y-1.5 leading-relaxed">
+            <p class="font-extrabold text-red-200">Bu işlem geri alınamaz! Silinecek veriler:</p>
+            <ul class="list-disc pl-4 space-y-0.5 text-[11px] text-red-200/85">
+              <li>Hesabın, kullanıcı adın, profilin ve tüm açık oturumların</li>
+              <li>McCoin bakiyen, envanterin, mağaza ilanların ve işlem geçmişin</li>
+              <li>Kayıtlı özel/topluluk mod paketlerin, favorilerin, oyların ve arkadaşlıkların</li>
+            </ul>
+          </div>
+          <div class="space-y-1.5">
+            <label for="deleteAccConfirmInput" class="block text-xs font-bold text-slate-200">
+              Onaylamak için <span id="deleteAccExpectedUsername" class="px-1.5 py-0.5 rounded bg-red-500/20 border border-red-400/40 text-red-200 font-mono font-black">SIL</span> yazın:
+            </label>
+            <input type="text" id="deleteAccConfirmInput" oninput="onDeleteAccountInputChange()" autocomplete="off" spellcheck="false" placeholder="Kullanıcı adınızı yazın..." class="w-full h-10 px-3.5 rounded-xl bg-[#0b0f17] border border-red-500/40 focus:border-red-400 text-sm text-white font-mono outline-none">
+          </div>
+          <div id="deleteAccStatusMsg" class="hidden text-[11px] font-bold text-red-300 bg-red-500/10 border border-red-500/25 rounded-lg px-3 py-2"></div>
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button type="button" onclick="closeDeleteAccountModal()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 text-xs font-bold transition">Vazgeç</button>
+            <button type="button" id="deleteAccConfirmSubmitBtn" onclick="submitDeleteMyAccount()" disabled class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-black transition shadow-lg">Hesabımı Kalıcı Olarak Sil</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- ENVANTER SAĞ TIK BAĞLAM MENÜSÜ -->
     <div id="invContextMenu" class="hidden fixed z-[120] min-w-[235px] rounded-xl bg-[#172230] border border-[#3a526e] shadow-2xl p-1.5 text-xs text-white"></div>
     <!-- TOPLULUK KOMBOLARI STİCKER İFADE SEÇİCİ -->
@@ -9805,7 +9887,11 @@
           item.loader.toLowerCase().includes(searchVal) ||
           item.verText.toLowerCase().includes(searchVal);
         return matchEd && matchCat && matchLoader && matchVer && matchSearch;
-      }).sort((a, b) => getVisualPriorityScore(b) - getVisualPriorityScore(a));
+      });
+      for (let i = 0; i < filtered.length; i++) {
+        filtered[i]._visScore = getVisualPriorityScore(filtered[i]);
+      }
+      filtered.sort((a, b) => (b._visScore || 0) - (a._visScore || 0));
 
       document.getElementById('itemCount').innerText = `${filtered.length} ${t.itemUnit}`;
 
@@ -17617,7 +17703,7 @@
           sub: "Sol tarafta Orijinal (Shadersız) görüntü, sağ tarafta seçtiğiniz Shader yer alır. Aşağıdaki kızağı basılı tutup kaydırarak farkı canlı görün.",
           compat: "Uyum Simülasyonu", server: "Sunucu Simülasyonu",
           leftTop: "SOL: Orijinal Görüntü (Shadersız)", orig: "Orijinal (Shadersız)",
-          allShd: "Tamamı Shader", split50: "Ortala (%50)", allOrig: "Tamamı Orijinal",
+          allShd: "Tamamı Shader", split50: "Ortala", allOrig: "Tamamı Orijinal",
           listHead: "Karşılaştırılacak Shader'ı Seçin", countBadge: "6 Özel Çekim",
           listSub: "Aşağıdaki shaderlardan birine tıkladığınızda sağ taraftaki görüntü anında güncellenir.",
           moreBadge: "Daha Fazla Shader Paketi",
@@ -17630,7 +17716,7 @@
           sub: "Original (Unshaded) view is on the left, your selected Shader is on the right. Drag the slider below to compare live.",
           compat: "Compatibility Sim", server: "Server Simulation",
           leftTop: "LEFT: Original View (No Shaders)", orig: "Original (No Shaders)",
-          allShd: "100% Shader", split50: "Center (50%)", allOrig: "100% Original",
+          allShd: "Full Shader", split50: "Center", allOrig: "Full Original",
           listHead: "Select a Shader to Compare", countBadge: "6 Custom Shots",
           listSub: "Click any shader below to update the right-side preview instantly.",
           moreBadge: "More Shader Packs",
@@ -17643,7 +17729,7 @@
           sub: "Sol tərəfdə Orijinal (Şeydersiz), sağ tərəfdə seçdiyiniz Şeyder görünür. Fərqi görmək üçün sürgünü sürüşdürün.",
           compat: "Uyğunluq Simulyasiyası", server: "Server Simulyasiyası",
           leftTop: "SOL: Orijinal Görünüş (Şeydersiz)", orig: "Orijinal (Şeydersiz)",
-          allShd: "Tam Şeyder", split50: "Ortala (%50)", allOrig: "Tam Orijinal",
+          allShd: "Tam Şeyder", split50: "Ortala", allOrig: "Tam Orijinal",
           listHead: "Müqayisə Ediləcək Şeyderi Seçin", countBadge: "6 Xüsusi Çəkiliş",
           listSub: "Aşağıdakı şeyderlərdən birinə kliklədikdə sağ tərəfdəki görünüş dərhal yenilənir.",
           moreBadge: "Daha Çox Şeyder Paketi",
@@ -17656,7 +17742,7 @@
           sub: "Сол жақта Түпнұсқа (Шейдерсіз), оң жақта таңдалған Шейдер. Айырмашылықты көру үшін сырғытпаны жылжытыңыз.",
           compat: "Үйлесімділік", server: "Сервер Симуляциясы",
           leftTop: "СОЛ: Түпнұсқа Көрініс (Шейдерсіз)", orig: "Түпнұсқа (Шейдерсіз)",
-          allShd: "Толық Шейдер", split50: "Ортасы (%50)", allOrig: "Толық Түпнұсқа",
+          allShd: "Толық Шейдер", split50: "Ортасы", allOrig: "Толық Түпнұсқа",
           listHead: "Салыстыратын Шейдерді Таңдаңыз", countBadge: "6 Арнайы Кадр",
           listSub: "Төмендегі шейдерді басқанда оң жақтағы көрініс лезде жаңарады.",
           moreBadge: "Көбірек Шейдер Пакеттері",
@@ -17669,7 +17755,7 @@
           sub: "Chap tomonda Asl (Sheydersiz), o'ngda tanlangan Sheyder ko'rinadi. Farqni ko'rish uchun slayderni suring.",
           compat: "Moslik Simulyatsiyasi", server: "Server Simulyatsiyasi",
           leftTop: "CHAP: Asl Tasvir (Sheydersiz)", orig: "Asl (Sheydersiz)",
-          allShd: "To'liq Sheyder", split50: "O'rtacha (%50)", allOrig: "To'liq Asl",
+          allShd: "To'liq Sheyder", split50: "O'rtacha", allOrig: "To'liq Asl",
           listHead: "Solishtirish Uchun Sheyder Tanlang", countBadge: "6 Maxsus Tasvir",
           listSub: "Quyidagi sheyderlardan birini bossangiz, o'ng taraf darhol yangilanadi.",
           moreBadge: "Ko'proq Sheyder Paketlari",
@@ -17682,7 +17768,7 @@
           sub: "Сол жакта Түпнуска (Шейдерсиз), оңдо тандалган Шейдер. Айырмасын көрүү үчүн сыдырманы жылдырыңыз.",
           compat: "Шайкештик", server: "Сервер Симуляциясы",
           leftTop: "СОЛ: Түпнуска Көрүнүш (Шейдерсиз)", orig: "Түпнуска (Шейдерсиз)",
-          allShd: "Толук Шейдер", split50: "Ортосу (%50)", allOrig: "Толук Түпнуска",
+          allShd: "Толук Шейдер", split50: "Ортосу", allOrig: "Толук Түпнуска",
           listHead: "Салыштыруу Үчүн Шейдер Тандаңыз", countBadge: "6 Атайын Кадр",
           listSub: "Төмөнкү шейдерди басканда оң жактагы сүрөт дароо жаңырат.",
           moreBadge: "Көбүрөөк Шейдер Пакеттери",
@@ -17695,7 +17781,7 @@
           sub: "Çepde Asyl (Şeýdersiz), sagda saýlanan Şeýder görünýär. Tapawudy görmek üçin süýşürgini süýşüriň.",
           compat: "Sazlaşyk Simulýasiýasy", server: "Serwer Simulýasiýasy",
           leftTop: "ÇEP: Asyl Görünüş (Şeýdersiz)", orig: "Asyl (Şeýdersiz)",
-          allShd: "Doly Şeýder", split50: "Ortala (%50)", allOrig: "Doly Asyl",
+          allShd: "Doly Şeýder", split50: "Ortala", allOrig: "Doly Asyl",
           listHead: "Deňeşdirmek Üçin Şeýder Saýlaň", countBadge: "6 Ýörite Surat",
           listSub: "Aşakdaky şeýdere basanyňyzda sag tarapdaky surat derrew täzelener.",
           moreBadge: "Has Köp Şeýder Paketi",
@@ -17740,17 +17826,15 @@
       if (divLine) divLine.style.left = pct + '%';
       if (rangeInput && parseFloat(rangeInput.value) !== pct) rangeInput.value = pct;
       if (centerTxt) {
-        const lPct = Math.round(pct);
-        const rPct = Math.round(100 - pct);
         const fmt = {
-          tr: `Kızağı Basılı Tutup Kaydırın (Sol %${lPct} / Sağ %${rPct})`,
-          en: `Hold & Drag Slider (Left ${lPct}% / Right ${rPct}%)`,
-          az: `Sürgünü Basılı Tutub Sürüşdürün (Sol ${lPct}% / Sağ ${rPct}%)`,
-          kz: `Сырғытпаны Ұстап Жылжытыңыз (Сол ${lPct}% / Оң ${rPct}%)`,
-          uz: `Slayderni Bosib Suring (Chap ${lPct}% / O'ng ${rPct}%)`,
-          kg: `Сыдырманы Кармап Жылдырыңыз (Сол ${lPct}% / Оң ${rPct}%)`,
-          tm: `Süýşürgini Basyp Süýşüriň (Çep ${lPct}% / Sag ${rPct}%)`
-        }[currentLang || 'tr'] || `Kızağı Basılı Tutup Kaydırın (Sol %${lPct} / Sağ %${rPct})`;
+          tr: 'Kızağı Basılı Tutup Sağa / Sola Kaydırın',
+          en: 'Hold & Drag Slider Left / Right',
+          az: 'Sürgünü Basılı Tutub Sürüşdürün',
+          kz: 'Сырғытпаны Ұстап Жылжытыңыз',
+          uz: 'Slayderni Bosib Suring',
+          kg: 'Сыдырманы Кармап Жылдырыңыз',
+          tm: 'Süýşürgini Basyp Süýşüriň'
+        }[currentLang || 'tr'] || 'Kızağı Basılı Tutup Sağa / Sola Kaydırın';
         centerTxt.innerText = fmt;
       }
     }
@@ -32834,6 +32918,138 @@
         if (typeof showToast === 'function') showToast(seedTr('Diğer tüm cihazlardan çıkış yapıldı!'));
       };
 
+      // === HESABI KALICI OLARAK SİLME (TAM TEMİZLİK: SUPABASE + FIREBASE + YEREL OTURUM) ===
+      function getDeleteAccountExpectedToken() {
+        const uname = String(sbCurrentUsername || '').trim();
+        return uname.length > 0 ? uname : 'SIL';
+      }
+
+      window.openDeleteAccountModal = function() {
+        const wm = document.getElementById('walletDropdownMenu');
+        if (wm) wm.classList.add('hidden');
+        if (typeof closeAllMobileSheets === 'function') closeAllMobileSheets();
+        if (!requireMarketAuth()) return;
+        const modal = document.getElementById('deleteAccountConfirmModal');
+        const expEl = document.getElementById('deleteAccExpectedUsername');
+        const inp = document.getElementById('deleteAccConfirmInput');
+        const btn = document.getElementById('deleteAccConfirmSubmitBtn');
+        const msg = document.getElementById('deleteAccStatusMsg');
+        const expected = getDeleteAccountExpectedToken();
+        if (expEl) expEl.innerText = expected;
+        if (inp) {
+          inp.value = '';
+          inp.placeholder = expected;
+        }
+        if (btn) {
+          btn.disabled = true;
+          btn.innerText = seedTr('Hesabımı Kalıcı Olarak Sil');
+        }
+        if (msg) {
+          msg.innerText = '';
+          msg.classList.add('hidden');
+        }
+        if (modal) modal.classList.remove('hidden');
+        setTimeout(() => { if (inp) inp.focus(); }, 60);
+      };
+
+      window.closeDeleteAccountModal = function() {
+        const modal = document.getElementById('deleteAccountConfirmModal');
+        if (modal) modal.classList.add('hidden');
+      };
+
+      window.onDeleteAccountInputChange = function() {
+        const inp = document.getElementById('deleteAccConfirmInput');
+        const btn = document.getElementById('deleteAccConfirmSubmitBtn');
+        if (!inp || !btn) return;
+        const expected = getDeleteAccountExpectedToken().toLowerCase();
+        const typed = String(inp.value || '').trim().toLowerCase();
+        btn.disabled = (typed !== expected);
+      };
+
+      window.submitDeleteMyAccount = async function() {
+        if (!requireMarketAuth() || !sbClient) return;
+        const inp = document.getElementById('deleteAccConfirmInput');
+        const btn = document.getElementById('deleteAccConfirmSubmitBtn');
+        const msg = document.getElementById('deleteAccStatusMsg');
+        const setErr = (txt) => {
+          if (msg) {
+            msg.innerText = seedTr(txt);
+            msg.classList.remove('hidden');
+          }
+        };
+        const expected = getDeleteAccountExpectedToken();
+        const typed = String(inp ? inp.value : '').trim();
+        if (typed.toLowerCase() !== expected.toLowerCase()) {
+          setErr('Lütfen onay kutusuna kullanıcı adınızı tam olarak yazın.');
+          return;
+        }
+        const tok = getStoredSessionToken();
+        if (!tok) {
+          setErr('Aktif oturum bulunamadı. Lütfen tekrar giriş yapın.');
+          return;
+        }
+        if (msg) msg.classList.add('hidden');
+        if (btn) {
+          btn.disabled = true;
+          btn.innerText = seedTr('Hesap siliniyor...');
+        }
+        try {
+          const { data, error } = await sbClient.rpc('rpc_delete_my_account', {
+            p_token: tok,
+            p_confirm_username: typed
+          });
+          if (error) {
+            const em = String(error.message || '');
+            const code = String(error.code || '');
+            if (em.includes('CONFIRM_USERNAME_MISMATCH')) {
+              setErr('Kullanıcı adı eşleşmedi. Lütfen tam olarak yazın.');
+            } else if (em.includes('AUTH_REQUIRED')) {
+              setErr('Oturum süresi dolmuş. Lütfen tekrar giriş yapıp deneyin.');
+            } else if (em.includes('rpc_delete_my_account') || code === '42883' || code === 'PGRST202') {
+              setErr('Sunucuda hesap silme fonksiyonu henüz aktif değil (rpc_delete_my_account SQL kurulumu gerekiyor).');
+            } else {
+              setErr('Hesap silinirken bir hata oluştu: ' + em);
+            }
+            if (btn) {
+              btn.disabled = false;
+              btn.innerText = seedTr('Hesabımı Kalıcı Olarak Sil');
+            }
+            return;
+          }
+
+          // Firebase Auth kullanıcısı da açıksa temizle
+          try {
+            const fb = getSyncFirebaseClient() || await initFirebaseAuthClient();
+            if (fb && fb.fbAuth) {
+              if (fb.fbAuth.currentUser && typeof fb.fbAuth.currentUser.delete === 'function') {
+                try { await fb.fbAuth.currentUser.delete(); } catch (_fe) {}
+              }
+              if (typeof fb.fbAuth.signOut === 'function') {
+                try { await fb.fbAuth.signOut(); } catch (_fe) {}
+              }
+            }
+          } catch (_fe2) {}
+
+          clearLoggedInAccountState();
+          try {
+            localStorage.removeItem('mcpusula_session_token_v1');
+            localStorage.removeItem('mcpusula_case_state_v1');
+          } catch (_se) {}
+
+          closeDeleteAccountModal();
+          if (typeof closeToolsHubView === 'function') closeToolsHubView();
+          else if (typeof ensureMainPortalVisibleWithoutScrollTop === 'function') ensureMainPortalVisibleWithoutScrollTop();
+          if (typeof window.syncMobileAdaptiveUI === 'function') window.syncMobileAdaptiveUI();
+          if (typeof showToast === 'function') showToast(seedTr('Hesabınız ve tüm verileriniz kalıcı olarak silindi.'));
+        } catch (err) {
+          setErr('Bağlantı hatası nedeniyle hesap silinemedi. Lütfen tekrar deneyin.');
+          if (btn) {
+            btn.disabled = false;
+            btn.innerText = seedTr('Hesabımı Kalıcı Olarak Sil');
+          }
+        }
+      };
+
       window.onHeaderAccountBtnClick = function(event) {
         if (event) event.stopPropagation();
         if (!isMarketLoggedIn()) {
@@ -42353,17 +42569,37 @@
       window.addEventListener('resize', syncMobileViewportClass, { passive: true });
       window.addEventListener('orientationchange', () => setTimeout(syncMobileViewportClass, 120), { passive: true });
       document.addEventListener('keydown', e => {
-        if (e.key === 'Escape') closeAllMobileSheets();
+        if (e.key === 'Escape') {
+          closeAllMobileSheets();
+          if (typeof closeDeleteAccountModal === 'function') closeDeleteAccountModal();
+        }
       });
+
+      function flushPreBootQueue() {
+        const q = Array.isArray(window.__mcPreBootQueue) ? window.__mcPreBootQueue.splice(0) : [];
+        if (!q.length) return;
+        q.forEach(([name, args]) => {
+          const fn = window[name];
+          if (typeof fn === 'function' && !fn.__mcPreBootStub) {
+            try { fn.apply(window, args); } catch (_e) {}
+          }
+        });
+      }
 
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => {
           initMobileObservers();
-          setTimeout(window.syncMobileAdaptiveUI, 60);
+          setTimeout(() => {
+            window.syncMobileAdaptiveUI();
+            flushPreBootQueue();
+          }, 40);
         });
       } else {
         initMobileObservers();
-        setTimeout(window.syncMobileAdaptiveUI, 60);
+        setTimeout(() => {
+          window.syncMobileAdaptiveUI();
+          flushPreBootQueue();
+        }, 40);
       }
     })();
   </script>

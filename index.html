@@ -2911,10 +2911,6 @@
           <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/></svg>
           <span id="toolsPortalCrashBtn">Crash Çözücü</span>
         </button>
-        <button type="button" onclick="openToolsHubView('hw')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-400 hover:text-black border border-cyan-400/45 text-cyan-200 text-[11px] sm:text-xs font-extrabold transition">
-          <span class="leading-none">🖥️</span>
-          <span id="toolsPortalHwBtn">Bilgisayarım Kaldırır mı?</span>
-        </button>
         <button type="button" onclick="openToolsHubView('skin')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-400 hover:text-black border border-cyan-400/45 text-cyan-200 text-[11px] sm:text-xs font-extrabold transition">
           <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
           <span id="toolsPortalSkinBtn">Skin Oluşturucu</span>
@@ -4179,10 +4175,6 @@
           <svg class="w-4 h-4 shrink-0 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/></svg>
           <span id="toolsTabLabelCrash">Crash Çözücü</span>
         </button>
-        <button type="button" id="toolsTabBtnHw" onclick="switchToolsTab('hw')" class="flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-extrabold text-gray-300 hover:text-white transition">
-          <span class="text-sm leading-none">🖥️</span>
-          <span id="toolsTabLabelHw">Bilgisayarım Kaldırır mı?</span>
-        </button>
         <button type="button" id="toolsTabBtnSkin" onclick="switchToolsTab('skin')" class="flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-extrabold text-gray-300 hover:text-white transition">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
           <span id="toolsTabLabelSkin">3B Skin Oluşturucu</span>
@@ -5224,8 +5216,6 @@
         </div>
       </div>
     </div>
-
-    <div id="toolPanelHw" class="hidden space-y-4"></div>
 
     <!-- ===================================================================== -->
     <!-- ARAÇ 6: REDSTONE SİSTEMLERİ STÜDYOSU (V29) -->
@@ -7616,13 +7606,6 @@
               <div class="min-w-0">
                 <div class="text-xs font-extrabold text-white truncate">Crash Çözücü</div>
                 <div class="text-[10px] text-slate-400 truncate">Çökme raporu analiz</div>
-              </div>
-            </button>
-            <button type="button" onclick="closeAllMobileSheets(); openToolsHubView('hw');" class="mc-mob-tool-tile">
-              <span class="w-6 h-6 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center shrink-0 text-sm">🖥️</span>
-              <div class="min-w-0">
-                <div class="text-xs font-extrabold text-white truncate" id="mobToolHwTitle">PC Testi</div>
-                <div class="text-[10px] text-slate-400 truncate" id="mobToolHwSub">FPS, shader, RAM</div>
               </div>
             </button>
             <button type="button" onclick="closeAllMobileSheets(); openToolsHubView('skin');" class="mc-mob-tool-tile">
@@ -33692,6 +33675,18 @@
           cfTurnstileConfigCache.firebaseEnabled = true;
           cfTurnstileConfigCache.firebaseConfig = MCPUSULA_DEFAULT_FIREBASE_CONFIG;
         }
+        if (cfTurnstileConfigCache && !cfTurnstileConfigCache.turnstileEnabled && !cfTurnstileConfigCache.__mcpVercelChecked && window.location.protocol !== 'file:') {
+          cfTurnstileConfigCache.__mcpVercelChecked = true;
+          try {
+            const vr = await fetch('/api/turnstile', { cache: 'no-store' });
+            const vj = vr.ok ? await vr.json().catch(() => null) : null;
+            if (vj && typeof vj.sitekey === 'string' && vj.sitekey) {
+              cfTurnstileConfigCache.turnstileEnabled = true;
+              cfTurnstileConfigCache.sitekey = vj.sitekey;
+              cfTurnstileConfigCache.viaVercel = true;
+            }
+          } catch (e) {}
+        }
         return cfTurnstileConfigCache;
       }
 
@@ -33812,9 +33807,11 @@
               cfTurnstileWidgetId = window.turnstile.render(cont, {
                 sitekey: cfg.sitekey,
                 theme: 'dark',
-                callback: (tok) => { window.__cfTurnstileToken = tok || ''; },
-                'expired-callback': () => { window.__cfTurnstileToken = ''; },
-                'error-callback': () => { window.__cfTurnstileToken = ''; }
+                action: 'auth',
+                language: (typeof currentLang !== 'undefined' && currentLang === 'en') ? 'en' : 'tr',
+                callback: (tok) => { window.__cfTurnstileToken = tok || ''; window.__mcpTsOk = false; if (tok && cfTurnstileConfigCache && cfTurnstileConfigCache.viaVercel) mcpTurnstileServerVerify(tok); },
+                'expired-callback': () => { window.__cfTurnstileToken = ''; window.__mcpTsOk = false; },
+                'error-callback': () => { window.__cfTurnstileToken = ''; window.__mcpTsOk = false; }
               });
             } else if (attempts < 18) {
               setTimeout(() => tryRender(attempts + 1), 250);
@@ -33827,7 +33824,34 @@
         }
       }
 
+      async function mcpTurnstileServerVerify(tok) {
+        window.__mcpTsPending = true;
+        let ok = false;
+        try {
+          const r = await fetch('/api/turnstile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: tok }) });
+          const j = await r.json().catch(() => null);
+          ok = !!(r.ok && j && j.success === true);
+        } catch (e) { ok = false; }
+        window.__mcpTsPending = false;
+        if (window.__cfTurnstileToken !== tok) return;
+        window.__mcpTsOk = ok;
+        if (!ok) {
+          window.__cfTurnstileToken = '';
+          if (cfTurnstileWidgetId !== null && window.turnstile && typeof window.turnstile.reset === 'function') {
+            try { window.turnstile.reset(cfTurnstileWidgetId); } catch (e) {}
+          }
+        }
+      }
+
+      function mcpTurnstileBlocked(cfgObj) {
+        if (!cfgObj || !cfgObj.turnstileEnabled) return '';
+        if (!window.__cfTurnstileToken) return 'Lütfen önce Cloudflare insan doğrulamasını tamamlayın.';
+        if (cfgObj.viaVercel && !window.__mcpTsOk) return window.__mcpTsPending ? 'İnsan doğrulaması kontrol ediliyor, bir saniye sonra tekrar deneyin.' : 'İnsan doğrulaması geçersiz, lütfen kutucuğu tekrar işaretleyin.';
+        return '';
+      }
+
       function resetCloudflareTurnstileWidget() {
+        window.__mcpTsOk = false;
         window.__cfTurnstileToken = '';
         if (cfTurnstileWidgetId !== null && window.turnstile && typeof window.turnstile.reset === 'function') {
           try { window.turnstile.reset(cfTurnstileWidgetId); } catch (e) {}
@@ -33969,8 +33993,8 @@
           showMarketAuthError('Google ile giriş güvenlik gereği yalnızca http://localhost veya HTTPS üzerinden çalışır.');
           return;
         }
-        if (cfTurnstileConfigCache && cfTurnstileConfigCache.turnstileEnabled && !window.__cfTurnstileToken) {
-          showMarketAuthError('Lütfen önce Cloudflare Turnstile insan doğrulamasını tamamlayın.');
+        if (mcpTurnstileBlocked(cfTurnstileConfigCache)) {
+          showMarketAuthError(mcpTurnstileBlocked(cfTurnstileConfigCache));
           return;
         }
         if (gBtn) gBtn.disabled = true;
@@ -34041,8 +34065,8 @@
           showMarketAuthError('Google ile giriş güvenlik gereği yalnızca http://localhost veya HTTPS üzerinden çalışır.');
           return;
         }
-        if (cfTurnstileConfigCache && cfTurnstileConfigCache.turnstileEnabled && !window.__cfTurnstileToken) {
-          showMarketAuthError('Lütfen önce Cloudflare Turnstile insan doğrulamasını tamamlayın.');
+        if (mcpTurnstileBlocked(cfTurnstileConfigCache)) {
+          showMarketAuthError(mcpTurnstileBlocked(cfTurnstileConfigCache));
           return;
         }
         if (aBtn) aBtn.disabled = true;
@@ -34147,8 +34171,8 @@
         }
 
         const cfg = await loadAuthGuardConfig();
-        if (cfg && cfg.turnstileEnabled && !window.__cfTurnstileToken) {
-          showMarketAuthError('Lütfen Cloudflare Turnstile insan doğrulamasını tamamlayın.');
+        if (mcpTurnstileBlocked(cfg)) {
+          showMarketAuthError(mcpTurnstileBlocked(cfg));
           return;
         }
 
@@ -53471,7 +53495,7 @@ net.fabricmc.loader.impl.FormattedException: ModResolutionException: Some of you
 
 </script>
 <script id="mcPusulaV30Live">
-/* McPusula V30 — CANLI MOD VERİSİ + .mrpack + "Bilgisayarım Kaldırır mı?"
+/* McPusula V30 — CANLI MOD VERİSİ + .mrpack
  * 1) mcpusula-live.json (GitHub botu her 6 saatte bir üretir) okunur → sürümler, zorunlu yan modlar
  *    ve çakışmalar katalogda otomatik güncellenir. Dosya yoksa Modrinth API'den anlık sorgu yapılır.
  * 2) .mrpack: seçilen Minecraft sürümüne göre resmi Modrinth dosyaları + zorunlu yan modlar otomatik,
@@ -53498,7 +53522,10 @@ net.fabricmc.loader.impl.FormattedException: ModResolutionException: Some of you
   var MR = 'https://api.modrinth.com/v2';
   var FAMS = ['26.3', '1.21', '1.20', '1.19', '1.18', '1.16.5']; // sitedeki sürüm aileleri ("26.3" = 26.x)
   var famKey = function (f) { return f === '26.3' ? '26.x' : f; };
-  function famOf(v) { var m = /^1\.(\d+)(?:\.(\d+))?$/.exec(v); if (m) { var mi = +m[1]; if (mi === 16) return m[2] === '5' ? '1.16.5' : null; return mi >= 18 ? '1.' + mi : null; } return /^2\d\.\d+(\.\d+)?$/.test(v) ? '26.3' : null; }
+  var famCode = function (k) { return k === '26.x' ? '26.3' : k; };
+  function famOf(v) { var m = /^1\.(\d+)(?:\.(\d+))?$/.exec(v); if (m) { var mi = +m[1]; if (mi === 16) return m[2] === '5' ? '1.16.5' : null; return mi >= 18 ? '1.' + mi : null; } m = /^(2\d|[3-9]\d)\.\d+(\.\d+)?$/.exec(v); return m ? (m[1] === '26' ? '26.3' : m[1] + '.x') : null; }
+  // yeni yıl aileleri (27.x, 28.x …) ortaya çıktıkça listeye en başa eklenir
+  function ensureFam(code) { if (!code || FAMS.indexOf(code) >= 0) return; if (!/^\d\d\.x$/.test(code)) return; FAMS.unshift(code); FAMS.sort(function (a, b) { var ya = /^\d\d\./.test(a) ? +a.slice(0, 2) : 0, yb = /^\d\d\./.test(b) ? +b.slice(0, 2) : 0; if (ya || yb) return yb - ya; return 0; }); }
   var isRel = function (v) { return /^(1\.\d+(\.\d+)?|2\d\.\d+(\.\d+)?)$/.test(v); };
   function cmpV(a, b) { var pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) { var d = (pa[i] || 0) - (pb[i] || 0); if (d) return d; } return 0; }
   function slugOf(it) { try { if (typeof extractModrinthSlugFromItem === 'function') { var s = extractModrinthSlugFromItem(it); if (s) return s; } } catch (e) {} return it && it.live && it.live.slug || null; }
@@ -53537,6 +53564,7 @@ net.fabricmc.loader.impl.FormattedException: ModResolutionException: Some of you
   function applyData(d) {
     if (!d || d.v !== 1 || !d.pm) return false;
     L.data = d; L.latest = d.latest || ''; L.gv = (d.gv || []).slice();
+    try { Object.keys(d.pm || {}).forEach(function (pid) { var l = d.pm[pid] && d.pm[pid].l; if (!l) return; Object.keys(l).forEach(function (lk) { Object.keys(l[lk] || {}).forEach(function (fk) { if (fk !== '26.x') ensureFam(famCode(fk)); }); }); }); L.gv.forEach(function (v) { var f = famOf(v); if (f && f !== '26.3') ensureFam(f); }); } catch (e) {}
     var items = cat(); var byProj = {};
     items.forEach(function (it) { var pid = d.ix && d.ix[it.id]; if (pid) (byProj[pid] = byProj[pid] || []).push(it); });
     L.byProj = byProj;
@@ -53636,7 +53664,38 @@ net.fabricmc.loader.impl.FormattedException: ModResolutionException: Some of you
   L.onDemandFor = onDemand;
 
   /* ---------- canlı durum rozeti (mod listesinin üstü) ---------- */
+  /* ---------- sürüm filtresi düğmeleri + "1.16.5 - 26.3" yazıları canlı veriye göre ---------- */
+  function newestIn(code) {
+    var vs = (L.gv || []).filter(function (v) { return famOf(v) === code; });
+    if (!vs.length) return '';
+    return vs.sort(cmpV)[vs.length - 1];
+  }
+  function updateVersionUI() {
+    if (!L.ready) return;
+    var all = document.getElementById('verAll'); var box = all && all.parentElement; if (!box) return;
+    var yearFams = FAMS.filter(function (f) { return f === '26.3' || /^\d\d\.x$/.test(f); });
+    var prev = all;
+    yearFams.forEach(function (code) {
+      var btn = box.querySelector('button[onclick="filterVersion(\'' + code + '\', this)"]');
+      if (!btn) {
+        btn = document.createElement('button'); btn.type = 'button';
+        btn.className = 'ver-btn px-2.5 py-1.5 sm:py-1 rounded-lg text-gray-400 hover:text-white transition shrink-0';
+        btn.setAttribute('onclick', "filterVersion('" + code + "', this)");
+      }
+      var nv = newestIn(code);
+      btn.textContent = nv || (code === '26.3' ? '26.x' : code);
+      btn.title = T((code === '26.3' ? '26' : code.slice(0, 2)) + '.x sürümlerinin hepsi', 'All ' + (code === '26.3' ? '26' : code.slice(0, 2)) + '.x versions');
+      if (prev.nextSibling !== btn) box.insertBefore(btn, prev.nextSibling);
+      prev = btn;
+    });
+    if (!L.latest) return;
+    var rx = /(\d+\.\d+(?:\.\d+)?\s*[-–]\s*)26\.3\b/g;
+    var tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { var p = n.parentNode && n.parentNode.nodeName; return (p === 'SCRIPT' || p === 'STYLE' || p === 'TEXTAREA') ? NodeFilter.FILTER_REJECT : (/\d\s*[-–]\s*26\.3\b/.test(n.nodeValue) && /Doğrulanmış|Verified|örn\.|e\.g\.|kartta|card/i.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP); } });
+    var ns = []; while (tw.nextNode()) ns.push(tw.currentNode);
+    ns.forEach(function (n) { rx.lastIndex = 0; n.nodeValue = n.nodeValue.replace(rx, '$1' + L.latest); });
+  }
   function renderLivePill() {
+    try { updateVersionUI(); } catch (e) {}
     var grid = document.getElementById('cardsGrid'); if (!grid) return;
     var el = document.getElementById('mcpLivePill');
     if (!el) { el = document.createElement('div'); el.id = 'mcpLivePill'; el.className = 'mb-3'; grid.parentNode.insertBefore(el, grid); }
@@ -53656,6 +53715,7 @@ net.fabricmc.loader.impl.FormattedException: ModResolutionException: Some of you
 
   /* ---------- mod kartlarına "yeni güncellendi" rozeti ---------- */
   function decorateCards() {
+    return; // kartlara rozet eklenmiyor (bilgi ayrıntı penceresinde)
     if (!L.ready) return;
     var grid = document.getElementById('cardsGrid'); if (!grid) return;
     var byId = {}; cat().forEach(function (it) { byId[it.id] = it; });
@@ -53678,6 +53738,7 @@ net.fabricmc.loader.impl.FormattedException: ModResolutionException: Some of you
   function liveBoxHTML(it) {
     var lv = it.live;
     if (!lv) return '<div class="text-[11px] text-gray-400">' + esc(T('Canlı sürüm bilgisi yükleniyor…', 'Loading live version info…')) + '</div>';
+    if (lv.src === 'search') return '<div class="text-[11px] text-gray-400">' + esc(T('Canlı sürüm ayrıntısı yükleniyor…', 'Loading live version details…')) + '</div>';
     var fams = lv.fams || {};
     var rows = FAMS.filter(function (f) { return fams[famKey(f)]; }).map(function (f) {
       var e = fams[famKey(f)], ldr = it.category === 'mod' ? it.loader : null;
@@ -53728,9 +53789,60 @@ net.fabricmc.loader.impl.FormattedException: ModResolutionException: Some of you
     wrappedOpen.__mcpLive = true;
     window.openDetailModal = wrappedOpen;
   }
+  /* ---------- bot verisi yokken: ekrandaki kartların sürümlerini Modrinth'ten tek istekte tazele ---------- */
+  var QL = { busy: false, tried: {} };
+  function quickLive() {
+    if (L.ready || QL.busy || !window.fetch) return;
+    var grid = document.getElementById('cardsGrid'); if (!grid) return;
+    var byId = {}; cat().forEach(function (it) { byId[it.id] = it; });
+    var want = [], slugs = [];
+    grid.querySelectorAll('[onclick^="openDetailModal(\'"]').forEach(function (n) {
+      var m = (n.getAttribute('onclick') || '').match(/openDetailModal\('([^']+)'/); if (!m) return;
+      var it = byId[m[1]]; if (!it || it.live || QL.tried[it.id] || it.edition === 'bedrock') return;
+      var sl = slugOf(it); if (!sl) return;
+      QL.tried[it.id] = 1; want.push([it, String(sl).toLowerCase()]); if (slugs.indexOf(sl) < 0) slugs.push(sl);
+    });
+    if (!slugs.length) return;
+    slugs = slugs.slice(0, 90); QL.busy = true;
+    var facets = JSON.stringify([slugs.map(function (x) { return 'slug:' + x; })]);
+    fetch(MR + '/search?limit=100&facets=' + encodeURIComponent(facets)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      QL.busy = false; if (!d || !d.hits || L.ready) return;
+      var hs = {}; d.hits.forEach(function (h) { hs[String(h.slug).toLowerCase()] = h; });
+      var changed = 0;
+      want.forEach(function (w) {
+        var it = w[0], h = hs[w[1]]; if (!h || it.live) return;
+        var ex = (h.versions || []).filter(isRel).sort(cmpV);
+        var fams = []; ex.forEach(function (v) { var f = famOf(v); if (f && fams.indexOf(f) < 0) fams.push(f); });
+        it.live = { src: 'search', pid: h.project_id, slug: h.slug, upd: Date.parse(h.date_modified) || 0, dl: h.downloads || 0, fol: h.follows || 0, fams: {}, exact: ex };
+        if (fams.length) {
+          var ord = FAMS.filter(function (f) { return fams.indexOf(f) >= 0; });
+          it.versions = ord.length ? ord : fams;
+          it.verText = ex.length > 1 ? ex[0] + ' - ' + ex[ex.length - 1] : ex[0];
+        }
+        changed++;
+      });
+      if (changed) { try { origRender.apply(window, []); decorateCardsForce(); } catch (e) {} }
+    }).catch(function () { QL.busy = false; });
+  }
+  function decorateCardsForce() {
+    return; // kartlara rozet eklenmiyor
+    var grid = document.getElementById('cardsGrid'); if (!grid) return;
+    var byId = {}; cat().forEach(function (it) { byId[it.id] = it; });
+    grid.querySelectorAll('[onclick^="openDetailModal(\'"]').forEach(function (n) {
+      if (n.getAttribute('data-mcplive')) return;
+      var m = (n.getAttribute('onclick') || '').match(/openDetailModal\('([^']+)'/); if (!m) return;
+      var it = byId[m[1]]; n.setAttribute('data-mcplive', '1');
+      if (!it || !it.live || !it.live.upd || (Date.now() - it.live.upd) / 86400000 > 14) return;
+      var row = n.querySelector('.flex.flex-wrap.items-center.gap-1\\.5') || n;
+      var b = document.createElement('span');
+      b.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-md bg-modrinth/10 text-modrinth border border-modrinth/30';
+      b.textContent = '🆕 ' + ago(it.live.upd);
+      row.appendChild(b);
+    });
+  }
   var origRender = window.renderCards;
   if (typeof origRender === 'function' && !origRender.__mcpLive) {
-    var wr = function () { var r = origRender.apply(this, arguments); try { decorateCards(); } catch (e) {} return r; };
+    var wr = function () { var r = origRender.apply(this, arguments); try { decorateCards(); quickLive(); } catch (e) {} return r; };
     wr.__mcpLive = true; window.renderCards = wr;
   }
   // Yan mod çözümlemesinde doğru yükleyicinin kopyasını seç (aynı ada sahip Fabric/Forge sürümleri)
@@ -53992,183 +54104,14 @@ net.fabricmc.loader.impl.FormattedException: ModResolutionException: Some of you
   };
   window.__mcpBuildMrpack = buildMrpack; window.__mcpResolvePack = resolvePack; window.__mcpApplyLive = applyData; window.__mcpLoaderVersion = loaderVersion;
 
-  /* ------------------------------------------------------------------ 3) DONANIM TESTİ */
-  var GPU = [
-    [/rtx\s*5090/, 100], [/rtx\s*5080/, 96], [/rtx\s*5070\s*ti/, 92], [/rtx\s*5070/, 88], [/rtx\s*5060\s*ti/, 80], [/rtx\s*5060/, 76], [/rtx\s*5050/, 64],
-    [/rtx\s*4090/, 98], [/rtx\s*4080/, 93], [/rtx\s*4070\s*ti/, 88], [/rtx\s*4070/, 84], [/rtx\s*4060\s*ti/, 76], [/rtx\s*4060/, 70], [/rtx\s*4050/, 60],
-    [/rtx\s*3090/, 88], [/rtx\s*3080/, 85], [/rtx\s*3070/, 78], [/rtx\s*3060\s*ti/, 72], [/rtx\s*3060/, 66], [/rtx\s*3050/, 52], [/rtx\s*2080/, 74], [/rtx\s*2070/, 68], [/rtx\s*2060/, 60], [/rtx\s*2050/, 42], [/rtx\s*a\d{3,4}/, 60],
-    [/gtx\s*1660/, 50], [/gtx\s*1650/, 40], [/gtx\s*1080/, 62], [/gtx\s*1070/, 55], [/gtx\s*1060/, 45], [/gtx\s*1050\s*ti/, 32], [/gtx\s*1050/, 28], [/gtx\s*980/, 44], [/gtx\s*970/, 40], [/gtx\s*960/, 30], [/gtx\s*950/, 24], [/gtx\s*780/, 28], [/gtx\s*770/, 24], [/gtx\s*760/, 20], [/gtx\s*750/, 16], [/gtx\s*\d{3}/, 14],
-    [/gt\s*1030/, 14], [/gt\s*7[13]0/, 7], [/gt\s*6\d0/, 4], [/mx\s*5\d0/, 24], [/mx\s*4\d0/, 21], [/mx\s*3\d0/, 16], [/mx\s*[12]\d0/, 13], [/quadro|nvidia\s*t\d{3,4}/, 40],
-    [/rx\s*9070/, 90], [/rx\s*90[56]0/, 76], [/rx\s*7900/, 92], [/rx\s*7800/, 84], [/rx\s*7700/, 78], [/rx\s*7600/, 66], [/rx\s*69[05]0/, 86], [/rx\s*6800/, 80], [/rx\s*67[05]0/, 70], [/rx\s*66[05]0/, 60], [/rx\s*6500/, 36], [/rx\s*6400/, 30],
-    [/rx\s*5700/, 58], [/rx\s*5600/, 52], [/rx\s*5500/, 40], [/rx\s*5[89]0/, 42], [/rx\s*570/, 38], [/rx\s*560/, 24], [/rx\s*550/, 18], [/vega\s*(56|64)/, 46], [/r9\s*\d{3}/, 30], [/r7\s*\d{3}/, 14],
-    [/radeon\s*8[89]0m/, 46], [/radeon\s*780m/, 40], [/radeon\s*760m/, 34], [/radeon\s*680m/, 36], [/radeon\s*660m/, 28], [/radeon\s*740m/, 24], [/radeon\s*610m/, 12], [/vega\s*(8|10|11)/, 18], [/vega\s*[3-7]/, 12], [/radeon\s*(\(tm\)\s*)?graphics/, 18],
-    [/arc\s*b5[78]0/, 72], [/arc\s*a770/, 66], [/arc\s*a750/, 62], [/arc\s*a580/, 56], [/arc\s*a3[58]0/, 36], [/arc\s*1[34]0v/, 36], [/arc(\(tm\))?\s*graphics/, 32], [/iris\s*xe/, 24], [/iris\s*plus/, 14], [/iris/, 12],
-    [/uhd\s*(graphics\s*)?7[0-9]0/, 14], [/uhd\s*(graphics\s*)?6[23]0/, 10], [/uhd\s*(graphics\s*)?6[01]\d/, 6], [/uhd/, 9], [/hd\s*graphics\s*5\d\d/, 8], [/hd\s*graphics\s*4\d\d\d|hd\s*graphics\s*4600/, 5], [/hd\s*graphics\s*[23]000|gma/, 2], [/hd\s*graphics/, 5],
-    [/apple\s*m4\s*max/, 90], [/apple\s*m4\s*pro/, 78], [/apple\s*m4/, 56], [/apple\s*m3\s*max/, 86], [/apple\s*m3\s*pro/, 70], [/apple\s*m3/, 50], [/apple\s*m2\s*(max|ultra)/, 76], [/apple\s*m2\s*pro/, 62], [/apple\s*m2/, 44], [/apple\s*m1\s*(max|ultra)/, 70], [/apple\s*m1\s*pro/, 56], [/apple\s*m1/, 38]
-  ];
-  var GPU_PRESETS = [['RTX 4070 / RX 7800 XT', 84], ['RTX 3060 / RX 6600', 64], ['GTX 1660 / RX 580', 46], ['GTX 1050 Ti / RX 560', 30], ['Iris Xe / Radeon Vega 8', 22], ['Intel UHD 620 / eski dahili', 9], ['Apple M1 / M2', 42], ['Apple M3 Pro / M4 Pro', 74]];
-  function detectGPU() {
-    try {
-      var c = document.createElement('canvas'), gl = c.getContext('webgl') || c.getContext('experimental-webgl');
-      if (!gl) return '';
-      var ext = gl.getExtension('WEBGL_debug_renderer_info');
-      var r = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
-      return String(r || '');
-    } catch (e) { return ''; }
-  }
-  function cleanGPU(s) {
-    var am = /Apple M\d(?:\s*(?:Pro|Max|Ultra))?/i.exec(s); if (am) return am[0];
-    var m = /ANGLE \(([^,]+),\s*([^(]+?)(?:\s*\(0x[0-9a-f]+\))?\s+(?:Direct3D|OpenGL|Vulkan|Metal)/i.exec(s);
-    if (m) return m[2].trim();
-    return s.replace(/^ANGLE \(|\)$/g, '').replace(/\s*\(0x[0-9a-f]+\)/ig, '').replace(/,?\s*(Direct3D|OpenGL|Metal|Vulkan).*$/i, '').trim();
-  }
-  function gpuScore(name) { var n = String(name || '').toLowerCase(); if (/adreno|mali|powervr|apple gpu$|swiftshader|llvmpipe|software/.test(n)) return -1; for (var i = 0; i < GPU.length; i++) if (GPU[i][0].test(n)) return GPU[i][1]; return null; }
-  var HW = { gpuRaw: '', gpuName: '', gpu: null, ram: 8, threads: 8, loader: 'fabric', manualGpu: null };
-  function hwInit() {
-    HW.gpuRaw = detectGPU(); HW.gpuName = cleanGPU(HW.gpuRaw); HW.gpu = gpuScore(HW.gpuName);
-    var dm = navigator.deviceMemory; HW.ramDetected = dm || null; HW.ram = dm ? (dm >= 8 ? 16 : Math.max(4, dm)) : 8;
-    HW.threads = navigator.hardwareConcurrency || 8;
-    HW.mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '');
-  }
-  var SHADERS = {
-    potato: ['potato-shaders', 'sildurs-basic-shaders', 'chocapic13-high-perf', 'tea-shader', 'miniature-shader'],
-    low: ['makeup-ultra-fast', 'chocapic13-high-perf', 'sildurs-enhanced-default', 'yofps-shader', 'simplicissimus', 'miniature-shader'],
-    mid: ['complementary-reimagined', 'bsl-shaders', 'sildurs-vibrant', 'vanilla-plus-shader', 'bloop-shaders', 'shrimple-shader', 'mellow-shader'],
-    high: ['complementary-unbound', 'photon-shader', 'bliss-shader', 'solas-shader', 'noble-shaders', 'voyager-shader', 'astralex'],
-    ultra: ['rethinking-voxels', 'nostalgia-vx', 'bliss-shader', 'photon-shader', 'soft-voxels-lite', 'kappa-shader']
-  };
-  var PERF = {
-    fabric: { base: ['sodium', 'lithium', 'ferrite-core', 'immediatelyfast', 'entityculling', 'moreculling', 'dynamic-fps'], low: ['badoptimizations', 'ebe', 'clumps'], nvidia: ['nvidium'], far: ['distanthorizons', 'voxy'] },
-    forge: { base: ['ferritecore-forge', 'modernfix-forge', 'radium', 'saturn'], low: [], nvidia: [], far: [] },
-    neoforge: { base: ['embeddium', 'ferritecore-neoforge', 'modernfix', 'ImmediatelyFast-Forge', 'entityculling-neoforge'], low: [], nvidia: [], far: [] },
-    quilt: { base: ['sodium', 'lithium', 'ferrite-core', 'immediatelyfast', 'entityculling'], low: [], nvidia: [], far: ['distanthorizons'] }
-  };
-  function analyzeHW() {
-    var g = HW.manualGpu != null ? HW.manualGpu : HW.gpu;
-    var unknown = g == null || g < 0;
-    if (unknown) g = 30;
-    var ram = HW.ram, th = HW.threads;
-    var s = g, limit = '';
-    if (ram <= 4 && s > 14) { s = 14; limit = T('RAM (' + ram + ' GB)', 'RAM (' + ram + ' GB)'); } else if (ram <= 8 && s > 52) { s = 52; limit = T('RAM (' + ram + ' GB)', 'RAM (' + ram + ' GB)'); }
-    if (th <= 2 && s > 30) { s = 30; limit = T('işlemci (' + th + ' çekirdek)', 'CPU (' + th + ' threads)'); } else if (th <= 4 && s > 55) { s = 55; limit = T('işlemci (' + th + ' çekirdek)', 'CPU (' + th + ' threads)'); }
-    var tier = s < 12 ? 'potato' : (s < 28 ? 'low' : (s < 55 ? 'mid' : (s < 80 ? 'high' : 'ultra')));
-    var xmx = ram <= 4 ? 2 : (ram <= 8 ? 4 : (ram <= 16 ? (tier === 'ultra' || tier === 'high' ? 8 : 6) : 10));
-    var rd = { potato: [6, 8], low: [8, 10], mid: [12, 16], high: [16, 24], ultra: [24, 32] }[tier];
-    var fpsV = Math.min(400, Math.round((25 + s * 3.2) / 10) * 10), fpsS = Math.min(800, Math.round(fpsV * 2.4 / 10) * 10);
-    var fpsSh = { potato: [15, 30], low: [25, 45], mid: [45, 80], high: [70, 120], ultra: [100, 180] }[tier];
-    var prof = tier === 'potato' || tier === 'low' ? 'low' : (tier === 'mid' ? 'balanced' : 'ultra');
-    var packRes = { potato: '16x', low: '16x', mid: '32x', high: '64x', ultra: '128x+' }[tier];
-    var mods = PERF[HW.loader] || PERF.fabric;
-    var list = mods.base.slice();
-    if (tier === 'potato' || tier === 'low') list = list.concat(mods.low);
-    if (/nvidia|geforce|rtx|gtx/i.test(HW.gpuName) && g >= 40 && HW.manualGpu == null) list = list.concat(mods.nvidia);
-    if (tier === 'high' || tier === 'ultra') list = list.concat(mods.far.slice(0, 1));
-    return { limit: limit, g: g, s: s, unknown: unknown, tier: tier, xmx: xmx, rd: rd, fpsV: fpsV, fpsS: fpsS, fpsSh: fpsSh, prof: prof, packRes: packRes, shaders: SHADERS[tier], mods: list };
-  }
-  var TIER_TXT = { potato: ['Çok Düşük', 'Very low', '#f87171'], low: ['Düşük', 'Low', '#fb923c'], mid: ['Orta', 'Medium', '#facc15'], high: ['Yüksek', 'High', '#4ade80'], ultra: ['Ultra', 'Ultra', '#22d3ee'] };
-  function renderHW() {
-    var host = document.getElementById('mcpHwResult'); if (!host) return;
-    var a = analyzeHW(), tt = TIER_TXT[a.tier];
-    var items = function (ids) { return ids.map(function (id) { return cat().find(function (m) { return m.id === id; }); }).filter(function (x) { return x && x.edition === 'java'; }); };
-    var sh = items(a.shaders).slice(0, 4), md = items(a.mods);
-    var shaderEngine = HW.loader === 'fabric' || HW.loader === 'quilt' ? 'Iris' : 'Oculus';
-    host.innerHTML =
-      '<div class="p-4 rounded-2xl bg-[#090d14] border border-white/15 space-y-3">' +
-      '<div class="flex items-center justify-between gap-2 flex-wrap"><div><div class="text-[10px] font-black uppercase tracking-wider text-gray-400">' + esc(T('Sistem sınıfı', 'System class')) + '</div><div class="text-xl font-black" style="color:' + tt[2] + '">' + esc(T(tt[0], tt[1])) + '</div></div>' +
-      '<div class="text-right"><div class="text-[10px] font-black uppercase tracking-wider text-gray-400">' + esc(T('Puan', 'Score')) + '</div><div class="text-xl font-black text-white">' + Math.round(a.s) + '<span class="text-xs text-gray-500">/100</span></div></div></div>' +
-      '<div class="h-2 rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full" style="width:' + Math.max(4, Math.min(100, a.s)) + '%;background:' + tt[2] + '"></div></div>' +
-      (a.limit ? '<div class="text-[11px] text-amber-300">' + esc(T('Performansı sınırlayan parça: ', 'Bottleneck: ') + a.limit) + '</div>' : '') +
-      (a.unknown ? '<div class="text-[11px] text-amber-300">' + esc(T('Ekran kartın otomatik tanınamadı — sonuçların doğru olması için soldan kartını seç.', 'Your GPU could not be recognised — pick it on the left for accurate results.')) + '</div>' : '') +
-      '<div class="grid grid-cols-3 gap-2 text-center">' +
-      [[T('Vanilya', 'Vanilla'), a.fpsV + '+'], [T('Sodium/Embeddium ile', 'With Sodium/Embeddium'), a.fpsS + '+'], [T('Önerilen shader', 'Suggested shader'), a.fpsSh[0] + '–' + a.fpsSh[1]]].map(function (x) { return '<div class="p-2 rounded-xl bg-black/40 border border-white/10"><div class="text-[9px] font-black uppercase text-gray-400">' + esc(x[0]) + '</div><div class="text-sm font-black text-white mt-0.5">' + esc(x[1]) + ' FPS</div></div>'; }).join('') + '</div>' +
-      '<div class="text-[10px] text-gray-500">' + esc(T('FPS değerleri ' + a.rd[0] + ' chunk görüş mesafesinde yaklaşık tahmindir; mod sayısı, sürüm ve sürücü sonucu değiştirir.', 'FPS values are rough estimates at ' + a.rd[0] + ' chunks; mod count, version and drivers change results.')) + '</div>' +
-      '<div class="grid grid-cols-2 gap-2 text-[11px]">' +
-      [[T('Java RAM (-Xmx)', 'Java RAM (-Xmx)'), a.xmx + 'G (-Xmx' + a.xmx + 'G)'], [T('Görüş mesafesi', 'Render distance'), a.rd[0] + '–' + a.rd[1] + ' chunk'], [T('Doku paketi çözünürlüğü', 'Texture pack resolution'), a.packRes], [T('Kombo profili', 'Combo profile'), { low: T('Düşük Sistem', 'Low-end'), balanced: T('Dengeli', 'Balanced'), ultra: 'Ultra' }[a.prof]]].map(function (x) { return '<div class="p-2 rounded-xl bg-black/30 border border-white/10"><div class="text-[9px] font-black uppercase text-gray-400">' + esc(x[0]) + '</div><div class="font-black text-white mt-0.5">' + esc(x[1]) + '</div></div>'; }).join('') + '</div>' +
-      '<div><div class="text-[11px] font-black text-modrinth uppercase tracking-wider mb-1">' + esc(T('Kurman gereken performans modları', 'Performance mods to install')) + ' (' + esc(HW.loader) + ')</div><div class="flex flex-wrap gap-1.5">' + md.map(function (m) { return '<button type="button" onclick="openDetailModal(\'' + esc(m.id) + '\')" class="px-2 py-1 rounded-lg bg-modrinth/15 hover:bg-modrinth hover:text-black border border-modrinth/35 text-modrinth text-[11px] font-bold transition">' + esc(ttl(m)) + '</button>'; }).join('') + '</div>' +
-      (md.length ? '<button type="button" onclick="mcpHwAddMods()" class="mt-2 w-full py-2 rounded-xl bg-modrinth hover:bg-emerald-400 text-black font-black text-xs transition">+ ' + esc(T('Hepsini Mod Listeme ekle', 'Add all to My List')) + ' (' + md.length + ')</button>' : '') + '</div>' +
-      '<div><div class="text-[11px] font-black text-purple-300 uppercase tracking-wider mb-1">' + esc(T('Sana uygun shader paketleri', 'Shader packs that fit') + ' (' + shaderEngine + ')') + '</div>' +
-      (a.tier === 'potato' ? '<div class="text-[11px] text-gray-400 mb-1">' + esc(T('Bu sistemde shader yerine sadece performans modlarıyla oynamanı öneririz; denemek istersen en hafifleri:', 'On this system we suggest skipping shaders; if you want to try, the lightest ones:')) + '</div>' : '') +
-      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">' + sh.map(function (m) { return '<button type="button" onclick="openDetailModal(\'' + esc(m.id) + '\')" class="text-left p-2 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 border border-purple-400/30 transition"><div class="text-xs font-black text-white truncate">' + esc(ttl(m)) + '</div><div class="text-[10px] text-gray-400 line-clamp-2">' + esc(m.desc) + '</div></button>'; }).join('') + '</div></div>' +
-      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
-      '<button type="button" onclick="mcpHwToCombo()" class="py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs transition">🎮 ' + esc(T('Bu profille Özel Kombo oluştur', 'Build a custom combo with this profile')) + '</button>' +
-      '<button type="button" onclick="mcpHwCopy()" class="py-2.5 rounded-xl bg-white/[0.07] hover:bg-white/15 border border-white/15 text-white font-extrabold text-xs transition">📋 ' + esc(T('Ayarları kopyala', 'Copy settings')) + '</button></div>' +
-      '</div>';
-    HW.last = a;
-  }
-  window.mcpHwAddMods = function () { var a = HW.last || analyzeHW(); var n = 0; a.mods.forEach(function (id) { var it = cat().find(function (m) { return m.id === id; }); if (it && cart().indexOf(id) < 0) { cart().push(id); n++; } }); try { updateCartUI(); if (typeof renderCards === 'function') renderCards(); } catch (e) {} toast(T(n + ' performans modu listene eklendi', n + ' performance mods added')); };
-  window.mcpHwToCombo = function () {
-    var a = HW.last || analyzeHW();
-    try { if (typeof window.openCustomComboBuilderView === 'function') window.openCustomComboBuilderView(); } catch (e) {}
-    setTimeout(function () { try { if (typeof window.setCustomComboHardwareProfile === 'function') window.setCustomComboHardwareProfile(a.prof); } catch (e) {} toast(T('Kombo oluşturucuda donanım profilin seçildi — şimdi bir tema yaz!', 'Your hardware profile is set — now type a theme!')); }, 300);
-  };
-  window.mcpHwCopy = function () {
-    var a = HW.last || analyzeHW();
-    var t = ['McPusula — ' + T('Bilgisayarım Kaldırır mı?', 'Can my PC run it?'), 'GPU: ' + (HW.gpuName || '?') + ' | RAM: ' + HW.ram + ' GB | CPU: ' + HW.threads + ' thread', T('Sınıf: ', 'Class: ') + T(TIER_TXT[a.tier][0], TIER_TXT[a.tier][1]) + ' (' + Math.round(a.s) + '/100)', 'JVM: -Xmx' + a.xmx + 'G -Xms' + Math.max(1, Math.floor(a.xmx / 2)) + 'G', T('Görüş mesafesi: ', 'Render distance: ') + a.rd[0] + '-' + a.rd[1], T('Performans modları: ', 'Performance mods: ') + a.mods.join(', '), 'Shader: ' + a.shaders.slice(0, 3).join(', ')].join('\n');
-    try { navigator.clipboard.writeText(t).then(function () { toast(T('Kopyalandı', 'Copied')); }); } catch (e) {}
-  };
-  window.mcpHwSet = function (k, v) {
-    if (k === 'gpu') { HW.manualGpu = v === '' ? null : +v; }
-    else if (k === 'ram') HW.ram = +v; else if (k === 'cpu') HW.threads = +v; else if (k === 'loader') HW.loader = v;
-    renderHW();
-  };
-  function renderHWPanel() {
-    var p = document.getElementById('toolPanelHw'); if (!p) return;
-    if (!HW.inited) { hwInit(); HW.inited = true; }
-    var gpuKnown = HW.gpu != null && HW.gpu >= 0;
-    p.innerHTML =
-      '<div class="bg-modrinth-card border border-cyan-500/35 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4">' +
-      '<div class="flex items-center gap-3"><div class="w-11 h-11 rounded-2xl bg-cyan-500/15 border border-cyan-400/40 text-2xl flex items-center justify-center shrink-0">🖥️</div><div><h3 class="text-base sm:text-xl font-black text-white">' + esc(T('Bilgisayarım Minecraft\'ı Kaldırır mı?', 'Can My PC Run Minecraft?')) + '</h3><p class="text-xs text-gray-400 mt-0.5">' + esc(T('Ekran kartın, RAM\'in ve işlemcin otomatik algılanır; sana uygun ayarları, shaderları ve performans modlarını önerir.', 'Detects your GPU, RAM and CPU and recommends settings, shaders and performance mods.')) + '</p></div></div>' +
-      '<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">' +
-      '<div class="lg:col-span-5 space-y-3"><div class="p-4 rounded-2xl bg-[#090d14] border border-white/15 space-y-3 text-xs">' +
-      '<div class="text-[10px] font-black uppercase tracking-wider text-gray-400">' + esc(T('Algılanan', 'Detected')) + '</div>' +
-      '<div class="font-mono text-[11px] text-cyan-200 break-all">' + esc(HW.gpuName || T('Ekran kartı okunamadı', 'GPU not readable')) + '</div>' +
-      (HW.mobile ? '<div class="text-[11px] text-amber-300">' + esc(T('Telefondan bakıyorsun: Java sürümü bilgisayarda çalışır. Oyunu oynadığın bilgisayarın kartını aşağıdan seç (telefon için Bedrock önerilir).', 'You are on a phone: Java runs on PC. Pick your PC\'s GPU below (Bedrock suits phones).')) + '</div>' : '') +
-      '<div class="text-[10px] text-gray-500">' + esc(T('Not: Dizüstü bilgisayarlarda tarayıcı çoğu zaman dahili kartı kullanır. Oyunu harici kartla oynuyorsan listeden onu seç.', 'Note: on laptops the browser often uses the integrated GPU. If you play on the dedicated GPU, pick it from the list.')) + '</div>' +
-      '<label class="block"><span class="text-[10px] font-bold text-gray-300">' + esc(T('Ekran kartı', 'Graphics card')) + '</span><select onchange="mcpHwSet(\'gpu\', this.value)" class="mt-1 w-full h-9 px-2 rounded-lg bg-[#141b26] border border-white/15 text-xs text-white"><option value="">' + esc(gpuKnown ? T('Otomatik: ', 'Auto: ') + HW.gpuName : T('Seç…', 'Choose…')) + '</option>' + GPU_PRESETS.map(function (g) { return '<option value="' + g[1] + '">' + esc(g[0]) + '</option>'; }).join('') + '</select></label>' +
-      '<div class="grid grid-cols-2 gap-2"><label class="block"><span class="text-[10px] font-bold text-gray-300">RAM' + (HW.ramDetected ? ' (' + esc(T('tarayıcı: ', 'browser: ') + HW.ramDetected + (HW.ramDetected >= 8 ? '+' : '') + ' GB') + ')' : '') + '</span><select onchange="mcpHwSet(\'ram\', this.value)" class="mt-1 w-full h-9 px-2 rounded-lg bg-[#141b26] border border-white/15 text-xs text-white">' + [4, 8, 12, 16, 24, 32, 64].map(function (r) { return '<option value="' + r + '"' + (r === HW.ram ? ' selected' : '') + '>' + r + ' GB</option>'; }).join('') + '</select></label>' +
-      '<label class="block"><span class="text-[10px] font-bold text-gray-300">' + esc(T('İşlemci çekirdeği', 'CPU threads')) + '</span><select onchange="mcpHwSet(\'cpu\', this.value)" class="mt-1 w-full h-9 px-2 rounded-lg bg-[#141b26] border border-white/15 text-xs text-white">' + [2, 4, 6, 8, 12, 16, 24, 32].map(function (r) { return '<option value="' + r + '"' + (r === HW.threads || (r === 32 && HW.threads > 32) ? ' selected' : '') + '>' + r + '</option>'; }).join('') + '</select></label></div>' +
-      '<label class="block"><span class="text-[10px] font-bold text-gray-300">' + esc(T('Mod yükleyici', 'Mod loader')) + '</span><select onchange="mcpHwSet(\'loader\', this.value)" class="mt-1 w-full h-9 px-2 rounded-lg bg-[#141b26] border border-white/15 text-xs text-white">' + ['fabric', 'neoforge', 'forge', 'quilt'].map(function (l) { return '<option value="' + l + '"' + (l === HW.loader ? ' selected' : '') + '>' + l + '</option>'; }).join('') + '</select></label>' +
-      '</div></div><div class="lg:col-span-7" id="mcpHwResult"></div></div></div>';
-    renderHW();
-  }
-  window.mcpRenderHwPanel = renderHWPanel;
-  // Araçlar sekmesine bağla
-  var origTab = window.switchToolsTab;
-  if (typeof origTab === 'function' && !origTab.__mcpHw) {
-    var wt = function (tab) {
-      var p = document.getElementById('toolPanelHw'), b = document.getElementById('toolsTabBtnHw');
-      if (tab === 'hw') {
-        var r = origTab.call(this, 'crash');
-        var pc = document.getElementById('toolPanelCrash'); if (pc) pc.classList.add('hidden');
-        var bc = document.getElementById('toolsTabBtnCrash'); if (bc) bc.className = 'flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-extrabold text-gray-300 hover:text-white transition';
-        if (p) p.classList.remove('hidden');
-        if (b) b.className = 'flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-black bg-cyan-400 text-black shadow-lg transition';
-        renderHWPanel();
-        return r;
-      }
-      if (p) p.classList.add('hidden');
-      if (b) b.className = 'flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-extrabold text-gray-300 hover:text-white transition';
-      return origTab.apply(this, arguments);
-    };
-    wt.__mcpHw = true; window.switchToolsTab = wt;
-  }
-  function relabel() {
-    var set = function (id, tr, en) { var e = document.getElementById(id); if (e) e.textContent = T(tr, en); };
-    set('toolsTabLabelHw', 'Bilgisayarım Kaldırır mı?', 'Can My PC Run It?');
-    set('toolsPortalHwBtn', 'Bilgisayarım Kaldırır mı?', 'Can My PC Run It?');
-    set('mobToolHwTitle', 'PC Testi', 'PC Test');
-    set('mobToolHwSub', 'FPS, shader, RAM', 'FPS, shaders, RAM');
-  }
   var origSel = window.selectLang;
   if (typeof origSel === 'function' && !origSel.__mcpLive) {
-    var ws = function () { var r = origSel.apply(this, arguments); try { relabel(); renderLivePill(); var p = document.getElementById('toolPanelHw'); if (p && !p.classList.contains('hidden')) renderHWPanel(); var box = document.getElementById('mcpLiveBox'); if (box && box.getAttribute('data-id')) { var it = cat().find(function (x) { return x.id === box.getAttribute('data-id'); }); if (it) injectLiveBox(it); } } catch (e) {} return r; };
+    var ws = function () { var r = origSel.apply(this, arguments); try { renderLivePill(); var box = document.getElementById('mcpLiveBox'); if (box && box.getAttribute('data-id')) { var it = cat().find(function (x) { return x.id === box.getAttribute('data-id'); }); if (it) injectLiveBox(it); } } catch (e) {} return r; };
     ws.__mcpLive = true; Object.keys(origSel).forEach(function (k) { try { ws[k] = origSel[k]; } catch (e) {} }); window.selectLang = ws;
   }
 
   function boot() {
-    relabel();
     loadLive();
-    try { var sp = new URLSearchParams(location.search); if (sp.get('tool') === 'hw') setTimeout(function () { if (typeof window.openToolsHubView === 'function') window.openToolsHubView('hw'); }, 400); } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

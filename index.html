@@ -33907,7 +33907,7 @@
       };
 
       window.refreshMarketAuthChallenge = refreshSilentAuthShield;
-      window.__mcpAuthApi = { finish: finishCloudAuthLogin, resetTs: resetCloudflareTurnstileWidget, cfg: loadAuthGuardConfig, token: getStoredSessionToken, err: showMarketAuthError, get url() { return MCPUSULA_AUTH_GUARD_URL; }, get key() { return MCPUSULA_SB_KEY; } };
+      window.__mcpAuthApi = { finish: finishCloudAuthLogin, resetTs: resetCloudflareTurnstileWidget, cfg: loadAuthGuardConfig, token: getStoredSessionToken, err: showMarketAuthError, fb: () => { try { return typeof getSyncFirebaseClient === 'function' ? getSyncFirebaseClient() : null; } catch (_e) { return null; } }, get url() { return MCPUSULA_AUTH_GUARD_URL; }, get key() { return MCPUSULA_SB_KEY; } };
 
       window.updateAuthPasswordStrength = function() {
         const pw = document.getElementById('authPasswordInput')?.value || '';
@@ -54486,7 +54486,122 @@ net.fabricmc.loader.impl.FormattedException: ModResolutionException: Some of you
     }
     box.innerHTML = head + body + '<div id="mcpSecMsg" class="text-[11px] font-bold"></div>';
     if (ACC.mode) startSecTimer();
+    renderDangerBox();
   }
+
+  /* ---------------- Hesabı kalıcı olarak sil ---------------- */
+  var DEL = { open: false, method: null, email: '', busy: false, resendAt: 0, timer: null };
+  function delMsg(txt, ok) { var m = $('mcpDelMsg'); if (m) { m.innerText = txt || ''; m.className = 'text-[11px] font-bold ' + (ok ? 'text-emerald-300' : 'text-red-300'); } }
+  function renderDangerBox() {
+    var card = $('profileSecurityCard'); if (!card || !ACC.status) return;
+    var box = $('mcpDelBox');
+    if (!box) { box = document.createElement('div'); box.id = 'mcpDelBox'; box.className = 'rounded-lg bg-red-950/30 border border-red-500/35 p-3 sm:p-4 space-y-3'; card.appendChild(box); }
+    var s = ACC.status;
+    var head = '<div class="flex flex-wrap items-center justify-between gap-2"><div><div class="text-xs font-black text-red-200">⚠️ ' + esc(T('Tehlikeli Bölge: Hesabı Kalıcı Olarak Sil', 'Danger Zone: Delete Account Permanently')) + '</div>' +
+      '<div class="text-[11px] text-red-100/70 mt-0.5">' + esc(T('Hesabın ve tüm verilerin sunucudan tamamen silinir. Bu işlem geri alınamaz.', 'Your account and all data are removed from our servers. This cannot be undone.')) + '</div></div>' +
+      (DEL.open ? '' : '<button type="button" onclick="mcpDelOpen()" class="px-3 py-2 rounded-lg bg-red-500/15 hover:bg-red-500/30 border border-red-400/45 text-red-200 text-xs font-black transition">' + esc(T('Hesabımı sil…', 'Delete my account…')) + '</button>') + '</div>';
+    var body = '';
+    if (DEL.open) {
+      var list = [T('Profilin, kullanıcı adın ve görünen ismin', 'Your profile, username and display name'), T('Envanterin, eşyaların ve McCoin bakiyen', 'Your inventory, items and McCoin balance'), T('Mod paketlerin, oyların ve favorilerin', 'Your modpacks, votes and favourites'), T('Arkadaşlıkların, takas teklifleri ve pazar ilanların', 'Friendships, trade offers and market listings'), T('E-posta adresin, şifren ve tüm oturumların', 'Your e-mail, password and all sessions')];
+      body = '<ul class="text-[11px] text-red-100/85 list-disc pl-5 space-y-0.5">' + list.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+      if (!DEL.method) {
+        body += '<div class="flex flex-wrap gap-2"><button type="button" id="mcpDelStartBtn" onclick="mcpDelStart()" class="px-3 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-black transition disabled:opacity-50">' + esc(T('Silme işlemini başlat', 'Start deletion')) + '</button>' +
+          '<button type="button" onclick="mcpDelCancel()" class="px-3 py-2 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 text-xs font-bold">' + esc(T('Vazgeç', 'Cancel')) + '</button></div>';
+      } else {
+        var auth = '';
+        if (DEL.method === 'code') auth = '<div class="space-y-1"><label class="block text-[11px] font-bold text-red-100">' + esc(T(DEL.email + ' adresine gelen kod', 'Code sent to ' + DEL.email)) + '</label><input type="text" id="mcpDelCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" class="' + SEC_IN + ' text-center tracking-[0.4em] font-black"></div>';
+        else if (DEL.method === 'password') auth = '<div class="space-y-1"><label class="block text-[11px] font-bold text-red-100">' + esc(T('Mevcut şifren', 'Your current password')) + '</label><input type="password" id="mcpDelPw" autocomplete="current-password" class="' + SEC_IN + '"></div>';
+        body += '<div class="grid grid-cols-1 md:grid-cols-2 gap-2 items-end">' + auth +
+          '<div class="space-y-1"><label class="block text-[11px] font-bold text-red-100">' + T('Onaylamak için kullanıcı adını yaz: <b class="text-white">' + esc(s.username || '') + '</b>', 'Type your username to confirm: <b class="text-white">' + esc(s.username || '') + '</b>') + '</label><input type="text" id="mcpDelConfirm" autocomplete="off" spellcheck="false" class="' + SEC_IN + '"></div></div>' +
+          '<div class="flex flex-wrap items-center gap-2"><button type="button" id="mcpDelFinishBtn" onclick="mcpDelFinish()" class="px-3 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-black transition disabled:opacity-50">' + esc(T('Hesabımı kalıcı olarak sil', 'Permanently delete my account')) + '</button>' +
+          (DEL.method === 'code' ? '<button type="button" id="mcpDelResend" onclick="mcpDelStart(true)" class="text-[11px] font-bold text-red-200 hover:text-white disabled:text-slate-500" disabled>' + esc(T('Kodu tekrar gönder', 'Resend code')) + '</button>' : '') +
+          '<button type="button" onclick="mcpDelCancel()" class="text-[11px] font-bold text-slate-400 hover:text-white">' + esc(T('Vazgeç', 'Cancel')) + '</button></div>';
+      }
+    }
+    box.innerHTML = head + body + '<div id="mcpDelMsg" class="text-[11px] font-bold"></div>';
+    if (DEL.method === 'code') delTimer();
+  }
+  function delTimer() {
+    if (DEL.timer) clearInterval(DEL.timer);
+    var tick = function () {
+      var b = $('mcpDelResend'); if (!b) { clearInterval(DEL.timer); DEL.timer = null; return; }
+      var left = Math.ceil((DEL.resendAt - Date.now()) / 1000);
+      if (left > 0) { b.disabled = true; b.innerText = T('Kodu tekrar gönder (' + left + ' sn)', 'Resend code (' + left + 's)'); } else { b.disabled = false; b.innerText = T('Kodu tekrar gönder', 'Resend code'); clearInterval(DEL.timer); DEL.timer = null; }
+    };
+    tick(); DEL.timer = setInterval(tick, 1000);
+  }
+  window.mcpDelOpen = function () { DEL.open = true; DEL.method = null; renderDangerBox(); };
+  window.mcpDelCancel = function () { DEL.open = false; DEL.method = null; renderDangerBox(); };
+  window.mcpDelStart = async function (resend) {
+    if (resend && Date.now() < DEL.resendAt) return;
+    var b = $('mcpDelStartBtn'); if (b) b.disabled = true;
+    var r = await call('delete_start', { sessionToken: tok() });
+    if (b) b.disabled = false;
+    if (!r.ok) { delMsg(errText(r.data)); return; }
+    DEL.method = r.data.method || 'confirm'; DEL.email = r.data.email || ''; DEL.resendAt = Date.now() + 60000;
+    renderDangerBox();
+    if (DEL.method === 'code') delMsg(T(DEL.email + ' adresine silme onay kodu gönderildi.', 'A deletion code was sent to ' + DEL.email + '.'), true);
+    var f = $('mcpDelCode') || $('mcpDelPw') || $('mcpDelConfirm'); if (f) f.focus();
+  };
+  async function fbReauthIfGoogle() {
+    // Google ile bağlı hesaplarda Firebase kaydını da silebilmek için yeniden onay (tıklama anında açılmalı)
+    var s = ACC.status || {};
+    if (s.provider !== 'firebase_google' && s.provider !== 'firebase_apple') return { ok: true };
+    var a = api(); var fb = a && a.fb ? a.fb() : null;
+    if (!fb || !fb.authMod) return { ok: true, skipped: true };
+    try {
+      var prov = s.provider === 'firebase_apple' ? new fb.authMod.OAuthProvider('apple.com') : new fb.authMod.GoogleAuthProvider();
+      var cu = fb.fbAuth.currentUser;
+      if (cu && typeof cu.reauthenticateWithPopup === 'function') await cu.reauthenticateWithPopup(prov);
+      else if (cu && typeof fb.authMod.reauthenticateWithPopup === 'function') await fb.authMod.reauthenticateWithPopup(cu, prov);
+      else await fb.authMod.signInWithPopup(fb.fbAuth, prov);
+      return { ok: true, fb: fb };
+    } catch (e) {
+      return { ok: false, code: String((e && e.code) || '') };
+    }
+  }
+  async function fbDeleteUser(fbUid) {
+    var a = api(); var fb = a && a.fb ? a.fb() : null;
+    if (!fb || !fb.fbAuth || !fbUid) return 'none';
+    var u = fb.fbAuth.currentUser;
+    var out = function () { try { if (typeof fb.fbAuth.signOut === 'function') return fb.fbAuth.signOut(); if (fb.authMod.signOut) return fb.authMod.signOut(fb.fbAuth); } catch (e) {} };
+    if (!u || u.uid !== fbUid) { try { if (u) await out(); } catch (e) {} return 'not-signed-in'; }
+    try { if (typeof u.delete === 'function') await u.delete(); else await fb.authMod.deleteUser(u); return 'deleted'; } catch (e) { try { await out(); } catch (e2) {} return 'failed'; }
+  }
+  window.mcpDelFinish = async function () {
+    if (DEL.busy) return;
+    var s = ACC.status || {};
+    var confirmTxt = (($('mcpDelConfirm') || {}).value || '').trim();
+    if (!s.username || confirmTxt.toLowerCase() !== String(s.username).toLowerCase()) { delMsg(T('Onay için kullanıcı adını aynen yaz.', 'Type your username exactly to confirm.')); return; }
+    var payload = { sessionToken: tok(), confirm: confirmTxt };
+    if (DEL.method === 'code') { var c = (($('mcpDelCode') || {}).value || '').replace(/\D/g, ''); if (c.length !== 6) { delMsg(T('Mailine gelen 6 haneli kodu yaz.', 'Enter the 6-digit code from your e-mail.')); return; } payload.code = c; }
+    if (DEL.method === 'password') { var pw = ($('mcpDelPw') || {}).value || ''; if (!pw) { delMsg(T('Mevcut şifreni yaz.', 'Enter your current password.')); return; } payload.password = pw; }
+    DEL.busy = true;
+    var btn = $('mcpDelFinishBtn'); if (btn) { btn.disabled = true; btn.innerText = T('Siliniyor…', 'Deleting…'); }
+    try {
+      var re = await fbReauthIfGoogle();
+      if (!re.ok) { delMsg(T('Google onayı tamamlanmadı. Hesabını silmek için açılan Google penceresinde hesabını seçmen gerekiyor.', 'Google confirmation was not completed. Please choose your account in the Google window.')); return; }
+      var r = await call('delete_finish', payload);
+      if (!r.ok || !r.data.deleted) {
+        if (r.data && r.data.error === 'WRONG_CURRENT_PASSWORD') delMsg(T('Şifre hatalı.', 'Wrong password.'));
+        else if (r.data && r.data.error === 'CONFIRM_MISMATCH') delMsg(T('Onay için kullanıcı adını aynen yaz.', 'Type your username exactly to confirm.'));
+        else delMsg(errText(r.data));
+        return;
+      }
+      var fbRes = await fbDeleteUser(r.data.firebaseUid);
+      DEL.open = false; DEL.method = null; ACC.status = null;
+      var box = $('mcpDelBox'); if (box) box.remove();
+      var sb = $('mcpSecBox'); if (sb) sb.remove();
+      hideBanner();
+      try { if (typeof window.logoutMarketAccount === 'function') await window.logoutMarketAccount(); } catch (e) {}
+      try { localStorage.removeItem('mcpVerifyLater'); sessionStorage.removeItem('mcpVerifyLater'); } catch (e) {}
+      toast(T('Hesabın ve tüm verilerin kalıcı olarak silindi. Hoşça kal! 👋', 'Your account and all data were permanently deleted. Goodbye! 👋'));
+      if (fbRes === 'failed') console.warn('Firebase kullanıcı kaydı silinemedi');
+    } finally {
+      DEL.busy = false;
+      var b2 = $('mcpDelFinishBtn'); if (b2) { b2.disabled = false; b2.innerText = T('Hesabımı kalıcı olarak sil', 'Permanently delete my account'); }
+    }
+  };
   function startSecTimer(sec) {
     if (sec) ACC.resendAt = Date.now() + sec * 1000;
     if (ACC.timer) clearInterval(ACC.timer);

@@ -55,7 +55,7 @@ jobs:
               const k = 'const _rawCatalogue5500 = ';
               const i = h.indexOf(k);
               if (i < 0) throw new Error('katalog bulunamadı');
-              const j = h.indexOf('];\n', i);
+              let j = -1; { let d = 0, q = false; for (let x = i + k.length; x < h.length; x++) { const c = h[x]; if (q) { if (c === '\\') x++; else if (c === '"') q = false; } else if (c === '"') q = true; else if (c === '[') d++; else if (c === ']') { d--; if (d === 0) { j = x; break; } } } } if (j < 0) throw new Error('katalog sonu bulunamadı');
               rows = JSON.parse(h.slice(i + k.length, j + 1));
             }
             const items = rows.map(r => {

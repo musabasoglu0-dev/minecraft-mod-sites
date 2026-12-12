@@ -89,7 +89,7 @@ jobs:
               let m = /^1\.(\d+)(?:\.(\d+))?$/.exec(v);
               if (m) { const mi = +m[1]; if (mi === 16) return m[2] === '5' ? '1.16.5' : null; if (mi >= 18) return '1.' + mi; return null; }
               m = /^(2\d)\.(\d+)(?:\.(\d+))?$/.exec(v);
-              if (m) return '26.x';
+              if (m) return m[1] === '26' ? '26.x' : m[1] + '.x';
               return null;
             }
             const isRelease = v => /^(1\.\d+(\.\d+)?|2\d\.\d+(\.\d+)?)$/.test(v);

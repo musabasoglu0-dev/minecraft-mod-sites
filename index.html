@@ -6664,6 +6664,8 @@
               </div>
             </div>
 
+            <div id="mcpForgotRow" class="flex justify-end -mt-1"><button type="button" onclick="mcpOpenForgot()" class="text-[11px] font-bold text-emerald-300 hover:text-modrinth transition">Şifremi unuttum?</button></div>
+
             <div id="authPasswordConfirmWrap" class="hidden space-y-1">
               <label for="authPasswordConfirmInput" class="block text-[11px] font-bold text-emerald-100/85">Şifre Tekrar</label>
               <div class="relative">
@@ -6678,6 +6680,8 @@
 
             <button type="submit" id="authSubmitBtn" class="w-full h-11 px-4 rounded-2xl bg-gradient-to-r from-modrinth to-emerald-400 hover:from-emerald-400 hover:to-modrinth text-[#06120a] font-black text-xs tracking-wide transition shadow-[0_6px_24px_rgba(27,217,106,0.3)]">Güvenli Giriş Yap</button>
           </form>
+
+          <div id="mcpAuthStep" class="hidden"></div>
 
           <div class="pt-2.5 border-t border-emerald-500/15 flex items-center justify-center text-[11px]">
             <button type="button" onclick="closeMarketAuthModal(); openMarketPortalView('store')" class="text-emerald-300 hover:text-modrinth font-bold transition">Giriş yapmadan Mağazaya göz at →</button>
@@ -33860,6 +33864,7 @@
 
       function finishCloudAuthLogin(sessionToken, bundle, toastPrefix) {
         setStoredSessionToken(sessionToken);
+        try { if (typeof window.__mcpAfterLogin === 'function') window.__mcpAfterLogin(sessionToken); } catch (_e) {}
         window.steamViewedPlayerId = null;
         window.steamViewedProfileData = null;
         activeProfileSubTab = 'overview';
@@ -33902,6 +33907,7 @@
       };
 
       window.refreshMarketAuthChallenge = refreshSilentAuthShield;
+      window.__mcpAuthApi = { finish: finishCloudAuthLogin, resetTs: resetCloudflareTurnstileWidget, cfg: loadAuthGuardConfig, token: getStoredSessionToken, err: showMarketAuthError, get url() { return MCPUSULA_AUTH_GUARD_URL; }, get key() { return MCPUSULA_SB_KEY; } };
 
       window.updateAuthPasswordStrength = function() {
         const pw = document.getElementById('authPasswordInput')?.value || '';
@@ -54112,6 +54118,494 @@ net.fabricmc.loader.impl.FormattedException: ModResolutionException: Some of you
 
   function boot() {
     loadLive();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+
+</script>
+<script id="mcPusulaV31Auth">
+/* McPusula V31 — Hesap güvenliği arayüzü
+ * - Kayıt: e-postaya 6 haneli kod, kod girilmeden hesap açılmaz
+ * - Giriş ekranında "Şifremi unuttum" (mail kodu + yeni şifre)
+ * - Hesap içinde kodla şifre sıfırlama ve e-posta doğrulama
+ * - Maili doğrulanmamış hesaplara bir kez hatırlatma */
+(function () {
+  'use strict';
+  var LG = function () { try { return (typeof currentLang !== 'undefined' && currentLang === 'en') ? 'en' : 'tr'; } catch (e) { return 'tr'; } };
+  function T(tr, en) { return LG() === 'en' ? en : tr; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function $(id) { return document.getElementById(id); }
+  function toast(m) { try { if (typeof showToast === 'function') showToast(m); } catch (e) {} }
+  function api() { return window.__mcpAuthApi || null; }
+  var EMAIL_RX = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+  var PW_OK = function (p) { return p.length >= 8 && p.length <= 128 && /[A-Za-z]/.test(p) && /[0-9]/.test(p); };
+
+  async function call(action, payload) {
+    var a = api();
+    if (!a) return { ok: false, data: { error: 'NOT_READY' } };
+    try {
+      var r = await fetch(a.url, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: a.key }, body: JSON.stringify(Object.assign({ action: action }, payload || {})) });
+      var j = await r.json().catch(function () { return null; });
+      return { ok: r.ok && !!j && !j.error, status: r.status, data: j || {} };
+    } catch (e) {
+      return { ok: false, status: 0, data: { error: 'NETWORK' } };
+    }
+  }
+
+  function fmtWait(sec) {
+    sec = Math.max(1, Number(sec) || 60);
+    if (sec < 90) return T(sec + ' saniye', sec + ' seconds');
+    var m = Math.ceil(sec / 60);
+    return T(m + ' dakika', m + ' minutes');
+  }
+  function errText(d) {
+    var c = String((d && d.error) || '');
+    if (c.indexOf('RATE_LIMITED') === 0) return T('Çok fazla istek. Lütfen ' + fmtWait(c.split(':')[1]) + ' sonra tekrar dene.', 'Too many requests. Please try again in ' + fmtWait(c.split(':')[1]) + '.');
+    if (c === 'INVALID_CODE') {
+      var rem = d && d.remaining != null ? Number(d.remaining) : null;
+      if (rem === 0) return T('Kod çok fazla kez yanlış girildi. Yeni kod iste.', 'Too many wrong attempts. Request a new code.');
+      return T('Kod hatalı.' + (rem != null ? ' ' + rem + ' deneme hakkın kaldı.' : ''), 'Wrong code.' + (rem != null ? ' ' + rem + ' attempts left.' : ''));
+    }
+    var map = {
+      TURNSTILE_VERIFICATION_FAILED: ['İnsan doğrulaması geçersiz veya süresi doldu. Kutucuğu tekrar işaretle.', 'Human verification failed or expired. Please tick the box again.'],
+      DISPOSABLE_EMAIL: ['Geçici/tek kullanımlık e-posta adresleri kabul edilmiyor. Gerçek e-posta adresini yaz.', 'Disposable e-mail addresses are not allowed. Please use your real e-mail.'],
+      EMAIL_DOMAIN_INVALID: ['Bu e-posta adresinin alan adı mail alamıyor. Adresi kontrol et.', 'This e-mail domain cannot receive mail. Please check the address.'],
+      INVALID_EMAIL: ['Geçerli bir e-posta adresi yaz.', 'Please enter a valid e-mail address.'],
+      EMAIL_TAKEN: ['Bu e-posta adresi başka bir hesapta kayıtlı. Giriş yapmayı veya "Şifremi unuttum"u dene.', 'This e-mail is already used by another account. Try logging in or "Forgot password".'],
+      USERNAME_TAKEN: ['Bu kullanıcı adı zaten alınmış.', 'This username is already taken.'],
+      INVALID_USERNAME: ['Kullanıcı adı 3-24 karakter olmalı (harf, rakam, _ . -).', 'Username must be 3-24 characters (letters, digits, _ . -).'],
+      WEAK_PASSWORD: ['Şifre en az 8 karakter olmalı, en az 1 harf ve 1 rakam içermeli.', 'Password must be at least 8 characters with a letter and a digit.'],
+      CODE_EXPIRED: ['Kodun süresi doldu. Yeni kod iste.', 'The code has expired. Request a new one.'],
+      CODE_NOT_FOUND: ['Geçerli bir kod bulunamadı. Yeni kod iste.', 'No valid code found. Request a new one.'],
+      TOO_MANY_ATTEMPTS: ['Kod çok fazla kez yanlış girildi. Yeni kod iste.', 'Too many wrong attempts. Request a new code.'],
+      NO_PENDING_CODE: ['Bekleyen kod yok. Baştan başla.', 'No pending code. Please start again.'],
+      EMAIL_SEND_FAILED: ['E-posta şu an gönderilemedi. Biraz sonra tekrar dene.', 'The e-mail could not be sent right now. Please try again shortly.'],
+      EMAIL_NOT_CONFIGURED: ['E-posta servisi henüz hazır değil. Biraz sonra tekrar dene.', 'The e-mail service is not ready yet. Please try again later.'],
+      NO_EMAIL_ON_ACCOUNT: ['Hesabında kayıtlı e-posta yok. Önce e-posta ekleyip doğrula.', 'Your account has no e-mail. Add and verify one first.'],
+      EMAIL_REQUIRED: ['E-posta adresi yaz.', 'Please enter an e-mail address.'],
+      AUTH_REQUIRED: ['Oturumun sona ermiş. Tekrar giriş yap.', 'Your session has expired. Please log in again.'],
+      NETWORK: ['Bağlantı hatası. İnternetini kontrol edip tekrar dene.', 'Connection error. Check your internet and try again.'],
+      NOT_READY: ['Sayfa tam yüklenmedi, birkaç saniye sonra tekrar dene.', 'The page is still loading, try again in a few seconds.']
+    };
+    var m = map[c];
+    return m ? T(m[0], m[1]) : T('Bir hata oluştu. Lütfen tekrar dene.', 'Something went wrong. Please try again.') + (c ? ' (' + c + ')' : '');
+  }
+
+  /* ---------------- Turnstile yardımcıları ---------------- */
+  async function tsWaitVerify() {
+    // Vercel doğrulaması kullanılıyorsa sonucunu bekle (en fazla 4 sn)
+    for (var i = 0; i < 20 && window.__mcpTsPending; i++) await new Promise(function (r) { setTimeout(r, 200); });
+  }
+  function mainTsVisible() { var w = $('cfTurnstileAuthWrap'); return !!(w && !w.classList.contains('hidden')); }
+  function resetMainTs() { try { var a = api(); if (a && a.resetTs) a.resetTs(); } catch (e) {} }
+
+  var forgotTs = { id: null, token: '' };
+  async function renderForgotTs() {
+    var a = api(); if (!a) return;
+    var cfg = null; try { cfg = await a.cfg(); } catch (e) {}
+    var box = $('mcpForgotTs'); if (!box) return;
+    if (!cfg || !cfg.turnstileEnabled || !cfg.sitekey) { box.classList.add('hidden'); return; }
+    box.classList.remove('hidden');
+    for (var i = 0; i < 25 && !(window.turnstile && window.turnstile.render); i++) await new Promise(function (r) { setTimeout(r, 200); });
+    if (!window.turnstile || !window.turnstile.render) return;
+    try { if (forgotTs.id != null) window.turnstile.remove(forgotTs.id); } catch (e) {}
+    box.innerHTML = '';
+    forgotTs.token = '';
+    forgotTs.viaVercel = !!cfg.viaVercel;
+    forgotTs.id = window.turnstile.render(box, {
+      sitekey: cfg.sitekey, theme: 'dark', action: 'auth', language: LG(),
+      callback: function (t) { forgotTs.token = t || ''; },
+      'expired-callback': function () { forgotTs.token = ''; },
+      'error-callback': function () { forgotTs.token = ''; }
+    });
+  }
+  function resetForgotTs() { forgotTs.token = ''; try { if (forgotTs.id != null) window.turnstile.reset(forgotTs.id); } catch (e) {} }
+
+  /* ---------------- Modal içi adım paneli ---------------- */
+  var ST = { purpose: null, email: '', timer: null, resendAt: 0, busy: false, extra: null };
+  function modalParts() {
+    var body = $('marketAuthForm') ? $('marketAuthForm').parentElement : null;
+    return body ? Array.prototype.filter.call(body.children, function (el) { return el.id !== 'mcpAuthStep' && el.id !== 'marketAuthErrorBox'; }) : [];
+  }
+  function showStep(html) {
+    var step = $('mcpAuthStep'); if (!step) return;
+    modalParts().forEach(function (el) { if (!el.hasAttribute('data-mcp-hid')) { el.setAttribute('data-mcp-hid', el.classList.contains('hidden') ? '1' : '0'); } el.classList.add('hidden'); });
+    var err = $('marketAuthErrorBox'); if (err) { err.classList.add('hidden'); err.innerText = ''; }
+    step.innerHTML = html;
+    step.classList.remove('hidden');
+  }
+  function hideStep() {
+    var step = $('mcpAuthStep'); if (step) { step.classList.add('hidden'); step.innerHTML = ''; }
+    modalParts().forEach(function (el) { var h = el.getAttribute('data-mcp-hid'); if (h != null) { if (h === '0') el.classList.remove('hidden'); el.removeAttribute('data-mcp-hid'); } });
+    if (ST.timer) { clearInterval(ST.timer); ST.timer = null; }
+    ST.purpose = null; ST.busy = false;
+  }
+  function stepErr(msg, ok) {
+    var e = $('mcpStepErr'); if (!e) return;
+    e.className = 'p-3 rounded-2xl text-xs font-bold ' + (ok ? 'bg-emerald-500/15 border border-emerald-400/45 text-emerald-200' : 'bg-red-500/15 border border-red-400/45 text-red-200');
+    e.innerText = msg; e.classList.remove('hidden');
+  }
+  var INPUT_CLS = 'w-full h-10 px-3.5 rounded-xl bg-[#060b08] border border-emerald-500/25 focus:border-modrinth focus:ring-2 focus:ring-modrinth/20 text-xs font-bold text-white placeholder-slate-500 outline-none transition';
+  var BTN_CLS = 'w-full h-11 px-4 rounded-2xl bg-gradient-to-r from-modrinth to-emerald-400 hover:from-emerald-400 hover:to-modrinth text-[#06120a] font-black text-xs tracking-wide transition shadow-[0_6px_24px_rgba(27,217,106,0.3)] disabled:opacity-60';
+  function pwField(id, label, ph) {
+    return '<div class="space-y-1"><label for="' + id + '" class="block text-[11px] font-bold text-emerald-100/85">' + esc(label) + '</label>' +
+      '<div class="relative"><input type="password" id="' + id + '" autocomplete="new-password" maxlength="128" placeholder="' + esc(ph) + '" class="' + INPUT_CLS + ' pr-10">' +
+      '<button type="button" onclick="togglePasswordInputVisibility(\'' + id + '\', this)" class="absolute right-2 top-1/2 -translate-y-1/2 px-1.5 py-1 rounded-lg text-emerald-300/70 hover:text-white text-[10px] font-black" aria-label="Göster">👁</button></div></div>';
+  }
+  function codeStepHTML(opts) {
+    var title = opts.purpose === 'register' ? T('E-postanı doğrula', 'Verify your e-mail') : T('Yeni şifre belirle', 'Set a new password');
+    var btn = opts.purpose === 'register' ? T('Doğrula ve hesabı oluştur', 'Verify & create account') : T('Şifreyi değiştir ve giriş yap', 'Change password & log in');
+    var sent = opts.purpose === 'reset'
+      ? T('<b>' + esc(opts.email) + '</b> adresi bir hesaba kayıtlıysa 6 haneli kod gönderdik.', 'If <b>' + esc(opts.email) + '</b> belongs to an account, we sent a 6-digit code.')
+      : T('<b>' + esc(opts.email) + '</b> adresine 6 haneli bir kod gönderdik.', 'We sent a 6-digit code to <b>' + esc(opts.email) + '</b>.');
+    return '<div class="space-y-3">' +
+      '<div class="flex items-center gap-2"><button type="button" onclick="mcpAuthBack()" class="px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[11px] font-black text-emerald-100">← ' + esc(T('Geri', 'Back')) + '</button>' +
+      '<h5 class="text-sm font-black text-white">' + esc(title) + '</h5></div>' +
+      '<p class="text-[11px] leading-relaxed text-emerald-100/80">' + sent + ' ' + esc(T('Gelen kutunu ve Spam/Gereksiz klasörünü kontrol et. Kod 10 dakika geçerli.', 'Check your inbox and spam folder. The code is valid for 10 minutes.')) + '</p>' +
+      '<div id="mcpStepErr" class="hidden"></div>' +
+      '<div class="space-y-1"><label for="mcpCodeInput" class="block text-[11px] font-bold text-emerald-100/85">' + esc(T('Doğrulama kodu', 'Verification code')) + '</label>' +
+      '<input type="text" id="mcpCodeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" class="w-full h-12 px-3.5 rounded-xl bg-[#060b08] border border-emerald-500/35 focus:border-modrinth focus:ring-2 focus:ring-modrinth/20 text-center text-2xl tracking-[0.5em] font-black text-white placeholder-slate-600 outline-none transition"></div>' +
+      (opts.purpose === 'reset' ? pwField('mcpNewPw', T('Yeni şifre', 'New password'), T('En az 8 karakter, harf + rakam', 'At least 8 chars, letter + digit')) + pwField('mcpNewPw2', T('Yeni şifre tekrar', 'Repeat new password'), T('Yeni şifreni tekrar yaz', 'Repeat your new password')) : '') +
+      '<button type="button" id="mcpCodeSubmit" onclick="mcpAuthSubmitCode()" class="' + BTN_CLS + '">' + esc(btn) + '</button>' +
+      '<div class="flex items-center justify-center text-[11px]"><button type="button" id="mcpResendBtn" onclick="mcpAuthResend()" class="font-bold text-emerald-300 hover:text-modrinth disabled:text-slate-500 disabled:cursor-not-allowed" disabled>' + esc(T('Kodu tekrar gönder', 'Resend code')) + '</button></div>' +
+      '</div>';
+  }
+  function startResendTimer(sec) {
+    ST.resendAt = Date.now() + (sec || 60) * 1000;
+    if (ST.timer) clearInterval(ST.timer);
+    var tick = function () {
+      var b = $('mcpResendBtn'); if (!b) { clearInterval(ST.timer); ST.timer = null; return; }
+      var left = Math.ceil((ST.resendAt - Date.now()) / 1000);
+      if (left > 0) { b.disabled = true; b.innerText = T('Kodu tekrar gönder (' + left + ' sn)', 'Resend code (' + left + 's)'); }
+      else { b.disabled = false; b.innerText = T('Kodu tekrar gönder', 'Resend code'); clearInterval(ST.timer); ST.timer = null; }
+    };
+    tick(); ST.timer = setInterval(tick, 1000);
+  }
+  function openCodeStep(purpose, email, resendIn) {
+    ST.purpose = purpose; ST.email = email;
+    showStep(codeStepHTML({ purpose: purpose, email: email }));
+    startResendTimer(resendIn || 60);
+    var ci = $('mcpCodeInput');
+    if (ci) {
+      ci.addEventListener('input', function () { ci.value = ci.value.replace(/\D/g, '').slice(0, 6); if (ci.value.length === 6 && purpose === 'register') window.mcpAuthSubmitCode(); });
+      ci.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); window.mcpAuthSubmitCode(); } });
+      setTimeout(function () { ci.focus(); }, 60);
+    }
+  }
+
+  window.mcpAuthBack = function () {
+    var p = ST.purpose;
+    hideStep();
+    if (p === 'reset' || p === 'forgot') return;
+  };
+
+  window.mcpAuthResend = async function () {
+    if (!ST.purpose || Date.now() < ST.resendAt) return;
+    var b = $('mcpResendBtn'); if (b) b.disabled = true;
+    var r = await call(ST.purpose + '_resend', { email: ST.email });
+    if (!r.ok) { stepErr(errText(r.data)); startResendTimer(String(r.data.error || '').indexOf('RATE_LIMITED') === 0 ? Number(String(r.data.error).split(':')[1]) || 60 : 15); return; }
+    stepErr(T('Yeni kod gönderildi. Önceki kod artık geçersiz.', 'A new code has been sent. The previous code is no longer valid.'), true);
+    var ci = $('mcpCodeInput'); if (ci) { ci.value = ''; ci.focus(); }
+    startResendTimer(r.data.resendIn || 60);
+  };
+
+  window.mcpAuthSubmitCode = async function () {
+    if (ST.busy || !ST.purpose) return;
+    var code = (($('mcpCodeInput') || {}).value || '').replace(/\D/g, '');
+    if (code.length !== 6) { stepErr(T('E-postana gelen 6 haneli kodu yaz.', 'Enter the 6-digit code from your e-mail.')); return; }
+    var payload = { email: ST.email, code: code };
+    if (ST.purpose === 'reset') {
+      var p1 = ($('mcpNewPw') || {}).value || '', p2 = ($('mcpNewPw2') || {}).value || '';
+      if (!PW_OK(p1)) { stepErr(errText({ error: 'WEAK_PASSWORD' })); return; }
+      if (p1 !== p2) { stepErr(T('Şifreler birbiriyle eşleşmiyor.', 'Passwords do not match.')); return; }
+      payload.newPassword = p1;
+    }
+    ST.busy = true;
+    var btn = $('mcpCodeSubmit'); var old = btn ? btn.innerText : '';
+    if (btn) { btn.disabled = true; btn.innerText = T('Kontrol ediliyor…', 'Checking…'); }
+    var r = await call(ST.purpose + '_finish', payload);
+    ST.busy = false;
+    if (btn) { btn.disabled = false; btn.innerText = old; }
+    if (!r.ok || !r.data.sessionToken) {
+      stepErr(errText(r.data));
+      if (r.data.error === 'INVALID_CODE') { var ci = $('mcpCodeInput'); if (ci) { ci.value = ''; ci.focus(); } }
+      return;
+    }
+    var purpose = ST.purpose;
+    hideStep();
+    try {
+      window.__mcpSkipVerifyPrompt = true;
+      api().finish(r.data.sessionToken, r.data.bundle, purpose === 'register' ? T('Hesabın oluşturuldu! Hoş geldin,', 'Your account is ready! Welcome,') : T('Şifren değiştirildi. Hoş geldin,', 'Password changed. Welcome,'));
+    } catch (e) {}
+  };
+
+  /* ---------------- Kayıt: form gönderimini yakala ---------------- */
+  function isRegisterMode() { var w = $('authEmailWrap'); return !!(w && !w.classList.contains('hidden')); }
+  async function registerStart() {
+    var a = api();
+    var showErr = function (m) { if (a && a.err) a.err(m); };
+    var hp = (($('authWebsiteHp') || {}).value || '').trim();
+    if (hp) { showErr(T('Bot doğrulaması başarısız oldu.', 'Bot check failed.')); return; }
+    var email = (($('authEmailInput') || {}).value || '').trim().toLowerCase();
+    var uname = (($('authUsernameInput') || {}).value || '').trim();
+    var nick = (($('authNicknameInput') || {}).value || '').trim();
+    var pw = ($('authPasswordInput') || {}).value || '';
+    var pw2 = ($('authPasswordConfirmInput') || {}).value || '';
+    var err = $('marketAuthErrorBox'); if (err) err.classList.add('hidden');
+    if (!EMAIL_RX.test(email)) { showErr(errText({ error: 'INVALID_EMAIL' })); return; }
+    if (uname.length < 3 || uname.length > 24 || !/^[A-Za-z0-9_.-]+$/.test(uname)) { showErr(errText({ error: 'INVALID_USERNAME' })); return; }
+    if (!PW_OK(pw)) { showErr(errText({ error: 'WEAK_PASSWORD' })); return; }
+    if (pw !== pw2) { showErr(T('Şifreler birbiriyle eşleşmiyor.', 'Passwords do not match.')); return; }
+    await tsWaitVerify();
+    if (mainTsVisible() && !window.__cfTurnstileToken) { showErr(T('Lütfen önce Cloudflare insan doğrulamasını tamamlayın.', 'Please complete the Cloudflare human check first.')); return; }
+    var sBtn = $('authSubmitBtn'); var old = sBtn ? sBtn.innerText : '';
+    if (sBtn) { sBtn.disabled = true; sBtn.innerText = T('Kod gönderiliyor…', 'Sending code…'); }
+    try {
+      var chk = await call('check_username', { username: uname });
+      if (chk.data && chk.data.available === false) { showErr(errText({ error: 'USERNAME_TAKEN' })); return; }
+      var r = await call('register_start', { email: email, username: uname, password: pw, nickname: nick || null, cfTurnstileResponse: window.__cfTurnstileToken || '' });
+      resetMainTs();
+      if (!r.ok) { showErr(errText(r.data)); return; }
+      openCodeStep('register', r.data.email || email, r.data.resendIn);
+    } finally {
+      if (sBtn) { sBtn.disabled = false; sBtn.innerText = old; }
+    }
+  }
+
+  function hookSubmit() {
+    var orig = window.submitMarketAuthForm;
+    if (typeof orig !== 'function' || orig.__mcp31) return false;
+    var wrapped = function (evt) {
+      if (isRegisterMode()) { if (evt && evt.preventDefault) evt.preventDefault(); return registerStart(); }
+      return orig.apply(this, arguments);
+    };
+    wrapped.__mcp31 = true;
+    window.submitMarketAuthForm = wrapped;
+    var f = $('marketAuthForm');
+    if (f) f.setAttribute('onsubmit', 'submitMarketAuthForm(event)');
+    return true;
+  }
+
+  function hookTabs() {
+    var orig = window.switchMarketAuthTab;
+    if (typeof orig !== 'function' || orig.__mcp31) return;
+    var w = function () { var r = orig.apply(this, arguments); try { hideStep(); syncForgotRow(); } catch (e) {} return r; };
+    w.__mcp31 = true; window.switchMarketAuthTab = w;
+    var origOpen = window.openMarketAuthModal;
+    if (typeof origOpen === 'function' && !origOpen.__mcp31) {
+      var wo = function () { try { hideStep(); } catch (e) {} var r = origOpen.apply(this, arguments); try { syncForgotRow(); } catch (e) {} return r; };
+      wo.__mcp31 = true; window.openMarketAuthModal = wo;
+    }
+  }
+  function syncForgotRow() { var row = $('mcpForgotRow'); if (row) row.classList.toggle('hidden', isRegisterMode()); }
+
+  /* ---------------- Şifremi unuttum ---------------- */
+  window.mcpOpenForgot = function () {
+    var pre = (($('authUsernameInput') || {}).value || '').trim();
+    ST.purpose = 'forgot';
+    showStep('<div class="space-y-3">' +
+      '<div class="flex items-center gap-2"><button type="button" onclick="mcpAuthBack()" class="px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[11px] font-black text-emerald-100">← ' + esc(T('Geri', 'Back')) + '</button>' +
+      '<h5 class="text-sm font-black text-white">' + esc(T('Şifremi unuttum', 'Forgot password')) + '</h5></div>' +
+      '<p class="text-[11px] leading-relaxed text-emerald-100/80">' + esc(T('Hesabına kayıtlı e-posta adresini yaz. Sana şifreni sıfırlaman için 6 haneli bir kod göndereceğiz.', 'Enter the e-mail on your account. We will send you a 6-digit code to reset your password.')) + '</p>' +
+      '<div id="mcpStepErr" class="hidden"></div>' +
+      '<div class="space-y-1"><label for="mcpForgotEmail" class="block text-[11px] font-bold text-emerald-100/85">' + esc(T('E-posta adresi', 'E-mail address')) + '</label>' +
+      '<input type="email" id="mcpForgotEmail" autocomplete="email" maxlength="120" placeholder="ornek@gmail.com" value="' + esc(EMAIL_RX.test(pre) ? pre : '') + '" class="' + INPUT_CLS + '"></div>' +
+      '<div id="mcpForgotTs" class="hidden flex justify-center items-center min-h-[65px]"></div>' +
+      '<button type="button" id="mcpForgotBtn" onclick="mcpForgotSend()" class="' + BTN_CLS + '">' + esc(T('Kod gönder', 'Send code')) + '</button>' +
+      '<p class="text-[10px] text-emerald-200/50 text-center">' + esc(T('Hesabına e-posta eklemediysen Google ile girmeyi dene ya da giriş yaptıktan sonra Profil → Hesap Güvenliği bölümünden e-posta ekle.', 'If your account has no e-mail, try Google sign-in, or add an e-mail in Profile → Account Security after logging in.')) + '</p>' +
+      '</div>');
+    renderForgotTs();
+    var fi = $('mcpForgotEmail'); if (fi) { fi.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); window.mcpForgotSend(); } }); setTimeout(function () { fi.focus(); }, 60); }
+  };
+  window.mcpForgotSend = async function () {
+    var email = (($('mcpForgotEmail') || {}).value || '').trim().toLowerCase();
+    if (!EMAIL_RX.test(email)) { stepErr(errText({ error: 'INVALID_EMAIL' })); return; }
+    var tsBox = $('mcpForgotTs');
+    var needTs = tsBox && !tsBox.classList.contains('hidden');
+    if (needTs && !forgotTs.token) { stepErr(T('Lütfen önce Cloudflare insan doğrulamasını tamamla.', 'Please complete the Cloudflare human check first.')); return; }
+    var btn = $('mcpForgotBtn'); if (btn) { btn.disabled = true; btn.innerText = T('Gönderiliyor…', 'Sending…'); }
+    try {
+      if (needTs && forgotTs.viaVercel) {
+        var vr = await fetch('/api/turnstile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: forgotTs.token }) }).then(function (x) { return x.json(); }).catch(function () { return null; });
+        if (!vr || vr.success !== true) { resetForgotTs(); stepErr(errText({ error: 'TURNSTILE_VERIFICATION_FAILED' })); return; }
+      }
+      var r = await call('reset_start', { email: email, cfTurnstileResponse: forgotTs.token || '' });
+      resetForgotTs();
+      if (!r.ok) { stepErr(errText(r.data)); return; }
+      openCodeStep('reset', email, r.data.resendIn);
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerText = T('Kod gönder', 'Send code'); }
+    }
+  };
+
+  /* ---------------- Hesap içi: e-posta doğrulama + kodla şifre sıfırlama ---------------- */
+  var ACC = { status: null, mode: null, email: '', timer: null, resendAt: 0 };
+  function tok() { try { var a = api(); return a ? a.token() : ''; } catch (e) { return ''; } }
+  async function loadStatus() {
+    var t = tok(); if (!t) { ACC.status = null; return null; }
+    var r = await call('account_status', { sessionToken: t });
+    ACC.status = r.ok ? r.data : null;
+    return ACC.status;
+  }
+  var SEC_IN = 'w-full h-9 px-3 rounded-lg bg-[#0d141d] border border-[#2a3f5a] focus:border-emerald-400 text-xs text-white outline-none';
+  var SEC_BTN = 'px-3 py-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/45 text-emerald-100 text-xs font-black transition disabled:opacity-50';
+  function secMsg(txt, ok) { var m = $('mcpSecMsg'); if (m) { m.innerText = txt || ''; m.className = 'text-[11px] font-bold ' + (ok ? 'text-emerald-300' : 'text-red-300'); } }
+  function renderSecBox() {
+    var card = $('profileSecurityCard'); if (!card) return;
+    var box = $('mcpSecBox');
+    if (!box) { box = document.createElement('div'); box.id = 'mcpSecBox'; box.className = 'rounded-lg bg-[#0d141d]/70 border border-white/[0.07] p-3 sm:p-4 space-y-3'; card.appendChild(box); }
+    var s = ACC.status;
+    if (!s) { box.innerHTML = '<div class="text-[11px] text-slate-400">' + esc(T('E-posta durumu yükleniyor…', 'Loading e-mail status…')) + '</div>'; return; }
+    var badge = s.emailVerified
+      ? '<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-[10px] font-black">✓ ' + esc(T('Doğrulandı', 'Verified')) + '</span>'
+      : '<span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/40 text-amber-200 text-[10px] font-black">' + esc(T('Doğrulanmadı', 'Not verified')) + '</span>';
+    var head = '<div class="flex flex-wrap items-center justify-between gap-2"><div><div class="text-xs font-black text-white">' + esc(T('E-posta & Şifre Kurtarma', 'E-mail & Password Recovery')) + '</div>' +
+      '<div class="text-[11px] text-slate-400 mt-0.5">' + (s.email ? esc(s.email) + ' ' + badge : esc(T('Hesabında e-posta yok', 'No e-mail on your account')) + ' ' + badge) + '</div></div></div>';
+    var body = '';
+    if (ACC.mode === 'verify-code' || ACC.mode === 'reset-code') {
+      body = '<div class="grid grid-cols-1 md:grid-cols-3 gap-2 items-end">' +
+        '<div class="space-y-1"><label class="block text-[11px] font-bold text-slate-300">' + esc(T('Mailine gelen kod', 'Code from your e-mail')) + '</label><input type="text" id="mcpSecCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" class="' + SEC_IN + ' text-center tracking-[0.4em] font-black"></div>' +
+        (ACC.mode === 'reset-code'
+          ? '<div class="space-y-1"><label class="block text-[11px] font-bold text-slate-300">' + esc(T('Yeni şifre', 'New password')) + '</label><input type="password" id="mcpSecPw" autocomplete="new-password" placeholder="' + esc(T('8+ karakter, harf+rakam', '8+ chars, letter+digit')) + '" class="' + SEC_IN + '"></div>' +
+            '<div class="space-y-1"><label class="block text-[11px] font-bold text-slate-300">' + esc(T('Yeni şifre tekrar', 'Repeat new password')) + '</label><input type="password" id="mcpSecPw2" autocomplete="new-password" class="' + SEC_IN + '"></div>'
+          : '') +
+        '</div><div class="flex flex-wrap items-center gap-2"><button type="button" id="mcpSecConfirm" onclick="mcpSecConfirm()" class="' + SEC_BTN + '">' + esc(ACC.mode === 'reset-code' ? T('Şifreyi değiştir', 'Change password') : T('Doğrula', 'Verify')) + '</button>' +
+        '<button type="button" id="mcpSecResend" onclick="mcpSecResend()" class="text-[11px] font-bold text-emerald-300 hover:text-white disabled:text-slate-500" disabled>' + esc(T('Kodu tekrar gönder', 'Resend code')) + '</button>' +
+        '<button type="button" onclick="mcpSecCancel()" class="text-[11px] font-bold text-slate-400 hover:text-white">' + esc(T('Vazgeç', 'Cancel')) + '</button></div>';
+    } else {
+      var verifyRow = s.emailVerified ? '' :
+        '<div class="flex flex-wrap items-end gap-2"><div class="flex-1 min-w-[200px] space-y-1"><label class="block text-[11px] font-bold text-slate-300">' + esc(s.email ? T('E-posta adresin', 'Your e-mail') : T('E-posta ekle', 'Add e-mail')) + '</label>' +
+        '<input type="email" id="mcpSecEmail" maxlength="120" value="' + esc(s.email || '') + '" placeholder="ornek@gmail.com" class="' + SEC_IN + '"></div>' +
+        '<button type="button" onclick="mcpSecVerifyStart()" class="' + SEC_BTN + '">' + esc(T('Doğrulama kodu gönder', 'Send verification code')) + '</button></div>' +
+        '<p class="text-[10px] text-amber-200/80">' + esc(T('Şifreni unutursan hesabını kurtarabilmen için e-postanı doğrula.', 'Verify your e-mail so you can recover your account if you forget your password.')) + '</p>';
+      var resetRow = (s.email && s.emailVerified)
+        ? '<div class="flex flex-wrap items-center gap-2 pt-1 border-t border-white/[0.06]"><span class="text-[11px] text-slate-300">' + esc(T('Mevcut şifreni hatırlamıyor musun?', "Don't remember your current password?")) + '</span>' +
+          '<button type="button" onclick="mcpSecResetStart()" class="' + SEC_BTN + '">' + esc(T('Mailime kod gönder', 'E-mail me a code')) + '</button></div>'
+        : '';
+      body = verifyRow + resetRow;
+    }
+    box.innerHTML = head + body + '<div id="mcpSecMsg" class="text-[11px] font-bold"></div>';
+    if (ACC.mode) startSecTimer();
+  }
+  function startSecTimer(sec) {
+    if (sec) ACC.resendAt = Date.now() + sec * 1000;
+    if (ACC.timer) clearInterval(ACC.timer);
+    var tick = function () {
+      var b = $('mcpSecResend'); if (!b) { clearInterval(ACC.timer); ACC.timer = null; return; }
+      var left = Math.ceil((ACC.resendAt - Date.now()) / 1000);
+      if (left > 0) { b.disabled = true; b.innerText = T('Kodu tekrar gönder (' + left + ' sn)', 'Resend code (' + left + 's)'); } else { b.disabled = false; b.innerText = T('Kodu tekrar gönder', 'Resend code'); clearInterval(ACC.timer); ACC.timer = null; }
+    };
+    tick(); ACC.timer = setInterval(tick, 1000);
+  }
+  window.mcpSecVerifyStart = async function () {
+    var email = (($('mcpSecEmail') || {}).value || '').trim().toLowerCase();
+    if (!EMAIL_RX.test(email)) { secMsg(errText({ error: 'INVALID_EMAIL' })); return; }
+    var r = await call('verify_start', { sessionToken: tok(), email: email });
+    if (!r.ok) { secMsg(errText(r.data)); return; }
+    ACC.mode = 'verify-code'; ACC.email = r.data.email || email; ACC.resendAt = Date.now() + 60000;
+    renderSecBox(); secMsg(T(ACC.email + ' adresine kod gönderildi.', 'Code sent to ' + ACC.email + '.'), true);
+    var c = $('mcpSecCode'); if (c) c.focus();
+  };
+  window.mcpSecResetStart = async function () {
+    var r = await call('reset_start', { sessionToken: tok() });
+    if (!r.ok) { secMsg(errText(r.data)); return; }
+    ACC.mode = 'reset-code'; ACC.email = r.data.email || (ACC.status && ACC.status.email) || ''; ACC.resendAt = Date.now() + 60000;
+    renderSecBox(); secMsg(T((r.data.shown || ACC.email) + ' adresine kod gönderildi.', 'Code sent to ' + (r.data.shown || ACC.email) + '.'), true);
+    var c = $('mcpSecCode'); if (c) c.focus();
+  };
+  window.mcpSecResend = async function () {
+    if (Date.now() < ACC.resendAt) return;
+    var r = ACC.mode === 'verify-code' ? await call('verify_resend', { sessionToken: tok(), email: ACC.email }) : await call('reset_resend', { sessionToken: tok(), email: ACC.email });
+    if (!r.ok) { secMsg(errText(r.data)); return; }
+    secMsg(T('Yeni kod gönderildi.', 'A new code has been sent.'), true); startSecTimer(60);
+  };
+  window.mcpSecCancel = function () { ACC.mode = null; renderSecBox(); };
+  window.mcpSecConfirm = async function () {
+    var code = (($('mcpSecCode') || {}).value || '').replace(/\D/g, '');
+    if (code.length !== 6) { secMsg(T('6 haneli kodu yaz.', 'Enter the 6-digit code.')); return; }
+    var b = $('mcpSecConfirm'); if (b) b.disabled = true;
+    try {
+      if (ACC.mode === 'verify-code') {
+        var r = await call('verify_finish', { sessionToken: tok(), email: ACC.email, code: code });
+        if (!r.ok) { secMsg(errText(r.data)); return; }
+        ACC.mode = null; await loadStatus(); renderSecBox(); secMsg(T('E-posta adresin doğrulandı. ✓', 'Your e-mail is verified. ✓'), true);
+        toast(T('E-posta adresin doğrulandı.', 'Your e-mail is verified.'));
+        hideBanner();
+      } else {
+        var p1 = ($('mcpSecPw') || {}).value || '', p2 = ($('mcpSecPw2') || {}).value || '';
+        if (!PW_OK(p1)) { secMsg(errText({ error: 'WEAK_PASSWORD' })); return; }
+        if (p1 !== p2) { secMsg(T('Şifreler birbiriyle eşleşmiyor.', 'Passwords do not match.')); return; }
+        var r2 = await call('reset_finish', { email: ACC.email, code: code, newPassword: p1 });
+        if (!r2.ok || !r2.data.sessionToken) { secMsg(errText(r2.data)); return; }
+        ACC.mode = null;
+        window.__mcpSkipVerifyPrompt = true;
+        try { api().finish(r2.data.sessionToken, r2.data.bundle, T('Şifren değiştirildi. Diğer cihazlardaki oturumlar kapatıldı.', 'Password changed. Other sessions were signed out.')); } catch (e) {}
+        await loadStatus(); renderSecBox();
+      }
+    } finally { if (b) b.disabled = false; }
+  };
+
+  /* ---------------- Doğrulanmamış hesap hatırlatması ---------------- */
+  function hideBanner() { var b = $('mcpVerifyBanner'); if (b) b.remove(); }
+  function showBanner(s) {
+    if ($('mcpVerifyBanner')) return;
+    var b = document.createElement('div');
+    b.id = 'mcpVerifyBanner';
+    b.className = 'fixed left-1/2 -translate-x-1/2 bottom-20 sm:bottom-6 z-[117] w-[min(560px,calc(100%-24px))] rounded-2xl bg-[#121a12]/95 border border-amber-400/45 shadow-2xl p-3.5 flex flex-wrap items-center gap-2.5 backdrop-blur';
+    b.innerHTML = '<div class="flex-1 min-w-[200px]"><div class="text-xs font-black text-amber-200">' + esc(s.email ? T('E-posta adresin doğrulanmadı', 'Your e-mail is not verified') : T('Hesabında e-posta yok', 'Your account has no e-mail')) + '</div>' +
+      '<div class="text-[11px] text-slate-300">' + esc(T('Şifreni unutursan hesabını kurtarabilmek için e-postanı doğrula.', 'Verify your e-mail so you can recover your account later.')) + '</div></div>' +
+      '<button type="button" onclick="mcpGoVerify()" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black text-xs font-black">' + esc(T('Şimdi doğrula', 'Verify now')) + '</button>' +
+      '<button type="button" onclick="mcpDismissVerify()" class="px-2.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 text-xs font-bold">' + esc(T('Sonra', 'Later')) + '</button>';
+    document.body.appendChild(b);
+  }
+  window.mcpDismissVerify = function () { try { sessionStorage.setItem('mcpVerifyLater', '1'); } catch (e) {} hideBanner(); };
+  window.mcpGoVerify = function () {
+    hideBanner();
+    try {
+      if (typeof window.openProfileSubSection === 'function') window.openProfileSubSection('customize');
+      if (typeof window.switchProfileEditStep === 'function') window.switchProfileEditStep('security');
+    } catch (e) {}
+    setTimeout(function () {
+      var card = $('profileSecurityCard');
+      if (card) { card.classList.remove('hidden'); renderSecBox(); card.scrollIntoView({ behavior: 'smooth', block: 'center' }); var em = $('mcpSecEmail'); if (em) em.focus(); }
+    }, 500);
+  };
+  async function afterLogin() {
+    var s = await loadStatus();
+    renderSecBox();
+    if (!s || s.emailVerified) { hideBanner(); return; }
+    var later = false; try { later = sessionStorage.getItem('mcpVerifyLater') === '1'; } catch (e) {}
+    if (!later && !window.__mcpSkipVerifyPrompt) showBanner(s);
+    window.__mcpSkipVerifyPrompt = false;
+  }
+  window.__mcpAfterLogin = function () { setTimeout(afterLogin, 700); };
+
+  /* ---------------- açılış ---------------- */
+  function boot() {
+    var tries = 0;
+    var iv = setInterval(function () {
+      tries++;
+      var ok = hookSubmit();
+      hookTabs();
+      if ((ok || (window.submitMarketAuthForm && window.submitMarketAuthForm.__mcp31)) || tries > 60) clearInterval(iv);
+    }, 250);
+    var card = $('profileSecurityCard');
+    if (card && window.MutationObserver) {
+      var wasHidden = card.classList.contains('hidden');
+      new MutationObserver(function () {
+        var hid = card.classList.contains('hidden');
+        if (wasHidden && !hid && tok()) { if (!ACC.status) loadStatus().then(renderSecBox); else if (!$('mcpSecBox')) renderSecBox(); }
+        wasHidden = hid;
+      })
+        .observe(card, { attributes: true, attributeFilter: ['class'] });
+    }
+    setTimeout(function () { if (tok()) afterLogin(); }, 2500);
+    setInterval(function () { if (!tok()) { hideBanner(); ACC.status = null; } }, 4000);
+    var ol = window.selectLang;
+    if (typeof ol === 'function' && !ol.__mcp31) {
+      var w = function () { var r = ol.apply(this, arguments); try { if ($('mcpSecBox')) renderSecBox(); syncForgotRow(); } catch (e) {} return r; };
+      w.__mcp31 = true; Object.keys(ol).forEach(function (k) { try { w[k] = ol[k]; } catch (e) {} }); window.selectLang = w;
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
